@@ -161,6 +161,7 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 .stg b{display:block;font-size:22px;color:var(--navy)}.stg span{font-size:12px;color:var(--mut)}
 .cpt tr.off td{opacity:.55}
 .lglogo{width:96px;height:96px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+.prel{background:rgba(244,180,0,.18);border:1px solid rgba(244,180,0,.55);border-radius:10px;padding:9px 12px;margin:4px 0 12px;font-size:14.5px}
 .lglegal{text-align:center;font-size:12.5px;margin:12px 0 0;opacity:.8}.lglegal a{color:#fff}
 .demo{font-size:12px;font-weight:700;color:#8A6A00;background:#FFF4CC;border-radius:6px;padding:2px 8px;display:inline-block}
 </style>
@@ -607,7 +608,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const CFG=Object.assign({mode:'demo',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
+const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:1499,price:999},smt:{label:'SMT',mrp:1499,price:999},combo:{label:'CA + SMT',mrp:1998,price:1499}},CFG.plans||{});
 CFG.subjects=Object.assign({CA:{name:'Current Affairs',color:'#C55A11',cats:['International','Domestic','Defence','Economy','Tech','Misc']},SMT:{name:'SMT',color:'#1E8449',cats:['Weapons','Sensors','Comms & IT','Space','Emerging Tech','Misc']}},CFG.subjects||{});
 const LIVE=CFG.mode==='live'&&CFG.supabaseUrl&&CFG.supabaseAnonKey;
@@ -676,7 +677,7 @@ function planCard(p,best){const P=CFG.plans[p],pr=priceFor(p),off=Math.round((1-
     <div class="pl">${esc(P.label)}${off>0?` <span class="off">${off}% OFF</span>`:''}</div>
     <div class="pp"><b>${inr(pr)}</b><span>/mo</span><s>${inr(P.mrp)}</s></div>
     ${applied&&applied.scope===p?`<div class="cpok">Coupon ${esc(applied.code)} applied</div>`:''}
-    <button class="btn ${best?'red':'pri'}" data-plan="${p}" aria-label="Subscribe ${esc(P.label)} at ${inr(pr)} a month">Subscribe</button></div>`}
+    ${CFG.prelaunch?`<button class="btn" disabled aria-disabled="true" style="opacity:.75">Opens ${esc(CFG.launchLabel)}</button>`:`<button class="btn ${best?'red':'pri'}" data-plan="${p}" aria-label="Subscribe ${esc(P.label)} at ${inr(pr)} a month">Subscribe</button>`}</div>`}
 function planPicker(focus){const out=[],has=SUBJS.filter(hasSub);
   const order=[lc(focus),...SUBJS.map(lc).filter(x=>x!==lc(focus))];
   if(!has.length&&CFG.plans.combo)out.push(planCard('combo',true));
@@ -690,6 +691,7 @@ function renderHero(){const h=$('nHero'),S=curSubj,col=CFG.subjects[S].color;
   if(hasSub(S)){h.innerHTML=`<div class="subok"><b>${esc(S)} subscribed.</b> All ${esc(S)} notes unlocked till ${fmtD(untilOf(S))}.</div>`;return}
   h.innerHTML=`<div class="hero" style="--sc:${col}"><h2>${S==='CA'?'Daily CA notes for 2027':esc(CFG.subjects[S].name)+' notes for 2027'}</h2>
     <p>One page a day, P1 / P2 / P3, with likely questions and answer structures. Plus the Mentor's Desk.</p>
+    ${CFG.prelaunch?`<div class="prel">🚀 Subscriptions open on <b>${esc(CFG.launchLabel)}</b>. ${signedIn()?'You are signed in, so you are on the early list.':'Sign in now to get first access.'}</div>`:''}
     ${planPicker(S)}<details class="hcp"><summary>Have a coupon?</summary>${couponBox('cpHero')}</details></div>`}
 function renderNotes(){if(!$('nList'))return;
   $('nSubj').innerHTML=SUBJS.map(S=>`<button data-s="${S}" aria-pressed="${curSubj===S}" style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${esc(CFG.subjects[S].name)}</span>${hasSub(S)?'<i>✓</i>':''}</button>`).join('');
@@ -771,6 +773,7 @@ function paywall(n,S){S=S||(n&&n.subject)||curSubj;
 
 /* ---------- subscribe ---------- */
 async function subscribe(plan){if(!CFG.plans[plan])return;
+  if(CFG.prelaunch){toast(`Subscriptions open on ${CFG.launchLabel}. ${signedIn()?'You are on the list.':'Sign in to be first in line.'}`);return}
   if(!signedIn()){closeOv();openLogin('Sign in first. Then the paperwork (₹'+priceFor(plan)+') takes ten seconds.');return}
   if(!profileDone()){closeOv();toast('Add your name and mobile number first');location.hash='set';show('set');return}
   const P=CFG.plans[plan],pr=priceFor(plan),code=applied&&applied.scope===plan?applied.code:null;
@@ -1080,6 +1083,7 @@ function openLogin(msg){const L=$('login');
       <g class="bob" style="animation-delay:1.3s"><g transform="translate(228,40)"><path d="M-16 -6 L0 0 L16 -6" stroke="#E8ECF5" stroke-width="2" fill="none"/><ellipse cx="-16" cy="-7.5" rx="7" ry="1.8" fill="#E8ECF5" opacity=".85"/><ellipse cx="16" cy="-7.5" rx="7" ry="1.8" fill="#E8ECF5" opacity=".85"/><rect x="-8" y="-3" width="16" height="7" rx="3" fill="#1E8449"/><circle cx="0" cy="6" r="2" fill="#141A26"/></g></g>
       <g class="bob" style="animation-delay:.6s"><g transform="translate(262,78) scale(.65)"><path d="M-16 -6 L0 0 L16 -6" stroke="#E8ECF5" stroke-width="2" fill="none"/><ellipse cx="-16" cy="-7.5" rx="7" ry="1.8" fill="#E8ECF5" opacity=".85"/><ellipse cx="16" cy="-7.5" rx="7" ry="1.8" fill="#E8ECF5" opacity=".85"/><rect x="-8" y="-3" width="16" height="7" rx="3" fill="#C55A11"/><circle cx="0" cy="6" r="2" fill="#141A26"/></g></g></svg>
     <h1 class="lgh">1,800 aspirants.<br>About 260 seats.<br><span>Zero excuses.</span></h1>
+    ${CFG.prelaunch&&!msg?`<p class="lgmsg">🚀 Opening on ${esc(CFG.launchLabel)}. Sign in now to be first in line.</p>`:''}
     ${msg?`<p class="lgmsg">${esc(msg)}</p>`:`<p class="lgq" id="lgq" aria-live="polite">${esc(QUIPS[qi%QUIPS.length])}</p>`}
     <div class="lgf">${LIVE?`<label for="lgEmail">Email</label><input id="lgEmail" type="email" autocomplete="email" placeholder="you@example.com">
       <button class="lgbtn" id="lgGo">Sign In</button><p class="lgsm">No password. No fuss. Just a sign-in link in your inbox.</p>`:
