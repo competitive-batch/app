@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<rect width="512" height="512" fill="#fff"/><g transform="translate(256,262) scale(1.12) translate(-268,-237)"><g fill="none" stroke="#BFD3EA" stroke-width="3"><circle cx="256" cy="200" r="150" fill="#EEF4FB"/><ellipse cx="256" cy="200" rx="50" ry="150"/><ellipse cx="256" cy="200" rx="99" ry="150"/><path d="M256 50 v300"/><path d="M143 101 h225"/><path d="M114 150 h283"/><path d="M106 200 h300"/><path d="M114 250 h283"/><path d="M143 299 h225"/></g>
+<text x="256" y="318" font-family="Inter Display" font-weight="900" font-size="290" text-anchor="middle" fill="#10213F">C</text>
+<path d="M98 312 Q262 268 420 214 Q300 286 108 324 Z" fill="#F28C28"/><path d="M142 326 Q300 286 438 226 Q336 306 152 338 Z" fill="#1E8449"/>
+<rect x="146" y="352" width="220" height="70" rx="35" fill="#10213F" stroke="#F28C28" stroke-width="6"/>
+<text x="256" y="402" font-family="Inter Display" font-weight="900" font-size="46" text-anchor="middle" fill="#fff">2027</text></g>
+</svg>

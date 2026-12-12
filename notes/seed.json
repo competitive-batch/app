@@ -1,0 +1,134 @@
+[
+ {
+  "id": "n-itc-2026-12-12",
+  "date": "2026-12-12",
+  "title": "Integrated Theatre Commands (ITCs)",
+  "category": "Defence",
+  "priority": "P1",
+  "free": true,
+  "img": "notes/itc.jpg",
+  "thumb": "notes/itc_t.jpg",
+  "questions": [
+   "Theatre commands are described as an operational imperative. Examine the challenges in implementing them in India and suggest a way forward. (50 marks)",
+   "Differentiate between jointness and integration, with examples from the Indian Armed Forces. (20 marks)"
+  ],
+  "structure": "Intro (why in news) | Current structure | Proposed model | Challenges: authority, resources, doctrine | Way forward | Conclusion",
+  "tags": [
+   "theatre commands",
+   "jointness",
+   "CDS",
+   "DMA"
+  ],
+  "subject": "CA"
+ },
+ {
+  "id": "n-amca-2026-12-12",
+  "date": "2026-12-12",
+  "title": "AMCA: 5th-Generation Stealth Fighter Project",
+  "category": "Defence",
+  "priority": "P1",
+  "free": true,
+  "img": "notes/amca.jpg",
+  "thumb": "notes/amca_t.jpg",
+  "questions": [
+   "Analyse the significance of the AMCA programme for the IAF's capability development and the indigenous aerospace ecosystem. (30 marks)",
+   "What are the challenges in indigenous aero-engine development? Suggest measures. (20 marks)"
+  ],
+  "structure": "Background | Key features | Propulsion roadmap | Strategic significance (squadron strength, China) | Challenges | Way ahead",
+  "tags": [
+   "AMCA",
+   "IAF",
+   "stealth",
+   "aero-engine",
+   "private sector"
+  ],
+  "subject": "CA"
+ },
+ {
+  "id": "n-angola-2026-12-11",
+  "date": "2026-12-11",
+  "title": "India-Angola: 2nd Joint Commission Meeting",
+  "category": "International",
+  "priority": "P2",
+  "free": false,
+  "img": "notes/angola.jpg",
+  "thumb": "notes/angola_t.jpg",
+  "questions": [
+   "Assess the strategic significance of India-Angola relations in the context of India's Africa outreach. (20 marks)"
+  ],
+  "structure": "Why in news | Key outcomes | Areas of cooperation (DIME) | Lobito Corridor and critical minerals | Significance for India",
+  "tags": [
+   "Angola",
+   "Africa",
+   "critical minerals",
+   "Lobito"
+  ],
+  "subject": "CA"
+ },
+ {
+  "id": "n-cie-2026-12-11",
+  "date": "2026-12-11",
+  "title": "Scheme for Enhancement of CIE Manufacturing Ecosystem",
+  "category": "Economy",
+  "priority": "P3",
+  "free": false,
+  "img": "notes/cie.jpg",
+  "thumb": "notes/cie_t.jpg",
+  "questions": [
+   "How does the CIE scheme support Atmanirbhar Bharat? Highlight its relevance to border infrastructure. (20 marks)"
+  ],
+  "structure": "Scheme in brief | Components | Expected benefits | Relevance to infrastructure and defence | Conclusion",
+  "tags": [
+   "CIE",
+   "manufacturing",
+   "PLI",
+   "infrastructure"
+  ],
+  "subject": "CA"
+ },
+ {
+  "id": "s-ammo-2026-12-12",
+  "subject": "SMT",
+  "date": "2026-12-12",
+  "title": "Tank Ammunition, Night Vision Devices and Imaging Systems",
+  "category": "Weapons",
+  "priority": "P1",
+  "free": true,
+  "img": "notes/smt_ammo.jpg",
+  "thumb": "notes/smt_ammo_t.jpg",
+  "questions": [
+   "Compare KE and CE ammunition. Why do modern tanks carry both? (20 marks)",
+   "Trace the generations of night vision devices and bring out the advantages of thermal imaging over image intensification. (10 marks)"
+  ],
+  "structure": "Intro (threat: armour vs counter-armour) | KE: principle, types | CE: HESH, HEAT, defeat methods | Composite & smart munitions | NVD generations | Way ahead",
+  "tags": [
+   "APFSDS",
+   "HEAT",
+   "HESH",
+   "NVD",
+   "thermal",
+   "image intensifier"
+  ]
+ },
+ {
+  "id": "s-thz-2026-12-11",
+  "subject": "SMT",
+  "date": "2026-12-11",
+  "title": "Terahertz Communication (THz Comms)",
+  "category": "Comms & IT",
+  "priority": "P2",
+  "free": false,
+  "img": "notes/smt_thz.jpg",
+  "thumb": "notes/smt_thz_t.jpg",
+  "questions": [
+   "What is terahertz communication? Discuss its military applications and limitations. (10 marks)"
+  ],
+  "structure": "Definition & band | Peculiarities | Applications (civil, military) | Advantages | Challenges | Conclusion (6G and beyond)",
+  "tags": [
+   "THz",
+   "6G",
+   "spectrum",
+   "through-wall radar"
+  ]
+ }
+]
