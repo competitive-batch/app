@@ -162,6 +162,11 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 .cpt tr.off td{opacity:.55}
 .lglogo{width:96px;height:96px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
 .prel{background:rgba(244,180,0,.18);border:1px solid rgba(244,180,0,.55);border-radius:10px;padding:9px 12px;margin:4px 0 12px;font-size:14.5px}
+.signout{display:block;width:100%;min-height:52px;margin:6px 0 14px;border:0;border-radius:12px;background:#C00000;color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 12px rgba(192,0,0,.25)}
+.prel2{background:color-mix(in srgb,#F4B400 16%,var(--card));border:1px solid color-mix(in srgb,#F4B400 55%,transparent);border-radius:10px;padding:9px 12px;margin:4px 0 12px;font-size:14.5px}
+.admhead{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 10px}.admhead h2{margin:0;font-size:20px}.admhead span{font-size:13px;color:var(--mut)}
+.row>div{min-width:0}input,select,textarea{max-width:100%;min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
 .lglegal{text-align:center;font-size:12.5px;margin:12px 0 0;opacity:.8}.lglegal a{color:#fff}
 .demo{font-size:12px;font-weight:700;color:#8A6A00;background:#FFF4CC;border-radius:6px;padding:2px 8px;display:inline-block}
 </style>
@@ -322,6 +327,9 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 </section>
 
 <!-- SETTINGS -->
+<section id="v-admin" class="hide">
+  <div id="adminArea"></div>
+</section>
 <section id="v-set" class="hide">
   <div id="acct"></div>
   <div class="card"><h2>Your exam</h2>
@@ -333,7 +341,7 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
     <p class="muted" style="margin-top:0">Your log lives only on this device. Export it at least once a month, and import it on a new phone.</p>
     <div class="row"><button class="btn pri" id="exp">Export CSV</button><button class="btn" id="cpy">Copy CSV</button><label class="btn" style="margin:0;display:inline-flex;align-items:center;color:inherit;font-size:16px">Import CSV<input id="imp" type="file" accept=".csv,text/csv" class="hide"></label></div>
     <div class="row" style="margin-top:14px"><button class="btn red" id="wipe">Delete all data</button></div></div>
-  <p class="muted" style="text-align:center">Competitive: 2027 Batch · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></p>
+  <p class="muted" style="text-align:center">Competitive: 2027 Batch · <span id="appVer"></span> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></p>
 </section>
 </main>
 
@@ -344,6 +352,7 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
   
   <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Log</button>
   <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analysis</button>
+  <button data-v="admin" class="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>Admin</button>
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Account</button>
 </nav>
 <div class="toast hide" id="toast" role="status"></div>
@@ -384,11 +393,11 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');cl
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- navigation ---------- */
-const VIEWS=['notes','today','plan','log','stats','set'];
-function show(v){if(!VIEWS.includes(v))v='notes';if(!$('ov').classList.contains('hide'))closeOv();
+const VIEWS=['notes','today','plan','log','stats','admin','set'];
+function show(v){if(!VIEWS.includes(v))v='notes';if(v==='admin'&&!(typeof isAdmin==='function'&&isAdmin()))v='set';if(!$('ov').classList.contains('hide'))closeOv();
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  ({notes:renderNotes,today:renderToday,plan:renderPlan,log:renderLog,stats:()=>{renderStats();renderLB()},set:()=>{renderSet();renderAcct()}})[v]();window.scrollTo(0,0)}
+  ({notes:renderNotes,today:renderToday,plan:renderPlan,log:renderLog,stats:()=>{renderStats();renderLB()},admin:renderAdmin,set:()=>{renderSet();renderAcct()}})[v]();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v==='notes'?'':b.dataset.v;show(b.dataset.v)}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'notes'));
 
@@ -608,6 +617,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
+const APP_VERSION='v1';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:1499,price:999},smt:{label:'SMT',mrp:1499,price:999},combo:{label:'CA + SMT',mrp:1998,price:1499}},CFG.plans||{});
 CFG.subjects=Object.assign({CA:{name:'Current Affairs',color:'#C55A11',cats:['International','Domestic','Defence','Economy','Tech','Misc']},SMT:{name:'SMT',color:'#1E8449',cats:['Weapons','Sensors','Comms & IT','Space','Emerging Tech','Misc']}},CFG.subjects||{});
@@ -686,8 +696,7 @@ function planPicker(focus){const out=[],has=SUBJS.filter(hasSub);
 function couponBox(id){return `<div class="cpn"><input id="${id}" placeholder="Coupon code" autocapitalize="characters" aria-label="Coupon code"><button class="btn" data-cp="${id}">Apply</button></div>`}
 
 /* ---------- notes tab ---------- */
-function renderHero(){const h=$('nHero'),S=curSubj,col=CFG.subjects[S].color;
-  if(nTab==='mentor'){h.innerHTML='';return}
+function renderHero(){const h=$('nHero');h.innerHTML='';return;const S=curSubj,col=CFG.subjects[S].color;
   if(hasSub(S)){h.innerHTML=`<div class="subok"><b>${esc(S)} subscribed.</b> All ${esc(S)} notes unlocked till ${fmtD(untilOf(S))}.</div>`;return}
   h.innerHTML=`<div class="hero" style="--sc:${col}"><h2>${S==='CA'?'Daily CA notes for 2027':esc(CFG.subjects[S].name)+' notes for 2027'}</h2>
     <p>One page a day, P1 / P2 / P3, with likely questions and answer structures. Plus the Mentor's Desk.</p>
@@ -723,7 +732,7 @@ function postBody(t){const lines=String(t).split('\n');let h='',inList=false;
 function renderMentor(){const list=postsFor(curSubj),seen=load(NK.mseen,'');
   $('mList').innerHTML=(list.length?list.map(p=>{const isNew=p.created_at>seen,lk=p.locked;
     return `<article class="mp${p.pinned?' pin':''}"><div class="mph"><span class="mk" style="background:${KCOL[p.kind]||'#5B6478'}">${esc(p.kind)}</span>${p.subject==='ALL'?'<span class="tg2 c">All subjects</span>':''}${p.pinned?'<span class="pinl">📌 Pinned</span>':''}${isNew?'<span class="newl">NEW</span>':''}<time>${esc(fmtD(p.created_at))}</time></div>
-      <h3>${esc(p.title)}</h3>${lk?`<div class="mlock"><p>🔒 For ${p.subject==='ALL'?'subscribers':esc(p.subject)+' subscribers'}. Subscribe to read the mentor's guidance.</p><button class="btn pri" data-goplan="${esc(p.subject==='ALL'?curSubj:p.subject)}">See plans</button></div>`:`<div class="mb">${postBody(p.body)}</div>`}
+      <h3>${esc(p.title)}</h3>${lk?`<div class="mlock"><p>🔒 For ${p.subject==='ALL'?'subscribers':esc(p.subject)+' subscribers'}. Subscribe to read the mentor's guidance.</p><button class="btn pri" data-goplan="${esc(p.subject==='ALL'?curSubj:p.subject)}">Go to Account</button></div>`:`<div class="mb">${postBody(p.body)}</div>`}
       ${isAdmin()?`<button class="lnk" data-delpost="${esc(p.id)}">Delete post</button>`:''}</article>`}).join(''):`<p class="muted">No messages from the mentor yet for ${esc(curSubj)}.</p>`)+
     `<p class="muted mfoot">The Mentor's Desk carries the P1 list, what to drop, and mid-course corrections. New posts show a red badge.</p>`;
   const newest=POSTS.reduce((a,p)=>p.created_at>a?p.created_at:a,seen);if(newest>seen){save(NK.mseen,newest);markNav()}}
@@ -737,7 +746,7 @@ $('v-notes').addEventListener('click',e=>{
   const b=e.target.closest('[data-bm]');if(b){const id=b.dataset.bm;bms.has(id)?bms.delete(id):bms.add(id);save(NK.bm,[...bms]);renderNotes();return}
   const pl=e.target.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
   const cp=e.target.closest('[data-cp]');if(cp){applyCoupon($(cp.dataset.cp).value);return}
-  const gp=e.target.closest('[data-goplan]');if(gp){paywall(null,gp.dataset.goplan);return}
+  const gp=e.target.closest('[data-goplan]');if(gp){location.hash='set';show('set');return}
   const dp=e.target.closest('[data-delpost]');if(dp){delPost(dp.dataset.delpost);return}
   const n=e.target.closest('.nc');if(n)openNote(n.dataset.id)});
 $('v-notes').addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.nc');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openNote(n.dataset.id)}});
@@ -749,6 +758,7 @@ function openOv(html){ov.innerHTML=html;ov.classList.remove('hide');document.bod
 ov.addEventListener('click',e=>{const cp=e.target.closest('[data-cp]');if(cp){applyCoupon($(cp.dataset.cp).value);return}
   const dl=e.target.closest('[data-dl]');if(dl){downloadNote(dl.dataset.dl);return}
   const pl=e.target.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
+  if(e.target.closest('[data-goacct]')){closeOv();location.hash='set';show('set');return}
   const ed=e.target.closest('[data-editnote]');if(ed){editNote(ed.dataset.editnote);return}
   const dn=e.target.closest('[data-delnote]');if(dn){delNote(dn.dataset.delnote);return}
   if(e.target.closest('#eSave')){saveNoteEdit(e.target.closest('#eSave').dataset.id);return}
@@ -767,9 +777,9 @@ async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
       ${(n.questions||[]).length?`<b>Likely questions</b><ol>${n.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
       ${n.structure?`<b>Answer structure</b><p style="margin:4px 0 0">${esc(n.structure)}</p>`:''}</div></div>`)}
 function paywall(n,S){S=S||(n&&n.subject)||curSubj;
-  openOv(`<div class="sheet"><div class="ovt" style="color:inherit;margin:0"><h3>🔒 ${esc(n?n.title:S+' plans')}</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
-    <p class="muted" style="margin-top:4px">${n?`This is a ${esc(S)} subscriber note.`:''} Subscribe to unlock every daily note with likely questions and answer structures, plus the Mentor's Desk.</p>
-    ${planPicker(S)}<div style="margin-top:12px"><b style="font-size:14px">Have a coupon?</b>${couponBox('cpPay')}</div></div>`)}
+  openOv(`<div class="sheet"><div class="ovt" style="color:inherit;margin:0"><h3>🔒 ${esc(n?n.title:S+' subscribers')}</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
+    <p class="muted" style="margin-top:4px">${n?`This is a ${esc(S)} subscriber note.`:`This is for ${esc(S)} subscribers.`} Plans, coupons and subscriptions are in the Account tab.</p>
+    <div class="row"><button class="btn pri" data-goacct="1">Go to Account</button><button class="btn" data-x>Not now</button></div></div>`)}
 
 /* ---------- subscribe ---------- */
 async function subscribe(plan){if(!CFG.plans[plan])return;
@@ -822,24 +832,32 @@ async function fetchProfile(){if(!LIVE)return;const {data:{session}}=await sb.au
 function profileCard(){return `<div class="card"><h2>Complete your profile</h2><p class="muted" style="margin-top:0">Needed before subscribing. Your name and mobile appear on notes you open.</p>
   <label for="pName">Name</label><input id="pName" autocomplete="name" value="${esc(prof.name||'')}">
   <label for="pPhone">Mobile number</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(prof.phone||'')}">
-  <div class="row" style="margin-top:12px"><button class="btn pri" id="pSave">Save</button><button class="btn" data-out="1">Sign out</button></div></div>`}
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="pSave">Save</button></div></div>`}
 async function saveProfile(){const name=$('pName').value.trim(),phone=$('pPhone').value.replace(/\D/g,'').slice(-10);
   if(!name||phone.length<10){toast('Enter your name and a 10-digit mobile number');return}
   const {error}=await sb.from('profiles').update({name,phone}).eq('id',prof.id);if(error){console.error('save profile',error);toast('Could not save: '+(error.message||'server error'));return}
   await fetchProfile();renderAcct();renderNotes();toast('Profile saved')}
 function renderAcct(){const a=$('acct');if(!a)return;let h='';
-  if(!signedIn()){h=`<div class="card"><h2>Sign in</h2><p class="muted" style="margin-top:0">Sign in to subscribe, use coupons and join the leaderboard.</p><button class="btn pri" id="aOpenLogin">Sign in</button></div>`}
+  const prel=CFG.prelaunch?`<div class="prel2">🚀 Subscriptions open on <b>${esc(CFG.launchLabel)}</b>.${signedIn()?' You are signed in, so you are on the early list.':' Sign in now to get first access.'}</div>`:'';
+  if(!signedIn()){h=`<div class="card"><h2>Sign in</h2><p class="muted" style="margin-top:0">Sign in to subscribe, use coupons and join the leaderboard.</p><button class="btn pri" id="aOpenLogin">Sign in</button></div>
+    <div class="card"><h2>Plans</h2>${prel}${planPicker(curSubj)}</div>`}
   else{h=`<div class="card"><h2>Your account ${LIVE?'':'<span class="demo">DEMO</span>'}</h2><p style="margin:0 0 8px"><b>${esc(myName())}</b> ${esc(contact())}</p>
       ${myCode()?`<p class="muted" style="margin:0 0 10px">Your ID: <b>${esc(myCode())}</b> (printed on notes you open)</p>`:''}
       <div class="substat">${SUBJS.map(S=>`<div style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${hasSub(S)?'Active till '+fmtD(untilOf(S)):'Not subscribed'}</span></div>`).join('')}</div>
-      ${SUBJS.every(hasSub)?'':planPicker(curSubj)}
-      <div class="row" style="margin-top:12px">${!LIVE&&anySub()?'<button class="btn" id="aCancel">End subscriptions (demo)</button>':''}<button class="btn" id="aOut">Sign out</button></div>
+      ${SUBJS.every(hasSub)?'':prel+planPicker(curSubj)}
+      ${!LIVE&&anySub()?'<div class="row" style="margin-top:12px"><button class="btn" id="aCancel">End subscriptions (demo)</button></div>':''}
       ${!LIVE?`<label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px"><input type="checkbox" id="aAdm" style="width:22px;min-height:22px" ${user.admin?'checked':''}> Show the admin screens (demo)</label>`:''}</div>`;
     h+=`<div class="card"><h2>Have a coupon?</h2>${couponBox('cpAcct')}${applied?`<p class="muted" style="margin:6px 0 0">Coupon <b>${esc(applied.code)}</b>: ${esc(scopeLabel(applied.scope))} at ${inr(applied.price)} / month at checkout.</p>`:''}</div>`;
     if(LIVE&&!profileDone())h=profileCard()+h;
-    if(isAdmin())h+=statsCard()+adminCard()+mentorAdminCard()+cpAdminCard()+traceCard()}
+    if(isAdmin())h+=`<div class="card"><h2>Admin</h2><p class="muted" style="margin-top:0">Uploads, Mentor's Desk, coupons and numbers are in the Admin tab.</p><button class="btn pri" data-goadmin="1">Open Admin</button></div>`;
+    h+=`<button class="signout" id="aOut">Sign out</button>`}
   if(CFG.supportEmail)h+=`<p class="muted" style="text-align:center">Help: ${esc(CFG.supportEmail)}</p>`;
-  a.innerHTML=h;if(isAdmin()){renderCpList();renderStatsCard()}}
+  a.innerHTML=h;updateNav();if(isAdmin()&&!$('v-admin').classList.contains('hide'))renderAdmin()}
+function updateNav(){const b=document.querySelector('nav [data-v="admin"]');if(!b)return;const on=isAdmin();b.classList.toggle('hide',!on);$('nav').style.gridTemplateColumns=`repeat(${on?7:6},1fr)`;
+  const v=$('appVer');if(v)v.textContent='Version '+APP_VERSION;if(!on&&!$('v-admin').classList.contains('hide')){location.hash='set';show('set')}}
+function renderAdmin(){const a=$('adminArea');if(!a)return;if(!isAdmin()){a.innerHTML='';return}
+  a.innerHTML=`<div class="admhead"><h2>Admin</h2><span>Version ${esc(APP_VERSION)}</span></div>`+statsCard()+adminCard()+mentorAdminCard()+cpAdminCard()+traceCard();
+  renderCpList();renderStatsCard()}
 const catOpts=S=>CFG.subjects[S].cats.map(c=>`<option>${esc(c)}</option>`).join('');
 function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
   <label for="uImg">Note image (JPG / PNG)</label><input id="uImg" type="file" accept="image/*">
@@ -886,7 +904,7 @@ async function publishNote(){const f=$('uImg').files[0],title=$('uTitle').value.
       step('Uploading thumbnail...');r=await withTimeout(sb.storage.from('thumbs').upload(tp,th,{contentType:'image/jpeg'}),45,'uploading the thumbnail');if(r.error)throw r.error;
       step('Saving details...');r=await withTimeout(sb.from('notes').insert({...meta,img_path:ip,thumb_path:tp}),30,'saving the note details');if(r.error)throw r.error}
     else{const loc=load(NK.local,[]);loc.unshift({...meta,img:await blobUrl(full),thumb:await blobUrl(th)});localStorage.setItem(NK.local,JSON.stringify(loc))}
-    curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');await loadNotes();renderAcct()}
+    curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');await loadNotes();renderAdmin()}
   catch(e){console.error('publish',e);toast(LIVE?'Upload failed: '+(e.message||'try again'):'Could not save: phone storage may be full');btn.disabled=false;btn.textContent='Publish note'}}
 function withTimeout(p,sec,what){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(`no reply from the server while ${what} (after ${sec} s). Check the connection and try again.`)),sec*1000))])}
 
@@ -974,7 +992,8 @@ async function doTrace(){const code=$('tCode').value.trim().toUpperCase().replac
     `<div class="trc"><b>${esc(r.name||'(no name)')}</b><br>${esc(r.phone||'')} ${esc(r.email||'')}<br><span class="muted">${esc(pt('CA',r.ca_until))} · ${esc(pt('SMT',r.smt_until))}</span>
     <p style="margin:10px 0 4px"><b>Downloads (${r.downloads.length})</b></p>${r.downloads.length?'<ul>'+r.downloads.slice(0,50).map(d=>`<li>${esc(d.title||d.note)} · ${esc(new Date(d.at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</li>`).join('')+'</ul>':'<p class="muted" style="margin:0">None.</p>'}</div>`}
 
-$('acct').addEventListener('click',async e=>{const t=e.target;
+const acctClick=async e=>{const t=e.target;
+  if(t.closest('[data-goadmin]')){location.hash='admin';show('admin');return}
   if(t.closest('#aOpenLogin')){openLogin();return}
   if(t.closest('#aOut,[data-out]')){if(LIVE){await sb.auth.signOut();prof=null}user=null;save(NK.user,null);applied=null;renderAcct();loadPosts();renderNotes();toast('Signed out');return}
   const pl=t.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
@@ -986,10 +1005,12 @@ $('acct').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#cGen')){$('cCode').value='CA-'+rcode(5);return}
   if(t.closest('#cAdd')){addCoupon();return}
   if(t.closest('#tGo')){doTrace();return}
-  const tg=t.closest('[data-cptog]');if(tg){toggleCoupon(tg.dataset.cptog,tg.dataset.on==='1');return}});
-$('acct').addEventListener('change',e=>{if(e.target.id==='aAdm'){user.admin=e.target.checked;save(NK.user,user);renderAcct();loadPosts();renderNotes()}
+  const tg=t.closest('[data-cptog]');if(tg){toggleCoupon(tg.dataset.cptog,tg.dataset.on==='1');return}};
+$('acct').addEventListener('click',acctClick);$('adminArea').addEventListener('click',acctClick);
+const acctChange=e=>{if(e.target.id==='aAdm'){user.admin=e.target.checked;save(NK.user,user);renderAcct();loadPosts();renderNotes()}
   if(e.target.id==='uSubj')$('uCat').innerHTML=catOpts(e.target.value);
-  if(e.target.id==='cKind'){const d=e.target.value==='discount';$('cDaysW').classList.toggle('hide',d);$('cPriceW').classList.toggle('hide',!d);if($('cPlanW'))$('cPlanW').classList.toggle('hide',!d)}});
+  if(e.target.id==='cKind'){const d=e.target.value==='discount';$('cDaysW').classList.toggle('hide',d);$('cPriceW').classList.toggle('hide',!d);if($('cPlanW'))$('cPlanW').classList.toggle('hide',!d)}};
+$('acct').addEventListener('change',acctChange);$('adminArea').addEventListener('change',acctChange);
 
 /* traceable download: watermark burnt into the image + logged */
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
