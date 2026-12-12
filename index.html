@@ -816,14 +816,16 @@ function refreshAfterCoupon(){const inSheet=!ov.classList.contains('hide');rende
 
 /* ---------- account ---------- */
 async function fetchProfile(){if(!LIVE)return;const {data:{session}}=await sb.auth.getSession();if(!session){prof=null;return}
-  const {data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''}}
+  const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
+  if(error){console.error('profile',error);if(!fetchProfile.warned){fetchProfile.warned=1;toast('Could not load your profile: '+(error.message||'server error'))}}
+  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''}}
 function profileCard(){return `<div class="card"><h2>Complete your profile</h2><p class="muted" style="margin-top:0">Needed before subscribing. Your name and mobile appear on notes you open.</p>
   <label for="pName">Name</label><input id="pName" autocomplete="name" value="${esc(prof.name||'')}">
   <label for="pPhone">Mobile number</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(prof.phone||'')}">
-  <div class="row" style="margin-top:12px"><button class="btn pri" id="pSave">Save</button></div></div>`}
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="pSave">Save</button><button class="btn" data-out="1">Sign out</button></div></div>`}
 async function saveProfile(){const name=$('pName').value.trim(),phone=$('pPhone').value.replace(/\D/g,'').slice(-10);
   if(!name||phone.length<10){toast('Enter your name and a 10-digit mobile number');return}
-  const {error}=await sb.from('profiles').update({name,phone}).eq('id',prof.id);if(error){toast('Could not save');return}
+  const {error}=await sb.from('profiles').update({name,phone}).eq('id',prof.id);if(error){console.error('save profile',error);toast('Could not save: '+(error.message||'server error'));return}
   await fetchProfile();renderAcct();renderNotes();toast('Profile saved')}
 function renderAcct(){const a=$('acct');if(!a)return;let h='';
   if(!signedIn()){h=`<div class="card"><h2>Sign in</h2><p class="muted" style="margin-top:0">Sign in to subscribe, use coupons and join the leaderboard.</p><button class="btn pri" id="aOpenLogin">Sign in</button></div>`}
@@ -862,7 +864,7 @@ function mentorAdminCard(){return `<div class="card adm"><h2>Post on the Mentor'
   <div class="row" style="margin-top:12px"><button class="btn pri" id="mGo">Post message</button></div></div>`}
 async function publishPost(){const title=$('mTitle').value.trim(),body=$('mBody').value.trim();if(!title||!body){toast('Add a title and the message');return}
   const p={subject:$('mSubj').value,kind:$('mKind').value,title,body,pinned:$('mPin').checked,free:$('mFree').checked};
-  if(LIVE){const {error}=await sb.from('mentor_posts').insert(p);if(error){toast('Could not post');return}}
+  if(LIVE){try{const {error}=await withTimeout(sb.from('mentor_posts').insert(p),30,'posting');if(error){toast('Could not post: '+(error.message||'server error'));return}}catch(e){toast('Could not post: '+e.message);return}}
   else{const l=load(NK.mlocal,[]);l.unshift({...p,id:'ml-'+Date.now().toString(36),created_at:new Date().toISOString()});save(NK.mlocal,l)}
   $('mTitle').value='';$('mBody').value='';toast('Posted on the Mentor\'s Desk');await loadPosts();if(p.subject!=='ALL'){curSubj=p.subject;save(NK.subj,curSubj)}nTab='mentor'}
 async function delPost(id){if(!confirmTap('delpost'+id))return;
@@ -877,15 +879,16 @@ async function publishNote(){const f=$('uImg').files[0],title=$('uTitle').value.
   if(!f||!title){toast('Add the image and a title');return}
   const id='n-'+Date.now().toString(36),meta={id,subject:$('uSubj').value,date:$('uDate').value||dkey(today()),title,category:$('uCat').value,priority:$('uPri').value,free:$('uFree').checked,
     questions:$('uQ').value.split('\n').map(x=>x.trim()).filter(Boolean),structure:$('uS').value.trim(),tags:$('uTags').value.split(',').map(x=>x.trim()).filter(Boolean)};
-  $('uGo').disabled=true;$('uGo').textContent='Publishing...';
-  try{const full=await shrink(f,1100),th=await shrink(f,240);
+  const btn=$('uGo'),step=t=>{btn.textContent=t};btn.disabled=true;
+  try{step('Preparing image...');const full=await withTimeout(shrink(f,1100),30,'preparing the image'),th=await withTimeout(shrink(f,240),30,'preparing the thumbnail');
     if(LIVE){const ip=`${id}.jpg`,tp=`${id}.jpg`;
-      let r=await sb.storage.from('notes').upload(ip,full,{contentType:'image/jpeg'});if(r.error)throw r.error;
-      r=await sb.storage.from('thumbs').upload(tp,th,{contentType:'image/jpeg'});if(r.error)throw r.error;
-      r=await sb.from('notes').insert({...meta,img_path:ip,thumb_path:tp});if(r.error)throw r.error}
+      step('Uploading image...');let r=await withTimeout(sb.storage.from('notes').upload(ip,full,{contentType:'image/jpeg'}),60,'uploading the image');if(r.error)throw r.error;
+      step('Uploading thumbnail...');r=await withTimeout(sb.storage.from('thumbs').upload(tp,th,{contentType:'image/jpeg'}),45,'uploading the thumbnail');if(r.error)throw r.error;
+      step('Saving details...');r=await withTimeout(sb.from('notes').insert({...meta,img_path:ip,thumb_path:tp}),30,'saving the note details');if(r.error)throw r.error}
     else{const loc=load(NK.local,[]);loc.unshift({...meta,img:await blobUrl(full),thumb:await blobUrl(th)});localStorage.setItem(NK.local,JSON.stringify(loc))}
     curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');await loadNotes();renderAcct()}
-  catch(e){toast(LIVE?'Upload failed: '+(e.message||'try again'):'Could not save: phone storage may be full');$('uGo').disabled=false;$('uGo').textContent='Publish note'}}
+  catch(e){console.error('publish',e);toast(LIVE?'Upload failed: '+(e.message||'try again'):'Could not save: phone storage may be full');btn.disabled=false;btn.textContent='Publish note'}}
+function withTimeout(p,sec,what){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(`no reply from the server while ${what} (after ${sec} s). Check the connection and try again.`)),sec*1000))])}
 
 
 /* admin: edit / delete a published note */
@@ -973,7 +976,7 @@ async function doTrace(){const code=$('tCode').value.trim().toUpperCase().replac
 
 $('acct').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#aOpenLogin')){openLogin();return}
-  if(t.closest('#aOut')){if(LIVE){await sb.auth.signOut();prof=null}user=null;save(NK.user,null);applied=null;renderAcct();loadPosts();renderNotes();toast('Signed out');return}
+  if(t.closest('#aOut,[data-out]')){if(LIVE){await sb.auth.signOut();prof=null}user=null;save(NK.user,null);applied=null;renderAcct();loadPosts();renderNotes();toast('Signed out');return}
   const pl=t.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
   if(t.closest('#aCancel')){subs={};save(NK.sub,subs);afterAccess();toast('Subscriptions ended (demo)');return}
   if(t.closest('#uGo')){publishNote();return}
@@ -1109,7 +1112,7 @@ $('login').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==
 async function caBoot(){
   if(LIVE){try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
       sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);await fetchProfile();
-      sb.auth.onAuthStateChange(async(ev)=>{await fetchProfile();if(prof)closeLogin();renderAcct();loadNotes();loadPosts()});queueSync()}catch(e){toast('Could not reach the server')}}
+      sb.auth.onAuthStateChange((ev)=>{if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();renderAcct();loadNotes();loadPosts()},0)});queueSync()}catch(e){toast('Could not reach the server')}}
   renderAcct();loadNotes();loadPosts();
   if(!signedIn()&&!load(NK.skip,false))openLogin()}
 
