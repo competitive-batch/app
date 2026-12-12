@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Competitive: 2027 Batch</title>
+<meta name="claude:search" content="A paid daily notes app for competitive exam aspirants, covering Current Affairs and SMT, with a Mentor's Desk. Browse dated one-page infographic notes by priority and category, read likely questions and answer structures, subscribe monthly, and time study sessions with a built-in planner. Mobile app style with a bottom tab bar.">
+<meta name="theme-color" content="#1F3864">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<style>
+/* VOICE: brisk, friendly field notebook for an officer mid-prep; a little humour, no fluff
+   IDEA: a pocket study log card: subject tabs like coloured file dividers
+   PICTURE: the live timer: big running clock in the subject's colour on the Today tab
+   COLOUR and TYPE: navy #1F3864 dominant, red #C00000 accent, phase blue/amber/red; Inter
+   LAYOUT: single column app, sticky top bar, bottom tab bar, cards stack */
+:root{color-scheme:light dark;--bg:light-dark(#F4F6FA,#0E1422);--card:light-dark(#FFFFFF,#18213A);--ink:light-dark(#141A26,#E8ECF5);--mut:light-dark(#5B6478,#9AA3B8);--line:light-dark(#DDE2EC,#2A3552);--navy:light-dark(#1F3864,#8FB0EC);--bar:#1F3864;--red:light-dark(#C00000,#FF6B6B);--bp:light-dark(#2E75B6,#6FB0F0);--dp:light-dark(#C55A11,#F2A15F);--pp:light-dark(#C00000,#FF7B7B);--tint:light-dark(#EEF2F9,#202B47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--bp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bar);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:clamp(15px,4.3vw,17px);margin:0;font-weight:800;flex:1;white-space:nowrap}
+.hlogo{width:30px;height:30px;border-radius:8px;flex:none;background:#fff}
+header h1 span{background:#C00000;border-radius:6px;padding:1px 7px;margin-left:4px;font-weight:700}
+.cd{font-size:13px;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:14px 14px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--navy)}
+.muted{color:var(--mut);font-size:14px}
+.btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--tint);font-weight:600}
+.btn.pri{background:#1F3864;color:#fff}.btn.red{background:#C00000;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px;width:100%}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+.hide{display:none!important}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;min-height:60px;font-size:11.5px;padding:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--navy);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#141A26;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw}
+</style>
+<header><img class="hlogo" src="icon-192.png" alt="" width="30" height="30"><h1>Competitive <span>2027 Batch</span></h1><div class="cd" id="cd">Set date</div></header>
+
+<main>
+<!-- NOTES -->
+<style>
+.hero{border-radius:16px;padding:18px;color:#fff;background:linear-gradient(135deg,#1F3864,#2E5597);margin-bottom:14px}
+.hero h2{margin:0 0 6px;font-size:19px;color:#fff}.hero p{margin:0 0 12px;opacity:.92;font-size:14px}
+.price{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.price s{opacity:.7;font-size:16px}.price b{font-size:30px;font-weight:800}.price span{font-size:14px;opacity:.9}
+.off{background:#F4B400;color:#141A26;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px}
+.hero .btn{background:#fff;color:#1F3864}
+.subok{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:light-dark(#E8F6EC,#163222);border:1px solid light-dark(#9ED2AE,#2F6B43);font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:38px;padding:0 14px;font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:#1F3864;color:#fff;border-color:#1F3864}
+.dayh{font-size:13px;font-weight:800;color:var(--mut);margin:16px 2px 8px}
+.nc{display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;width:100%;text-align:left}
+.nc .th{position:relative;width:84px;height:84px;flex:none;border-radius:10px;overflow:hidden;background:var(--tint)}
+.nc .th img{width:100%;height:100%;object-fit:cover;object-position:top}
+.nc .th.lk img{filter:blur(5px) saturate(.6);transform:scale(1.15)}
+.nc .th .lki{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.nc .bd{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.nc .bd b{font-size:15px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tg2{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;color:#fff}
+.tg2.c{background:var(--tint);color:var(--ink)}.tg2.f{background:#1E8449}
+.bm{border:0;background:none;min-width:40px;font-size:22px;color:var(--mut);align-self:flex-start}
+.bm[aria-pressed=true]{color:#F4B400}
+.howto summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,14,24,.92);overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 10px 30px}
+.ovb{max-width:760px;margin:0 auto}
+.ovt{display:flex;align-items:center;gap:8px;color:#fff;margin-bottom:10px}
+.ovt h3{flex:1;margin:0;font-size:16px}
+.ovt button{border:0;border-radius:10px;min-height:44px;min-width:44px;background:rgba(255,255,255,.14);color:#fff;font-size:18px}
+.wm{position:relative;border-radius:10px;overflow:hidden;background:#fff;-webkit-user-select:none;user-select:none}
+.wm img{display:block;width:100%;height:auto;-webkit-touch-callout:none;pointer-events:none}
+.wm .wl{position:absolute;inset:-20%;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-24deg);pointer-events:none}
+.wm .wl span{color:rgba(20,26,38,.13);font-weight:800;font-size:15px;padding:26px 18px;white-space:nowrap}
+.angle{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:12px;border-left:6px solid #C00000}
+.angle h4{margin:0 0 8px;color:var(--red);font-size:15px}
+.angle ol{margin:0 0 10px;padding-left:20px}.angle li{margin-bottom:6px}
+.sheet{background:var(--card);border-radius:16px;padding:20px;max-width:460px;margin:12vh auto 0}
+.sheet h3{margin:0 0 8px;color:var(--navy)}
+.adm textarea{min-height:76px}
+.dl{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#fff;color:#1F3864;font-weight:700;font-size:14px}
+.cpn{display:flex;gap:8px}.cpn input{flex:1;text-transform:uppercase}.cpn .btn{flex:none}
+.cpt{width:100%;border-collapse:collapse;font-size:13.5px}.cpt th,.cpt td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.cpt th{color:var(--mut);font-weight:600}
+.trc{margin-top:12px;padding:12px;border-radius:10px;background:var(--tint);font-size:14px}.trc ul{margin:0;padding-left:18px}
+.lbme{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.lbme div{background:var(--tint);border-radius:10px;padding:10px;text-align:center}
+.lbme b{display:block;font-size:20px;color:var(--navy)}.lbme span{font-size:12px;color:var(--mut)}
+.lbl{list-style:none;margin:0;padding:0}.lbl li{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14.5px}
+.lbl li.me{background:light-dark(#FFF4CC,#3A3116);border-radius:8px;font-weight:700}.lbl .rk{width:26px;text-align:right;color:var(--mut);font-weight:700}.lbl .nm{flex:1}
+.lnk{border:0;background:none;padding:0;color:var(--navy);text-decoration:underline;font-size:inherit}
+.subj{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.subj button{position:relative;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;min-height:58px}
+.subj button b{font-size:18px;color:var(--sc)}.subj button span{font-size:12.5px;color:var(--mut)}
+.subj button[aria-pressed=true]{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 9%,var(--card))}
+.subj button i{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;color:#1E8449}
+.ntabs{display:grid;grid-template-columns:1fr 1fr;background:var(--tint);border-radius:12px;padding:4px;margin-bottom:14px}
+.ntabs button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:600;color:var(--mut)}
+.ntabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#C00000;color:#fff;font-size:12px;line-height:20px}
+nav button{position:relative}nav button.dot::after{content:'';position:absolute;top:9px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#C00000;border:2px solid var(--card)}
+.hero{background:linear-gradient(135deg,#1F3864,color-mix(in srgb,var(--sc,#2E5597) 55%,#1F3864))}
+.plans{display:grid;gap:10px;margin-top:4px}
+.plan{position:relative;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.plan.best{background:rgba(255,255,255,.17);border:2px solid #F4B400;padding-top:16px;margin-top:6px}
+.plan .ribbon{position:absolute;top:-10px;left:12px;background:#F4B400;color:#141A26;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 8px}
+.plan .pl{font-weight:800;grid-column:1;display:flex;align-items:center;gap:8px}.plan .pl .off{font-size:11px;padding:1px 6px}
+.plan .pp{grid-column:1;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.plan .pp s{opacity:.65;font-size:13px;margin-left:4px}.plan .pp b{font-size:22px;font-weight:800;line-height:1.1}.plan .pp span{font-size:13px;opacity:.85}
+.plan .btn{grid-column:2;grid-row:1/span 3;white-space:nowrap}.plan .cpok{grid-column:1;font-size:12.5px;color:#9EE6B0;font-weight:700}
+.sheet .plan,.card .plan{background:var(--tint);border-color:var(--line);color:var(--ink)}.sheet .plan.best,.card .plan.best{border-color:#F4B400;background:color-mix(in srgb,#F4B400 10%,var(--card))}
+.sheet .plan .cpok,.card .plan .cpok{color:#1E8449}
+.hero .plan .btn.pri{background:#fff;color:#1F3864}
+.hcp{margin-top:12px}.hcp summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}.hcp .cpn input{background:#fff;color:#141A26}
+.substat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.substat div{border-left:4px solid var(--sc);background:var(--tint);border-radius:8px;padding:8px 10px}
+.substat b{display:block;color:var(--sc)}.substat span{font-size:13px;color:var(--mut)}
+.mp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.mp.pin{border:2px solid #F4B400}.mph{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.mk{color:#fff;font-weight:800;border-radius:6px;padding:2px 8px}.pinl{font-weight:700;color:#8A6A00}.newl{background:#C00000;color:#fff;font-weight:800;border-radius:6px;padding:2px 7px}
+.mph time{margin-left:auto;color:var(--mut)}.mp h3{margin:8px 0 6px;font-size:16.5px;color:var(--navy)}
+.mb p{margin:0 0 8px}.mb ul{margin:0 0 8px;padding-left:20px}.mb li{margin-bottom:5px}
+.mlock{background:var(--tint);border-radius:10px;padding:12px}.mlock p{margin:0 0 10px;font-size:14px}.mfoot{text-align:center}
+.lg{position:fixed;inset:0;z-index:30;overflow:auto;color:#fff;background:
+ radial-gradient(circle at 85% 8%,rgba(244,180,0,.22),transparent 40%),
+ repeating-radial-gradient(circle at 20% 110%,rgba(255,255,255,.05) 0 2px,transparent 2px 38px),
+ linear-gradient(160deg,#0F1F3D,#1F3864 55%,#2B1B3F);padding:calc(14px + env(safe-area-inset-top)) 18px 28px}
+.lgw{max-width:440px;margin:0 auto}
+.lgtop{display:flex;justify-content:space-between;align-items:center}
+.lgbadge{font-size:12px;letter-spacing:.14em;font-weight:700;opacity:.9}.lgbadge b{background:#C00000;border-radius:5px;padding:1px 6px;letter-spacing:.05em}
+.lgskip{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:99px;min-height:40px;padding:0 14px;font-size:14px}
+.lgart{width:100%;height:auto;margin:10px 0 4px}
+.lgart .steam path{animation:steam 2.6s ease-in-out infinite}.lgart .steam path+path{animation-delay:1.1s}
+.lgart .bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-8px)}}
+.lgh{font-size:clamp(28px,8.4vw,38px);line-height:1.08;margin:6px 0 10px;font-weight:900;letter-spacing:-.01em}.lgh span{color:#F4B400}
+.lgq,.lgmsg{min-height:48px;font-size:16px;margin:0 0 14px;opacity:.95;transition:opacity .35s}.lgq.fade{opacity:0}.lgq::before{content:'“';color:#F4B400;font-weight:900;margin-right:2px}
+.lgmsg{background:rgba(244,180,0,.16);border-left:4px solid #F4B400;border-radius:8px;padding:10px 12px;min-height:0}
+.lgf{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:6px 16px 14px}
+.lgf label{color:rgba(255,255,255,.75)}.lgf input{background:#fff;color:#141A26;border:0}
+.lgbtn{width:100%;margin-top:14px;border:0;border-radius:12px;min-height:52px;background:#F4B400;color:#141A26;font-weight:900;font-size:17px;box-shadow:0 6px 18px rgba(244,180,0,.3)}
+.lgbtn:active{transform:translateY(1px)}.lgsm{font-size:13px;opacity:.75;margin:10px 0 0;text-align:center}
+.lgsent{font-size:16px;margin:12px 0 4px;line-height:1.5}
+.lgfeat{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lgfeat li{font-size:12.5px;background:rgba(255,255,255,.1);border-radius:99px;padding:5px 11px}.lgfeat b{color:#F4B400}
+.admbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#FFF4CC;color:#141A26;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.admbar span{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-right:auto}.admbar .btn{min-height:38px;background:#fff}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stg div{background:var(--tint);border-radius:10px;padding:10px 8px;text-align:center}
+.stg b{display:block;font-size:22px;color:var(--navy)}.stg span{font-size:12px;color:var(--mut)}
+.cpt tr.off td{opacity:.55}
+.lglogo{width:96px;height:96px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+.prel{background:rgba(244,180,0,.18);border:1px solid rgba(244,180,0,.55);border-radius:10px;padding:9px 12px;margin:4px 0 12px;font-size:14.5px}
+.lglegal{text-align:center;font-size:12.5px;margin:12px 0 0;opacity:.8}.lglegal a{color:#fff}
+.demo{font-size:12px;font-weight:700;color:#8A6A00;background:#FFF4CC;border-radius:6px;padding:2px 8px;display:inline-block}
+</style>
+<section id="v-notes">
+  <div class="subj" id="nSubj"></div>
+  <div class="ntabs" id="nTabs"></div>
+  <div id="nHero"></div>
+  <input type="search" id="nq" placeholder="Search notes (e.g. AMCA, Angola, theatre)" style="margin-bottom:10px">
+  <div class="chips" id="nCats"></div>
+  <div class="chips" id="nPri"></div>
+  <div id="nList"></div>
+  <div id="mList" class="hide"></div>
+  <details class="card howto" id="nHow"><summary>How to use these notes</summary>
+    <ol class="pts" style="margin-top:10px">
+      <li><b>P1</b> topics: read the day they come out, and revise them in every cycle. Most likely to be asked.</li>
+      <li><b>P2</b> topics: read within the week; revise once a month.</li>
+      <li><b>P3</b> topics: skim once; keep for facts and examples.</li>
+      <li>Read the exam angle under each note: practise one of its likely questions, using the answer structure given.</li>
+      <li>Keep a tracker of topics covered, and make 2-3 para key-word notes for the last-day revision.</li>
+    </ol></details>
+</section>
+
+<!-- TODAY -->
+<style>
+.timer{border-radius:16px;padding:20px;color:#fff;background:var(--bar);margin-bottom:14px;position:relative;overflow:hidden}
+.timer .lab{font-size:14px;opacity:.85}
+.timer .clock{font-size:clamp(44px,13vw,64px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05;margin:4px 0 12px}
+.timer input{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff}
+.timer input::placeholder{color:rgba(255,255,255,.7)}
+.timer .row{margin-top:12px}.timer .btn{background:#fff;color:#141A26}.timer .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:340px){.subs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sub{border:0;border-radius:12px;min-height:72px;color:#fff;font-weight:700;font-size:15px;padding:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.sub small{font-weight:500;font-size:12px;opacity:.9}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats3 b{display:block;font-size:24px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stats3 span{font-size:12px;color:var(--mut)}
+.warn{background:light-dark(#FFF4E5,#3A2A12);border:1px solid light-dark(#F5C27A,#7A5520);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+</style>
+<section id="v-today" class="hide">
+  <div class="warn hide" id="lawWarn"></div>
+  <div class="warn hide" id="bkWarn"></div>
+  <div class="timer hide" id="run">
+    <div class="lab" id="runLab">Studying</div>
+    <div class="clock" id="runClock">00:00:00</div>
+    <div class="lab" id="runTgt" style="margin:-6px 0 10px"></div>
+    <input id="runNote" placeholder="What are you on? e.g. Precis 4 Ch 3" maxlength="120">
+    <div class="row"><button class="btn" id="stopBtn">Stop and save</button><button class="btn ghost" id="discBtn">Discard</button></div>
+  </div>
+  <div class="card hide" id="todayPlan"></div>
+  <div class="card"><h2 id="pickH">Start a session: tap a subject</h2><div class="subs" id="subs"></div></div>
+  <div class="card"><h2>Today</h2><div class="stats3">
+    <div><b id="tToday">0.0</b><span>hours today</span></div>
+    <div><b id="tTarget">11</b><span id="tTargetL">daily target (h)</span></div>
+    <div><b id="tLaw">0</b><span>Law streak (days)</span></div></div>
+    <div id="todayBars" style="margin-top:14px"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="tgtEdit">Set today's hours</button></div>
+    <div id="tgtBox" class="hide" style="margin-top:12px">
+      <p class="muted" style="margin:0 0 8px">Hours for each subject, for today only. Leave blank for subjects you are not studying today.</p>
+      <div id="tgtRows"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="tgtSave">Save</button><button class="btn" id="tgtPlan">Fill from today's plan</button><button class="btn" id="tgtClear">Clear</button></div>
+    </div></div>
+</section>
+
+<!-- PLAN -->
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.pgrid h3{grid-column:1/-1;font-size:13px;color:var(--mut);margin:14px 0 0;font-weight:600}
+.blk{display:grid;grid-template-columns:1.3fr 1.6fr .6fr;gap:6px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.blk b{font-weight:700}.blk span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pday{display:grid;grid-template-columns:92px 48px 1fr;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;font-size:14px}
+.pday:nth-child(even){background:var(--tint)}
+.pday.now{outline:2px solid #F4B400;background:light-dark(#FFF8DB,#3A3212)}
+.pday .dn{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;border-radius:6px;padding:3px 8px;color:#fff;font-weight:600;font-size:13px}
+.ph{margin:18px 0 6px;font-weight:800;color:var(--navy);display:flex;justify-content:space-between}
+.err{color:var(--red);font-weight:600}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.seg2 button,.vt button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;font-size:14px;font-weight:600}
+.seg2 button[aria-pressed=true],.vt button[aria-pressed=true]{background:#1F3864;color:#fff;border-color:#1F3864}
+.sq{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 12px;margin:6px 0;background:var(--card)}
+.sq b{flex:1}.sq i{width:10px;height:22px;border-radius:4px}
+.sq button{min-width:44px;min-height:40px;border:0;background:var(--tint);border-radius:8px;font-size:16px}
+.vt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.pg{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity}
+.pcol{flex:0 0 262px;scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);align-self:flex-start}
+.pcol h4{margin:0;padding:8px 6px;text-align:center;font-size:14px;font-weight:800}
+.pr{display:grid;grid-template-columns:58px 38px 36px minmax(0,1fr);font-size:12px;border-top:1px solid var(--line)}
+.pr>span{padding:4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.pr .su{background:#141A26;color:#fff;font-weight:700}
+.pr .dd{font-weight:700;text-align:right}
+.pr .ac{color:#141A26;font-weight:600;white-space:normal;line-height:1.25}
+.pr.now{outline:2px solid #F4B400;outline-offset:-2px}
+</style>
+<section id="v-plan" class="hide">
+  <details class="card" id="pDates"><summary style="min-height:32px;cursor:pointer"><h2 style="display:inline">Your dates</h2> <span class="muted">(tap to change)</span></summary>
+    <p class="muted" style="margin:8px 0 0">Fill in what you know. The plan fits itself to the days you have left, whether that is 150 or 40.</p>
+    <div class="pgrid">
+      <h3>Pre Staff</h3>
+      <div><label for="pPs">Starts</label><input type="date" id="pPs" data-p="psStart"></div>
+      <div><label for="pPe">Ends</label><input type="date" id="pPe" data-p="psEnd"></div>
+      <h3>Revision cycles</h3>
+      <div><label for="pRs">I start revising on</label><input type="date" id="pRs" data-p="revStart"></div>
+      <div><label for="pEx">Exam (first paper)</label><input type="date" id="pEx" data-p="exam"></div>
+      <h3>Mock exam week 1</h3>
+      <div><label for="pM1s">From</label><input type="date" id="pM1s" data-p="m1s"></div>
+      <div><label for="pM1e">To</label><input type="date" id="pM1e" data-p="m1e"></div>
+      <h3>Mock exam week 2</h3>
+      <div><label for="pM2s">From</label><input type="date" id="pM2s" data-p="m2s"></div>
+      <div><label for="pM2e">To</label><input type="date" id="pM2e" data-p="m2e"></div>
+    </div>
+    <h3 style="font-size:13px;color:var(--mut);margin:16px 0 0;font-weight:600">Subject arrangement in the early cycles</h3>
+    <div class="seg2" id="pMode"><button data-m="pair">Paired (Tac A &amp; MH, SMT &amp; Adm, CA)</button><button data-m="single">One subject at a time</button></div>
+    <div id="pSeqBox" class="hide"><p class="muted" style="margin:10px 0 2px">Set the order. Law stays daily and Tac B stays on weekends.</p><div id="pSeq"></div></div>
+    </details>
+  <div class="vt" id="pView"><button data-v="grid">Cycle view</button><button data-v="list">List view</button></div>
+  <div id="planOut"></div>
+</section>
+
+<!-- LOG -->
+<style>
+.day{margin:16px 0 6px;font-weight:700;color:var(--navy);display:flex;justify-content:space-between}
+.ent{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.ent i{width:10px;height:36px;border-radius:5px;flex:none}
+.ent div{flex:1}.ent small{color:var(--mut);display:block}
+.ent b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.del{border:0;background:none;min-width:44px;min-height:44px;color:var(--mut);font-size:20px}
+</style>
+<section id="v-log" class="hide">
+  <div class="card"><h2>Add time manually</h2>
+    <div class="row"><div style="flex:1 1 140px"><label for="mSub">Subject</label><select id="mSub"></select></div>
+    <div style="flex:1 1 140px"><label for="mDate">Date</label><input id="mDate" type="date"></div>
+    <div style="flex:1 1 100px"><label for="mMin">Minutes</label><input id="mMin" type="number" min="1" max="900" inputmode="numeric" placeholder="60"></div></div>
+    <label for="mNote">Note (optional)</label><input id="mNote" maxlength="120">
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="mAdd">Add to log</button></div></div>
+  <div id="logList"></div>
+</section>
+
+<!-- STATS -->
+<style>
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:#1F3864;color:#fff;border-color:#1F3864}
+.hb{display:grid;grid-template-columns:78px 1fr 64px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.hb .tr{position:relative;height:22px;background:var(--tint);border-radius:6px;overflow:visible}
+.hb .fl{height:100%;border-radius:6px}
+.hb .tg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+</style>
+<section id="v-stats" class="hide">
+  <div class="card" id="lb"></div>
+  <div class="seg" id="seg"><button data-p="week" aria-pressed="true">This week</button><button data-p="last">Last week</button><button data-p="30">30 days</button><button data-p="all">All</button></div>
+  <div class="card"><div class="stats3"><div><b id="sTot">0</b><span>hours</span></div><div><b id="sAvg">0</b><span>avg h / day</span></div><div><b id="sSes">0</b><span>sessions</span></div></div></div>
+  <div class="card"><h2>Hours by subject vs target</h2><div id="sBars"></div><p class="muted" style="margin:8px 0 0">The dark line marks your target for the period.</p></div>
+  <div class="card"><h2>Daily hours, last 14 days</h2><div class="fig"><svg id="sDaily" role="img" aria-label="Stacked daily study hours by subject"></svg></div><div class="leg" id="sLeg"></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="v-set" class="hide">
+  <div id="acct"></div>
+  <div class="card"><h2>Your exam</h2>
+    <label for="xDate">Exam date (first paper)</label><input id="xDate" type="date">
+    <label for="xDaily">Daily study target (hours)</label><input id="xDaily" type="number" min="1" max="18" step="0.5" inputmode="decimal"></div>
+  <div class="card"><h2>Weekly target per subject (hours)</h2><div id="tgts"></div>
+    <p class="muted">Defaults split 77 hours a week (11 a day, the 1st-cycle plan). From the 2nd cycle, raise them towards 13 a day.</p></div>
+  <div class="card"><h2>Backup</h2>
+    <p class="muted" style="margin-top:0">Your log lives only on this device. Export it at least once a month, and import it on a new phone.</p>
+    <div class="row"><button class="btn pri" id="exp">Export CSV</button><button class="btn" id="cpy">Copy CSV</button><label class="btn" style="margin:0;display:inline-flex;align-items:center;color:inherit;font-size:16px">Import CSV<input id="imp" type="file" accept=".csv,text/csv" class="hide"></label></div>
+    <div class="row" style="margin-top:14px"><button class="btn red" id="wipe">Delete all data</button></div></div>
+  <p class="muted" style="text-align:center">Competitive: 2027 Batch · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></p>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="notes" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12l4 4v12H4z"/><path d="M16 4v4h4M8 12h8M8 16h6"/></svg>Notes</button>
+  <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Today</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h6"/></svg>Plan</button>
+  
+  <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Log</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analysis</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Account</button>
+</nav>
+<div class="toast hide" id="toast" role="status"></div>
+<div class="ov hide" id="ov" role="dialog" aria-modal="true"></div>
+<div class="lg hide" id="login" role="dialog" aria-modal="true" aria-label="Sign in"></div>
+
+<script src="config.js"></script>
+<script>
+{
+/* ---------- subjects for the timer ---------- */
+const SUBJ=[
+ {id:'taca',n:'Tac A',c:'#1F3864',w:18},{id:'smt',n:'SMT',c:'#1E8449',w:13},{id:'ca',n:'CA',c:'#C55A11',w:12},
+ {id:'adm',n:'Adm',c:'#7030A0',w:10},{id:'law',n:'Law',c:'#A0287C',w:5},{id:'mh',n:'MH',c:'#2E75B6',w:13},{id:'tacb',n:'Tac B',c:'#3A3A3A',w:6}];
+const SM=Object.fromEntries(SUBJ.map(s=>[s.id,s]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- storage ---------- */
+const K={ses:'ca.sessions.v1',run:'ca.running.v1',set:'ca.settings.v1'};
+let mem={};
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}};
+let sessions=load(K.ses,[]);
+let running=load(K.run,null);
+let settings=Object.assign({exam:'',plan:{},daily:11,targets:Object.fromEntries(SUBJ.map(s=>[s.id,s.w])),lastExport:0},load(K.set,{}));
+settings.plan=settings.plan||{};
+const persist=()=>{save(K.ses,sessions);save(K.set,settings);queueSync()};
+
+/* ---------- dates (local) ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const fmtDay=s=>parseD(s).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+const hm=m=>m>=60?`${Math.floor(m/60)}h ${pad(Math.round(m%60))}m`:`${Math.round(m)}m`;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),2400)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- navigation ---------- */
+const VIEWS=['notes','today','plan','log','stats','set'];
+function show(v){if(!VIEWS.includes(v))v='notes';if(!$('ov').classList.contains('hide'))closeOv();
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  ({notes:renderNotes,today:renderToday,plan:renderPlan,log:renderLog,stats:()=>{renderStats();renderLB()},set:()=>{renderSet();renderAcct()}})[v]();window.scrollTo(0,0)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v==='notes'?'':b.dataset.v;show(b.dataset.v)}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'notes'));
+
+/* ---------- countdown ---------- */
+function renderCd(){const e=$('cd');if(!settings.exam){e.textContent='Set date';return}
+  const n=Math.round((parseD(settings.exam)-today())/864e5);e.textContent=n>0?`D-${n}`:n===0?'D-Day!':'Exam done'}
+$('cd').addEventListener('click',()=>{location.hash='set';show('set')});
+
+/* ---------- today's subject hours ---------- */
+settings.dayTargets=settings.dayTargets||{};
+const dayT=()=>settings.dayTargets[dkey(today())]||{};
+function pruneTargets(){const keep=dkey(addD(today(),-14));for(const k in settings.dayTargets)if(k<keep)delete settings.dayTargets[k]}
+function renderTgtRows(){const t=dayT();$('tgtRows').innerHTML=SUBJ.map(s=>`<div class="row" style="margin:6px 0"><span style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:8px"></i>${s.n}</span><input style="width:110px;flex:none" type="number" min="0" max="16" step="0.5" inputmode="decimal" data-dt="${s.id}" value="${t[s.id]||''}" placeholder="hours" aria-label="${s.n} hours today"></div>`).join('')}
+$('tgtEdit').addEventListener('click',()=>{const b=$('tgtBox');b.classList.toggle('hide');if(!b.classList.contains('hide'))renderTgtRows()});
+$('tgtSave').addEventListener('click',()=>{const t={};document.querySelectorAll('#tgtRows [data-dt]').forEach(i=>{const v=parseFloat(i.value);if(v>0&&v<=16)t[i.dataset.dt]=v});
+  pruneTargets();if(Object.keys(t).length)settings.dayTargets[dkey(today())]=t;else delete settings.dayTargets[dkey(today())];persist();$('tgtBox').classList.add('hide');renderToday();toast("Today's hours saved")});
+$('tgtClear').addEventListener('click',()=>{delete settings.dayTargets[dkey(today())];persist();renderTgtRows();renderToday();toast("Today's hours cleared")});
+$('tgtPlan').addEventListener('click',()=>{const r=buildPlan();const x=!r.err&&r.rows.find(o=>o.d===dkey(today()));
+  if(!x){toast('No plan for today: set your dates on the Plan tab');return}
+  const subs=ACT_SUB(x.act).filter(id=>id!=='law');const law=1,rest=Math.max(0,settings.daily-law);
+  document.querySelectorAll('#tgtRows [data-dt]').forEach(i=>{i.value=''});
+  subs.forEach(id=>{const i=document.querySelector(`#tgtRows [data-dt="${id}"]`);if(i)i.value=subs.length?Math.round(rest/subs.length*2)/2:''});
+  const li=document.querySelector('#tgtRows [data-dt="law"]');if(li)li.value=law;toast('Filled from today\'s plan: adjust and save')});
+function doneToday(id){const t=dkey(today());let m=0;for(const x of sessions)if(x.s===id&&sesDay(x)===t)m+=x.min;return m}
+
+/* ---------- timer ---------- */
+function startSub(id){
+  if(running){if(running.s===id)return;stopRun(true)}
+  running={s:id,start:Date.now(),note:'',alerted:(dayT()[id]||0)&&doneToday(id)>=(dayT()[id]||0)*60?1:0};save(K.run,running);$('runNote').value='';renderToday();toast(`${SM[id].n} started`)}
+function stopRun(keep){if(!running)return;
+  const end=Date.now(),min=(end-running.start)/6e4,note=$('runNote').value.trim();
+  if(keep&&min>=1){sessions.push({id:uid(),s:running.s,start:running.start,end,min:Math.round(min),note,t:1});toast(`Saved ${hm(Math.round(min))} of ${SM[running.s].n}`)}
+  else if(keep)toast('Under a minute: not saved');
+  running=null;save(K.run,null);persist();renderToday()}
+$('stopBtn').addEventListener('click',()=>stopRun(true));
+$('discBtn').addEventListener('click',()=>{if($('discBtn').dataset.c){delete $('discBtn').dataset.c;$('discBtn').textContent='Discard';stopRun(false);toast('Session discarded')}else{$('discBtn').dataset.c=1;$('discBtn').textContent='Tap again to discard'}});
+$('runNote').addEventListener('input',()=>{if(running){running.note=$('runNote').value;save(K.run,running)}});
+function tick(){if(!running)return;const s=Math.floor((Date.now()-running.start)/1e3);$('runClock').textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
+  const tg=(dayT()[running.s]||0)*60,el=$('runTgt');if(!tg){el.textContent='';return}
+  const done=doneToday(running.s)+s/60,left=tg-done;
+  el.textContent=left>0?`Today's ${SM[running.s].n} target: ${hm(tg)} · ${hm(left)} left`:`Today's ${SM[running.s].n} target of ${hm(tg)} reached`;
+  if(left<=0&&!running.alerted){running.alerted=1;save(K.run,running);toast(`${SM[running.s].n}: today's ${hm(tg)} done. Well done!`);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();renderCd()}});
+
+/* ---------- aggregates ---------- */
+const sesDay=x=>dkey(new Date(x.start));
+function minsBy(from,to){const r={};SUBJ.forEach(s=>r[s.id]=0);let n=0;
+  for(const x of sessions){const d=sesDay(x);if(d>=from&&d<=to&&r[x.s]!==undefined){r[x.s]+=x.min;n++}}return{r,n}}
+function lawStreak(){const days=new Set(sessions.filter(x=>x.s==='law').map(sesDay));
+  let d=today();if(!days.has(dkey(d)))d=addD(d,-1);let n=0;while(days.has(dkey(d))){n++;d=addD(d,-1)}
+  const last=[...days].sort().pop();const gap=last?Math.round((today()-parseD(last))/864e5):null;return{n,gap}}
+
+/* ---------- today ---------- */
+function renderToday(){
+  renderTodayPlan();
+  $('subs').innerHTML=SUBJ.map(s=>`<button class="sub" data-s="${s.id}" style="background:${s.c}${running&&running.s===s.id?';outline:3px solid #F4B400':''}">${s.n}<small>${running&&running.s===s.id?'running':(()=>{const tg=(dayT()[s.id]||0)*60;if(!tg)return running?'switch':'start';const l=tg-doneToday(s.id);return l>0?(l>=60?`${+(l/60).toFixed(1)}h left`:`${Math.ceil(l)}m left`):'done \u2714'})()}</small></button>`).join('');
+  $('pickH').textContent=running?'Tap another subject to switch':'Start a session: tap a subject';
+  const r=$('run');r.classList.toggle('hide',!running);
+  if(running){r.style.background=SM[running.s].c;$('runLab').textContent=`Studying ${SM[running.s].n} since ${new Date(running.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`;$('runNote').value=running.note||'';tick()}
+  const t=dkey(today()),{r:m}=minsBy(t,t);const tot=Object.values(m).reduce((a,b)=>a+b,0);
+  const DT=dayT(),dsum=Object.values(DT).reduce((a,b)=>a+b,0);
+  $('tToday').textContent=(tot/60).toFixed(1);$('tTarget').textContent=dsum?String(+dsum.toFixed(1)):settings.daily;$('tTargetL').textContent=dsum?"today's hours (set)":'daily target (h)';
+  const L=lawStreak();$('tLaw').textContent=L.n;
+  const w=$('lawWarn');if(sessions.length&&(L.gap===null||L.gap>=2)){w.classList.remove('hide');w.innerHTML=L.gap===null?'<b>No Law logged yet.</b> Law needs daily practice: 30 to 60 minutes, 5 to 10 questions.':`<b>${L.gap} days since your last Law session.</b> Miss 10 days and the 11th costs you double. Do 5 questions today.`}else w.classList.add('hide');
+  const b=$('bkWarn');const old=sessions.length>=5&&Date.now()-settings.lastExport>30*864e5;b.classList.toggle('hide',!old);if(old)b.innerHTML='<b>Back up your log.</b> It lives only on this phone. Settings &gt; Export CSV.';
+  const show=SUBJ.filter(x=>m[x.id]||DT[x.id]);const mx=Math.max(1,...show.map(x=>Math.max(m[x.id],(DT[x.id]||0)*60)));
+  $('todayBars').innerHTML=show.length?show.map(x=>{const tg=(DT[x.id]||0)*60;return `<div class="hb"><span>${x.n}</span><div class="tr"><div class="fl" style="width:${m[x.id]/mx*100}%;background:${x.c}"></div>${tg?`<div class="tg" style="left:${Math.min(99.5,tg/mx*100)}%"></div>`:''}</div><span>${tg?`${(m[x.id]/60).toFixed(1)} / ${+(tg/60).toFixed(1)}h`:hm(m[x.id])}</span></div>`}).join('')+(dsum?'<p class="muted" style="margin:6px 0 0">The dark line marks the hours set for today.</p>':''):'<p class="muted" style="margin:0">Nothing logged yet today. Set today\'s hours, or tap a subject to start.</p>'}
+$('subs').addEventListener('click',e=>{const b=e.target.closest('.sub');if(b)startSub(b.dataset.s)});
+
+/* ---------- log ---------- */
+$('mSub').innerHTML=SUBJ.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
+function renderLog(){if(!$('mDate').value)$('mDate').value=dkey(today());
+  const by={};[...sessions].sort((a,b)=>b.start-a.start).forEach(x=>(by[sesDay(x)]=by[sesDay(x)]||[]).push(x));
+  const ks=Object.keys(by);
+  $('logList').innerHTML=ks.length?ks.slice(0,60).map(d=>`<div class="day"><span>${fmtDay(d)}</span><span>${hm(by[d].reduce((a,x)=>a+x.min,0))}</span></div>`+by[d].map(x=>`<div class="ent"><i style="background:${(SM[x.s]||{}).c||'#888'}"></i><div><b>${esc((SM[x.s]||{n:x.s}).n)}</b><small>${new Date(x.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}${x.note?' · '+esc(x.note):''}</small></div><b>${hm(x.min)}</b><button class="del" data-id="${x.id}" aria-label="Delete entry">&times;</button></div>`).join('')).join(''):'<p class="muted">Your sessions will appear here once you start the timer or add time above.</p>'}
+$('mAdd').addEventListener('click',()=>{const m=parseInt($('mMin').value,10),d=$('mDate').value;
+  if(!d||!(m>0&&m<=900)){toast('Enter a date and 1 to 900 minutes');return}
+  const st=parseD(d);st.setHours(12);sessions.push({id:uid(),s:$('mSub').value,start:+st,end:+st+m*6e4,min:m,note:$('mNote').value.trim(),manual:1});
+  persist();$('mMin').value='';$('mNote').value='';renderLog();toast('Added')});
+$('logList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;
+  if(b.dataset.c){sessions=sessions.filter(x=>x.id!==b.dataset.id);persist();renderLog();toast('Entry deleted')}else{b.dataset.c=1;b.textContent='?';b.style.color='#C00000';b.setAttribute('aria-label','Tap again to delete');setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.innerHTML='&times;';b.style.color=''}},3000)}});
+
+/* ---------- stats ---------- */
+let period='week';
+function range(){const t=today(),dow=(t.getDay()+6)%7,mon=addD(t,-dow);
+  if(period==='week')return[mon,t,dow+1];if(period==='last')return[addD(mon,-7),addD(mon,-1),7];
+  if(period==='30')return[addD(t,-29),t,30];
+  const f=sessions.length?new Date(Math.min(...sessions.map(x=>x.start))):t;f.setHours(0,0,0,0);return[f,t,Math.round((t-f)/864e5)+1]}
+function renderStats(){const[f,t,days]=range(),{r,n}=minsBy(dkey(f),dkey(t));const tot=Object.values(r).reduce((a,b)=>a+b,0);
+  $('sTot').textContent=(tot/60).toFixed(1);$('sAvg').textContent=(tot/60/days).toFixed(1);$('sSes').textContent=n;
+  const tg=Object.fromEntries(SUBJ.map(s=>[s.id,(settings.targets[s.id]||0)*60*days/7]));
+  const mx=Math.max(1,...SUBJ.map(s=>Math.max(r[s.id],tg[s.id])));
+  $('sBars').innerHTML=SUBJ.map(s=>`<div class="hb"><span>${s.n}</span><div class="tr"><div class="fl" style="width:${r[s.id]/mx*100}%;background:${s.c}"></div><div class="tg" style="left:${Math.min(99.5,tg[s.id]/mx*100)}%"></div></div><span>${(r[s.id]/60).toFixed(1)} / ${(tg[s.id]/60).toFixed(0)}h</span></div>`).join('');
+  $('sLeg').innerHTML=SUBJ.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('');drawDaily()}
+function drawDaily(){const s=$('sDaily');if(!s||$('v-stats').classList.contains('hide'))return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const t=today(),ds=[...Array(14)].map((_,i)=>dkey(addD(t,i-13)));const per=ds.map(d=>minsBy(d,d).r);
+  const tot=per.map(p=>Object.values(p).reduce((a,b)=>a+b,0)/60);const ymax=Math.max(settings.daily+1,...tot,1);
+  const L=28,B=22,T=8,cw=(W-L-4)/14,bw=Math.max(6,cw*.62),y=v=>T+(H-T-B)*(1-v/ymax);
+  let g='';for(let v=0;v<=ymax;v+=ymax>12?4:2)g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`;
+  per.forEach((p,i)=>{let acc=0;const x=L+i*cw+(cw-bw)/2;SUBJ.forEach(sb=>{const h=p[sb.id]/60;if(h>0){g+=`<rect x="${x}" y="${y(acc+h)}" width="${bw}" height="${y(acc)-y(acc+h)}" fill="${sb.c}"><title>${sb.n}: ${h.toFixed(1)} h</title></rect>`;acc+=h}});
+    if(W>520||i%2===1)g+=`<text x="${x+bw/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${parseD(ds[i]).getDate()}</text>`});
+  g+=`<line x1="${L}" x2="${W}" y1="${y(settings.daily)}" y2="${y(settings.daily)}" stroke="#C00000" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W-4}" y="${y(settings.daily)-5}" font-size="11" text-anchor="end" fill="#C00000">target ${settings.daily} h</text>`;
+  s.innerHTML=g}
+const ro=new ResizeObserver(drawDaily);ro.observe($('sDaily'));
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;period=b.dataset.p;document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStats()});
+
+
+/* ---------- plan ---------- */
+const ACT_COL={'Tac A':'#1F3864','Tac B':'#3A3A3A','SMT':'#1E8449','Adm':'#7030A0','A&L':'#7030A0','CA':'#C55A11','MH':'#2E75B6','Consolidation':'#6B7280','Reserve':'#9CA3AF','Mock':'#C00000','Exam':'#C00000','Pre':'#6B7280'};
+const actCol=a=>{for(const k in ACT_COL)if(a.startsWith(k))return ACT_COL[k];return '#6B7280'};
+const ACT_SUB=a=>{const m=[];if(/Tac A/.test(a))m.push('taca');if(/MH/.test(a))m.push('mh');if(/SMT/.test(a))m.push('smt');if(/Adm|A&L/.test(a))m.push('adm');if(/A&L/.test(a))m.push('law');if(/\bCA\b/.test(a))m.push('ca');if(/Tac B/.test(a))m.push('tacb');return m};
+const PAPERS=['Tac A','SMT','CA','A&L','MH','Tac B'];
+const SL={taca:'Tac A',smt:'SMT',ca:'CA',adm:'Adm',mh:'MH'},SW={taca:30,smt:20,ca:15,adm:15,mh:20},SEQ0=['taca','mh','smt','adm','ca'];
+const planSeq=()=>{const q=(settings.plan.seq||[]).filter(x=>SL[x]);return q.length===5?q:SEQ0.slice()};
+function pget(k){return k==='exam'?settings.exam:(settings.plan[k]||'')}
+function buildPlan(){
+  const P=settings.plan,E=settings.exam;
+  let rs=P.revStart;
+  if(!rs&&P.psEnd)rs=dkey(addD(parseD(P.psEnd),4));
+  if(!E)return{err:'Enter your exam date to build the plan.'};
+  if(!rs)return{err:'Enter the date you start revising (or your Pre Staff end date).'};
+  const st=parseD(rs),ex=parseD(E);
+  if(st>=ex)return{err:'The revision start must be before the exam.'};
+  const mocks=[[P.m1s,P.m1e],[P.m2s,P.m2e]].filter(([a,b])=>a&&b&&a<=b);
+  const mockOf=d=>mocks.findIndex(([a,b])=>d>=a&&d<=b);
+  const rows=[];for(let d=new Date(st);d<ex;d=addD(d,1))rows.push({d:dkey(d),dow:d.getDay(),act:null,blk:null,dn:Math.round((ex-d)/864e5)});
+  rows.forEach(o=>{const m=mockOf(o.d);if(m>=0){o.act='Mock exam';o.blk='Mock Exam '+(m+1)}});
+  const N=rows.length,k=N>=60?4:N>=25?2:N>=8?1:0;let c=0;
+  for(let i=rows.length-1;i>=0&&c<k;i--){if(rows[i].act)continue;rows[i].act='Tac A (first paper)';rows[i].blk='Final Days';c++}
+  const free=rows.filter(o=>!o.act),S=free.length;
+  let ns=S>=100?3:S>=60?2:S>=30?1:0,Pd=S-7*ns,np=Pd>=90?4:Pd>=55?3:Pd>=30?2:Pd>=12?1:0;
+  let lens=[];
+  if(np){const W=[37,28,22,12].slice(0,np),sw=W.reduce((a,b)=>a+b,0);lens=W.map(w=>Math.floor(w*Pd/sw));let r=Pd-lens.reduce((a,b)=>a+b,0);for(let i=0;r>0;i=(i+1)%np,r--)lens[i]++;for(let i=0;i<ns;i++)lens.push(7)}
+  else{ns=Math.max(1,Math.round(S/7));const b=Math.floor(S/ns);lens=Array(ns).fill(b);lens[ns-1]+=S-b*ns}
+  let p=0;
+  lens.forEach((L,ci)=>{const list=free.slice(p,p+L);p+=L;const name='Revision '+(ci+1);list.forEach(o=>o.blk=name);
+    if(ci<np){const ns_=list.filter(o=>o.dow!==0),M=ns_.length,res=(ci===2&&M>=15)?3:0;
+      if(P.mode==='single'){const seq=planSeq(),W=seq.map(id=>SW[id]),sw=W.reduce((a,b)=>a+b,0),N=M-res;let cut=[],acc=0;W.forEach(w=>{acc+=w;cut.push(Math.round(N*acc/sw))});
+        ns_.forEach((o,j)=>{let t='Reserve';if(j<N){const k=cut.findIndex(c=>j<c);t=SL[seq[k<0?seq.length-1:k]]}if(o.dow===6&&t!=='Reserve'&&ci<3)t+=' & Tac B';o.act=t})}
+      else{const a=Math.round((M-res)*.4),b=Math.round((M-res)*.4);
+      ns_.forEach((o,j)=>{let t=j<a?'Tac A & MH':j<a+b?'SMT & Adm':j<M-res?'CA':'Reserve';if(o.dow===6&&t!=='Reserve'&&ci<3)t+=' & Tac B';o.act=t})}
+      list.filter(o=>o.dow===0).forEach(o=>o.act=ci>=3?'Consolidation / Tac B':'Consolidation')}
+    else{const last=ci===lens.length-1&&lens.length>1,seq=last?['MH','CA','A&L','SMT','SMT','Tac A']:['Tac A','Tac A','SMT','A&L','CA','MH'];let j=0;
+      list.forEach(o=>{if(o.dow===0)o.act=last?'Tac B':'Consolidation / Tac B';else o.act=seq[j++%seq.length]})}});
+  for(let i=0;i<6;i++){const d=addD(ex,i);rows.push({d:dkey(d),dow:d.getDay(),act:'Exam: '+PAPERS[i],blk:'Exam',dn:-i})}
+  const blocks=[];if(P.psStart&&P.psEnd)blocks.push({n:'Pre Staff',a:P.psStart,b:P.psEnd,c:Math.round((parseD(P.psEnd)-parseD(P.psStart))/864e5)+1});
+  if(P.psEnd&&parseD(P.psEnd)<addD(st,-1))blocks.push({n:'Consolidate notes',a:dkey(addD(parseD(P.psEnd),1)),b:dkey(addD(st,-1)),c:Math.round((st-parseD(P.psEnd))/864e5)-1});
+  rows.forEach(o=>{const l=blocks[blocks.length-1];if(l&&l.n===o.blk&&l.rows)l.b=o.d,l.c++;else blocks.push({n:o.blk,a:o.d,b:o.d,c:1,rows:1})});
+  return{rows,blocks,S,start:rs}}
+const sd=s=>parseD(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+const BLKC=['#F8CBAD','#BDD7EE','#A9D08E','#F4B6C2','#E4C1F9','#F4B183','#FFF2A8','#D9E1F2'];
+const mixW=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(255-v)*f));return `rgb(${c.join(',')})`};
+function blkHead(n,i){if(/^Mock/.test(n)||n==='Exam')return['#C00000','#fff'];if(n==='Final Days')return['#1F3864','#fff'];return[BLKC[i%BLKC.length],'#141A26']}
+function renderSeq(){const P=settings.plan,single=P.mode==='single';
+  document.querySelectorAll('#pMode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='single')===single));
+  $('pSeqBox').classList.toggle('hide',!single);
+  if(single){const q=planSeq();$('pSeq').innerHTML=q.map((id,i)=>`<div class="sq"><i style="background:${SM[id].c}"></i><b>${i+1}. ${SL[id]}</b><button data-up="${i}" aria-label="Move ${SL[id]} up" ${i?'':'disabled'}>&uarr;</button><button data-dn="${i}" aria-label="Move ${SL[id]} down" ${i<q.length-1?'':'disabled'}>&darr;</button></div>`).join('')}}
+function renderPlan(){
+  document.querySelectorAll('#v-plan input[data-p]').forEach(i=>i.value=pget(i.dataset.p));
+  renderSeq();
+  const view=settings.plan.view||'grid';document.querySelectorAll('#pView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  const r=buildPlan(),o=$('planOut');
+  $('pDates').open=!!r.err||$('pDates').open;$('pView').classList.toggle('hide',!!r.err);
+  if(r.err){o.innerHTML=`<div class="card"><p class="err" style="margin:0">${esc(r.err)}</p></div>`;return}
+  const t=dkey(today());
+  const rev=r.blocks.filter(b=>/^Revision/.test(b.n)).length;
+  let h=`<div class="card"><h2>Your plan at a glance</h2><p class="muted" style="margin-top:0">${r.S} study days from ${sd(r.start)}: ${rev} revision cycle${rev===1?'':'s'}, each shorter than the last${settings.plan.mode==='single'?', one subject at a time in the early cycles':''}. Law every day on top of this.</p>`+
+    r.blocks.map(b=>`<div class="blk"><b>${esc(b.n)}</b><span>${sd(b.a)}${b.a!==b.b?' - '+sd(b.b):''}</span><span>${b.c} d</span></div>`).join('')+
+    `<div class="row" style="margin-top:12px"><button class="btn pri" id="pToday">Jump to today</button><button class="btn" id="pCsv">Copy as CSV</button><button class="btn" id="pDl">Download CSV</button></div></div>`;
+  if(view==='grid'){
+    const cols=[];r.rows.forEach(x=>{const l=cols[cols.length-1];if(l&&l.n===x.blk)l.rows.push(x);else cols.push({n:x.blk,rows:[x]})});
+    let ri=0;h+=`<p class="muted" style="margin:0 0 8px">Swipe sideways to see every cycle.</p><div class="pg" id="pGrid">`+cols.map(c=>{const [bg,fg]=blkHead(c.n,/^Revision/.test(c.n)?ri++:0);
+      return `<div class="pcol"><h4 style="background:${bg};color:${fg}">${esc(c.n)}</h4>`+c.rows.map(x=>{const d=parseD(x.d),a=x.act.replace('Exam: ','');
+        return `<div class="pr${x.d===t?' now':''}" ${x.d===t?'id="pNow"':''}><span>${d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}</span><span class="${x.dow===0?'su':''}">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span><span class="dd">${x.dn>0?x.dn:''}</span><span class="ac" style="background:${mixW('#'+actCol(a).replace('#',''),.62)}" title="${esc(x.act)}">${esc(x.act)}</span></div>`}).join('')+'</div>'}).join('')+'</div>';
+    o.innerHTML=h;return}
+  let cur='';
+  r.rows.forEach(x=>{if(x.blk!==cur){if(cur)h+='</div>';cur=x.blk;h+=`<div class="ph"><span>${esc(cur)}</span></div><div class="card" style="padding:6px">`}
+    h+=`<div class="pday${x.d===t?' now':''}" ${x.d===t?'id="pNow"':''}><span>${parseD(x.d).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}</span><span class="dn">${x.dn>0?'D-'+x.dn:x.dn===0?'D-Day':''}</span><span><span class="chip" style="background:${actCol(x.act.replace('Exam: ',''))}">${esc(x.act)}</span></span></div>`});
+  o.innerHTML=h+'</div>'}
+$('pMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;settings.plan.mode=b.dataset.m;if(b.dataset.m==='single'&&!settings.plan.seq)settings.plan.seq=SEQ0.slice();persist();renderPlan()});
+$('pSeq').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');if(!u&&!d)return;const q=planSeq(),i=+(u?u.dataset.up:d.dataset.dn),j=u?i-1:i+1;if(j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];settings.plan.seq=q;persist();renderPlan()});
+$('pView').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;settings.plan.view=b.dataset.v;persist();renderPlan()});
+function planCSV(){const r=buildPlan();if(r.err)return'';return['Date,Day,Countdown,Block,Activity',...r.rows.map(x=>[x.d,parseD(x.d).toLocaleDateString('en-GB',{weekday:'short'}),x.dn>0?'D-'+x.dn:'',x.blk,x.act].map(csvCell).join(','))].join('\n')}
+$('v-plan').addEventListener('change',e=>{const i=e.target.closest('input[data-p]');if(!i)return;
+  if(i.dataset.p==='exam'){settings.exam=i.value;renderCd()}else settings.plan[i.dataset.p]=i.value;persist();renderPlan()});
+$('v-plan').addEventListener('click',async e=>{
+  if(e.target.closest('#pToday')){const n=$('pNow');if(n)n.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});else toast('Today is outside the plan');}
+  if(e.target.closest('#pCsv')){try{await navigator.clipboard.writeText(planCSV());toast('Plan copied: paste into Excel')}catch(x){toast('Copy was blocked by the browser')}}
+  if(e.target.closest('#pDl')){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([planCSV()],{type:'text/csv'}));a.download='c2027-plan.csv';document.body.appendChild(a);a.click();a.remove()}catch(x){toast('Download blocked here: use Copy as CSV')}}});
+function renderTodayPlan(){const c=$('todayPlan'),r=buildPlan();if(r.err){c.classList.add('hide');return}
+  const x=r.rows.find(o=>o.d===dkey(today()));if(!x){c.classList.add('hide');return}
+  const subs=[...new Set([...ACT_SUB(x.act),'law'])];
+  c.classList.remove('hide');c.innerHTML=`<h2>Today's plan · ${esc(x.blk)}${x.dn>0?' · D-'+x.dn:''}</h2><p style="margin:0 0 10px"><span class="chip" style="background:${actCol(x.act.replace('Exam: ',''))}">${esc(x.act)}</span> <span class="muted">+ Law, every day</span></p><div class="row">${subs.map(id=>`<button class="btn" data-s="${id}" style="border-left:6px solid ${SM[id].c}">Start ${SM[id].n}</button>`).join('')}</div>`}
+$('todayPlan').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)startSub(b.dataset.s)});
+
+/* ---------- settings ---------- */
+function renderSet(){$('xDate').value=settings.exam;$('xDaily').value=settings.daily;
+  $('tgts').innerHTML=SUBJ.map(s=>`<div class="row" style="margin:6px 0"><span style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:8px"></i>${s.n}</span><input style="width:96px;flex:none" type="number" min="0" max="80" inputmode="numeric" data-t="${s.id}" value="${settings.targets[s.id]}" aria-label="${s.n} weekly hours"></div>`).join('')}
+$('xDate').addEventListener('change',()=>{settings.exam=$('xDate').value;persist();renderCd()});
+$('xDaily').addEventListener('change',()=>{const v=parseFloat($('xDaily').value);if(v>0&&v<=18){settings.daily=v;persist()}});
+$('tgts').addEventListener('change',e=>{const i=e.target.closest('[data-t]');if(!i)return;const v=parseFloat(i.value);if(v>=0){settings.targets[i.dataset.t]=v;persist()}});
+const csvCell=v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v;
+function toCSV(){return['Date,Subject,Start,End,Minutes,Note,Id',...[...sessions].sort((a,b)=>a.start-b.start).map(x=>[sesDay(x),(SM[x.s]||{n:x.s}).n,new Date(x.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),new Date(x.end).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.min,x.note||'',x.id].map(csvCell).join(','))].join('\n')}
+$('exp').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toCSV()],{type:'text/csv'}));a.download=`c2027-log-${dkey(today())}.csv`;document.body.appendChild(a);a.click();a.remove();settings.lastExport=Date.now();persist();toast('CSV exported')}catch(e){toast('Export blocked here: use Copy CSV')}});
+$('cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(toCSV());settings.lastExport=Date.now();persist();toast('CSV copied: paste into Excel or Notes')}catch(e){toast('Copy was blocked by the browser')}});
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
+  if(c||r.length){r.push(c);rows.push(r)}return rows}
+$('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const rows=parseCSV(await f.text());const byName=Object.fromEntries(SUBJ.map(s=>[s.n.toLowerCase(),s.id]));
+  const have=new Set(sessions.map(x=>x.id));let add=0;
+  rows.slice(1).forEach(r=>{if(r.length<5)return;const[d,sn,st,en,mn,note,id]=r;const s=byName[(sn||'').trim().toLowerCase()];const m=parseInt(mn,10);if(!s||!(m>0)||!/^\d{4}-\d\d-\d\d$/.test(d))return;
+    const key=id||`${d}-${s}-${st}-${m}`;if(have.has(key))return;const [h,mi]=(st||'12:00').split(':').map(Number);const t=parseD(d);t.setHours(h||12,mi||0);
+    sessions.push({id:key,s,start:+t,end:+t+m*6e4,min:m,note:note||''});have.add(key);add++});
+  persist();e.target.value='';toast(`Imported ${add} new session${add===1?'':'s'}`)});
+$('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
+
+/* ---------- notes, mentor's desk, plans, account ---------- */
+const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
+CFG.plans=Object.assign({ca:{label:'CA',mrp:1499,price:999},smt:{label:'SMT',mrp:1499,price:999},combo:{label:'CA + SMT',mrp:1998,price:1499}},CFG.plans||{});
+CFG.subjects=Object.assign({CA:{name:'Current Affairs',color:'#C55A11',cats:['International','Domestic','Defence','Economy','Tech','Misc']},SMT:{name:'SMT',color:'#1E8449',cats:['Weapons','Sensors','Comms & IT','Space','Emerging Tech','Misc']}},CFG.subjects||{});
+const LIVE=CFG.mode==='live'&&CFG.supabaseUrl&&CFG.supabaseAnonKey;
+const NK={user:'ca.user.v1',sub:'ca.sub.v2',bm:'ca.bookmarks.v1',local:'ca.localnotes.v2',subj:'ca.subject.v1',mseen:'ca.mentorseen.v1',mlocal:'ca.mentorlocal.v1',skip:'ca.skiplogin.v1',
+  ovr:'ca.noteedits.v1',del:'ca.notedeleted.v1',cpoff:'ca.couponoff.v1',
+  cp:'ca.coupons.v2',red:'ca.redeemed.v2',dl:'ca.downloads.v1',lb:'ca.lb.v1'};
+const SUBJS=Object.keys(CFG.subjects);
+const PCOL={P1:'#C00000',P2:'#C55A11',P3:'#2E75B6'};
+const KINDS=['P1 list','Correction','Strategy','Update'];
+const KCOL={'P1 list':'#C00000','Correction':'#C55A11','Strategy':'#1F3864','Update':'#5B6478'};
+let user=load(NK.user,null),bms=new Set(load(NK.bm,[]));
+let subs=(()=>{const v=load(NK.sub,null);if(v&&typeof v==='object')return v;const old=load('ca.sub.v1',0);return old>Date.now()?{ca:old}:{}})();
+let curSubj=SUBJS.includes(load(NK.subj,'CA'))?load(NK.subj,'CA'):SUBJS[0],nTab='notes';
+let NOTES=[],POSTS=[],nf={cat:'All',pri:'All',bm:false},sb=null,prof=null,urlCache={},applied=null;
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+const fmtD=d=>new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const lc=s=>String(s).toLowerCase();
+const untilOf=S=>LIVE?(prof&&prof[lc(S)+'_until']?new Date(prof[lc(S)+'_until']).getTime():0):(subs[lc(S)]||0);
+const hasSub=S=>untilOf(S)>Date.now();
+const anySub=()=>SUBJS.some(hasSub);
+const isSub=anySub;
+const isAdmin=()=>LIVE?!!(prof&&prof.is_admin):!!(user&&user.admin);
+const canOpen=n=>n.free||hasSub(n.subject||'CA')||isAdmin();
+const signedIn=()=>LIVE?!!prof:!!user;
+const covers=p=>p==='combo'?SUBJS.slice():[p.toUpperCase()];
+const priceFor=p=>applied&&applied.scope===p?applied.price:CFG.plans[p].price;
+const dayLabel=d=>{const t=dkey(today()),y=dkey(addD(today(),-1));return d===t?'Today':d===y?'Yesterday':fmtDay(d)};
+const rcode=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s};
+function myCode(){if(LIVE)return prof&&prof.trace_code||'';if(!user)return'';if(!user.code){user.code=rcode(6);save(NK.user,user)}return user.code}
+function contact(){return LIVE?(prof&&(prof.phone||prof.email))||'':user?(user.phone||''):''}
+function myName(){return LIVE?(prof&&prof.name)||'':user?(user.name||''):''}
+const who=()=>{const c=contact()||myName();return c?c+(myCode()?' · ID '+myCode():''):''};
+const profileDone=()=>!LIVE||!!(prof&&prof.name&&prof.phone);
+
+/* demo sample posts for the Mentor's Desk */
+const DEMO_POSTS=[
+ {id:'m1',subject:'CA',kind:'P1 list',pinned:true,free:true,created_at:'2026-12-12T07:30:00+05:30',title:'P1 topics for this week',
+  body:'Do not skip these. Read the note, then write one answer from its likely questions.\n- Integrated Theatre Commands: structure and the debate\n- AMCA: execution model and timelines\n- India–Angola: energy, Lobito Corridor, defence line of credit\nThe CIE manufacturing scheme is P3: read once, keep the figures.\n(Sample post: replace with your own.)'},
+ {id:'m2',subject:'ALL',kind:'Correction',pinned:false,free:false,created_at:'2026-12-11T20:00:00+05:30',title:'Mid-course correction: stop over-noting',
+  body:'Many of you are making notes on every news item. From this week:\n- Only P1 and P2 topics get your own notes; P3 is read-only.\n- Keep each topic to 2–3 paras of key words for the last-day revision.\n- One timed answer a day beats ten pages of highlighting.\n(Sample post: replace with your own.)'},
+ {id:'m3',subject:'SMT',kind:'P1 list',pinned:false,free:false,created_at:'2026-12-10T18:00:00+05:30',title:'SMT: where to start',
+  body:'Start with the topics examiners keep coming back to:\n- Tank ammunition: KE vs CE, HEAT vs HESH, smart munitions\n- Night vision generations and imaging systems\n- Terahertz communication: applications and limits\n(Sample post: replace with your own.)'}];
+
+/* ---------- data ---------- */
+async function loadNotes(){
+  if(LIVE){const {data,error}=await sb.rpc('notes_feed');
+    if(error){toast('Could not load notes');NOTES=[]}else NOTES=(data||[]).map(n=>({...n,thumb:sb.storage.from('thumbs').getPublicUrl(n.thumb_path).data.publicUrl}))}
+  else{let seed=[];try{seed=await (await fetch('notes/seed.json')).json()}catch(e){}
+    const ovr=load(NK.ovr,{}),del=new Set(load(NK.del,[]));
+    NOTES=[...load(NK.local,[]),...seed].filter(n=>!del.has(n.id)).map(n=>ovr[n.id]?{...n,...ovr[n.id]}:n).sort((a,b)=>b.date.localeCompare(a.date))}
+  renderNotes()}
+async function loadPosts(){
+  if(LIVE){const {data,error}=await sb.rpc('mentor_feed');POSTS=error?[]:(data||[])}
+  else POSTS=[...load(NK.mlocal,[]),...DEMO_POSTS].map(p=>({...p,locked:!postOpen(p)}));
+  POSTS.sort((a,b)=>(b.pinned-a.pinned)||b.created_at.localeCompare(a.created_at));renderNotes();markNav()}
+const postOpen=p=>p.free||isAdmin()||(p.subject==='ALL'?anySub():hasSub(p.subject));
+const postsFor=S=>POSTS.filter(p=>p.subject==='ALL'||p.subject===S);
+const unread=S=>{const seen=load(NK.mseen,'');return postsFor(S).filter(p=>p.created_at>seen).length};
+function markNav(){const b=document.querySelector('nav [data-v="notes"]');if(!b)return;const seen=load(NK.mseen,'');b.classList.toggle('dot',POSTS.some(p=>p.created_at>seen))}
+async function imgUrl(n){if(!LIVE)return n.img;if(urlCache[n.id])return urlCache[n.id];
+  const {data,error}=await sb.storage.from('notes').createSignedUrl(n.img_path,3600);if(error)throw error;return urlCache[n.id]=data.signedUrl}
+
+/* ---------- plans ---------- */
+function planCard(p,best){const P=CFG.plans[p],pr=priceFor(p),off=Math.round((1-pr/P.mrp)*100);
+  return `<div class="plan${best?' best':''}">${best?`<span class="ribbon">Best value · save ${inr(CFG.plans.ca.price+CFG.plans.smt.price-CFG.plans.combo.price)}</span>`:''}
+    <div class="pl">${esc(P.label)}${off>0?` <span class="off">${off}% OFF</span>`:''}</div>
+    <div class="pp"><b>${inr(pr)}</b><span>/mo</span><s>${inr(P.mrp)}</s></div>
+    ${applied&&applied.scope===p?`<div class="cpok">Coupon ${esc(applied.code)} applied</div>`:''}
+    ${CFG.prelaunch?`<button class="btn" disabled aria-disabled="true" style="opacity:.75">Opens ${esc(CFG.launchLabel)}</button>`:`<button class="btn ${best?'red':'pri'}" data-plan="${p}" aria-label="Subscribe ${esc(P.label)} at ${inr(pr)} a month">Subscribe</button>`}</div>`}
+function planPicker(focus){const out=[],has=SUBJS.filter(hasSub);
+  const order=[lc(focus),...SUBJS.map(lc).filter(x=>x!==lc(focus))];
+  if(!has.length&&CFG.plans.combo)out.push(planCard('combo',true));
+  order.forEach(p=>{if(CFG.plans[p]&&!hasSub(p.toUpperCase()))out.push(planCard(p,false))});
+  return `<div class="plans">${out.join('')}</div>`}
+function couponBox(id){return `<div class="cpn"><input id="${id}" placeholder="Coupon code" autocapitalize="characters" aria-label="Coupon code"><button class="btn" data-cp="${id}">Apply</button></div>`}
+
+/* ---------- notes tab ---------- */
+function renderHero(){const h=$('nHero'),S=curSubj,col=CFG.subjects[S].color;
+  if(nTab==='mentor'){h.innerHTML='';return}
+  if(hasSub(S)){h.innerHTML=`<div class="subok"><b>${esc(S)} subscribed.</b> All ${esc(S)} notes unlocked till ${fmtD(untilOf(S))}.</div>`;return}
+  h.innerHTML=`<div class="hero" style="--sc:${col}"><h2>${S==='CA'?'Daily CA notes for 2027':esc(CFG.subjects[S].name)+' notes for 2027'}</h2>
+    <p>One page a day, P1 / P2 / P3, with likely questions and answer structures. Plus the Mentor's Desk.</p>
+    ${CFG.prelaunch?`<div class="prel">🚀 Subscriptions open on <b>${esc(CFG.launchLabel)}</b>. ${signedIn()?'You are signed in, so you are on the early list.':'Sign in now to get first access.'}</div>`:''}
+    ${planPicker(S)}<details class="hcp"><summary>Have a coupon?</summary>${couponBox('cpHero')}</details></div>`}
+function renderNotes(){if(!$('nList'))return;
+  $('nSubj').innerHTML=SUBJS.map(S=>`<button data-s="${S}" aria-pressed="${curSubj===S}" style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${esc(CFG.subjects[S].name)}</span>${hasSub(S)?'<i>✓</i>':''}</button>`).join('');
+  const u=unread(curSubj);
+  $('nTabs').innerHTML=`<button data-t="notes" aria-pressed="${nTab==='notes'}">Daily notes</button><button data-t="mentor" aria-pressed="${nTab==='mentor'}">Mentor's Desk${u&&nTab!=='mentor'?` <span class="badge">${u}</span>`:''}</button>`;
+  renderHero();
+  const notesOn=nTab==='notes';
+  ['nq','nCats','nPri','nList','nHow'].forEach(i=>$(i).classList.toggle('hide',!notesOn));$('mList').classList.toggle('hide',notesOn);
+  if(!notesOn){renderMentor();return}
+  const cats=['All',...CFG.subjects[curSubj].cats];if(!cats.includes(nf.cat))nf.cat='All';
+  $('nq').placeholder=curSubj==='CA'?'Search CA notes (e.g. AMCA, Angola)':'Search SMT notes (e.g. HEAT, NVD)';
+  $('nCats').innerHTML=cats.map(c=>`<button data-c="${esc(c)}" aria-pressed="${nf.cat===c}">${esc(c)}</button>`).join('')+`<button data-bmf="1" aria-pressed="${nf.bm}">★ Saved</button>`;
+  $('nPri').innerHTML=['All','P1','P2','P3'].map(p=>`<button data-p="${p}" aria-pressed="${nf.pri===p}" ${p!=='All'?`style="${nf.pri===p?`background:${PCOL[p]};border-color:${PCOL[p]}`:`color:${PCOL[p]}`}"`:''}>${p==='All'?'All priorities':p}</button>`).join('');
+  const q=$('nq').value.trim().toLowerCase();
+  const list=NOTES.filter(n=>(n.subject||'CA')===curSubj&&(nf.cat==='All'||n.category===nf.cat)&&(nf.pri==='All'||n.priority===nf.pri)&&(!nf.bm||bms.has(n.id))&&
+    (!q||[n.title,n.category,(n.tags||[]).join(' '),(n.questions||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+  let h='',cur='';
+  list.forEach(n=>{if(n.date!==cur){cur=n.date;h+=`<div class="dayh">${esc(dayLabel(n.date))}</div>`}
+    const lk=!canOpen(n);
+    h+=`<div class="nc" data-id="${esc(n.id)}" role="button" tabindex="0"><div class="th${lk?' lk':''}"><img src="${esc(n.thumb)}" alt="" loading="lazy">${lk?'<span class="lki">🔒</span>':''}</div>
+      <div class="bd"><b>${esc(n.title)}</b><div class="tags"><span class="tg2" style="background:${PCOL[n.priority]||'#666'}">${esc(n.priority)}</span><span class="tg2 c">${esc(n.category)}</span>${n.free?'<span class="tg2 f">FREE</span>':''}</div></div>
+      <button class="bm" data-bm="${esc(n.id)}" aria-pressed="${bms.has(n.id)}" aria-label="Save note">★</button></div>`});
+  $('nList').innerHTML=h||`<p class="muted">${NOTES.some(n=>(n.subject||'CA')===curSubj)?'No notes match. Clear the search or filters.':'No '+esc(curSubj)+' notes yet. The first ones arrive soon.'}</p>`}
+function postBody(t){const lines=String(t).split('\n');let h='',inList=false;
+  for(const raw of lines){const l=raw.trim();const m=l.match(/^[-•*]\s+(.*)/);
+    if(m){if(!inList){h+='<ul>';inList=true}h+=`<li>${esc(m[1])}</li>`;continue}
+    if(inList){h+='</ul>';inList=false}if(l)h+=`<p>${esc(l)}</p>`}
+  return h+(inList?'</ul>':'')}
+function renderMentor(){const list=postsFor(curSubj),seen=load(NK.mseen,'');
+  $('mList').innerHTML=(list.length?list.map(p=>{const isNew=p.created_at>seen,lk=p.locked;
+    return `<article class="mp${p.pinned?' pin':''}"><div class="mph"><span class="mk" style="background:${KCOL[p.kind]||'#5B6478'}">${esc(p.kind)}</span>${p.subject==='ALL'?'<span class="tg2 c">All subjects</span>':''}${p.pinned?'<span class="pinl">📌 Pinned</span>':''}${isNew?'<span class="newl">NEW</span>':''}<time>${esc(fmtD(p.created_at))}</time></div>
+      <h3>${esc(p.title)}</h3>${lk?`<div class="mlock"><p>🔒 For ${p.subject==='ALL'?'subscribers':esc(p.subject)+' subscribers'}. Subscribe to read the mentor's guidance.</p><button class="btn pri" data-goplan="${esc(p.subject==='ALL'?curSubj:p.subject)}">See plans</button></div>`:`<div class="mb">${postBody(p.body)}</div>`}
+      ${isAdmin()?`<button class="lnk" data-delpost="${esc(p.id)}">Delete post</button>`:''}</article>`}).join(''):`<p class="muted">No messages from the mentor yet for ${esc(curSubj)}.</p>`)+
+    `<p class="muted mfoot">The Mentor's Desk carries the P1 list, what to drop, and mid-course corrections. New posts show a red badge.</p>`;
+  const newest=POSTS.reduce((a,p)=>p.created_at>a?p.created_at:a,seen);if(newest>seen){save(NK.mseen,newest);markNav()}}
+$('nq').addEventListener('input',renderNotes);
+$('v-notes').addEventListener('click',e=>{
+  const s=e.target.closest('[data-s]');if(s){curSubj=s.dataset.s;save(NK.subj,curSubj);nf.cat='All';renderNotes();return}
+  const t=e.target.closest('[data-t]');if(t){nTab=t.dataset.t;renderNotes();return}
+  const c=e.target.closest('[data-c]');if(c){nf.cat=c.dataset.c;renderNotes();return}
+  if(e.target.closest('[data-bmf]')){nf.bm=!nf.bm;renderNotes();return}
+  const p=e.target.closest('[data-p]');if(p){nf.pri=p.dataset.p;renderNotes();return}
+  const b=e.target.closest('[data-bm]');if(b){const id=b.dataset.bm;bms.has(id)?bms.delete(id):bms.add(id);save(NK.bm,[...bms]);renderNotes();return}
+  const pl=e.target.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
+  const cp=e.target.closest('[data-cp]');if(cp){applyCoupon($(cp.dataset.cp).value);return}
+  const gp=e.target.closest('[data-goplan]');if(gp){paywall(null,gp.dataset.goplan);return}
+  const dp=e.target.closest('[data-delpost]');if(dp){delPost(dp.dataset.delpost);return}
+  const n=e.target.closest('.nc');if(n)openNote(n.dataset.id)});
+$('v-notes').addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.nc');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openNote(n.dataset.id)}});
+
+/* overlay */
+const ov=$('ov');
+function closeOv(){ov.classList.add('hide');ov.innerHTML='';document.body.style.overflow=''}
+function openOv(html){ov.innerHTML=html;ov.classList.remove('hide');document.body.style.overflow='hidden'}
+ov.addEventListener('click',e=>{const cp=e.target.closest('[data-cp]');if(cp){applyCoupon($(cp.dataset.cp).value);return}
+  const dl=e.target.closest('[data-dl]');if(dl){downloadNote(dl.dataset.dl);return}
+  const pl=e.target.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
+  const ed=e.target.closest('[data-editnote]');if(ed){editNote(ed.dataset.editnote);return}
+  const dn=e.target.closest('[data-delnote]');if(dn){delNote(dn.dataset.delnote);return}
+  if(e.target.closest('#eSave')){saveNoteEdit(e.target.closest('#eSave').dataset.id);return}
+  if(e.target===ov||e.target.closest('[data-x]'))closeOv()});
+ov.addEventListener('change',e=>{if(e.target.id==='eSubj')$('eCat').innerHTML=catOpts(e.target.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.contains('hide'))closeOv()});
+ov.addEventListener('contextmenu',e=>{if(e.target.closest('.wm'))e.preventDefault()});
+async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
+  if(!canOpen(n)){paywall(n);return}
+  let src;try{src=await imgUrl(n)}catch(e){toast('Could not open this note');return}
+  const mark=esc((who()||CFG.appName)+' · '+CFG.appName);
+  openOv(`<div class="ovb"><div class="ovt"><h3>${esc(n.title)}</h3><button id="dlBtn" data-dl="${esc(n.id)}" class="dl" aria-label="Download a watermarked copy">⬇ Download</button><button data-x aria-label="Close">✕</button></div>
+    ${isAdmin()?`<div class="admbar"><span>Admin</span><button class="btn" data-editnote="${esc(n.id)}">Edit details</button><button class="btn" data-delnote="${esc(n.id)}">Delete note</button></div>`:''}
+    <div class="wm"><img src="${esc(src)}" alt="${esc(n.title)}" draggable="false"><div class="wl">${Array(60).fill(`<span>${mark}</span>`).join('')}</div></div>
+    <div class="angle"><h4>Exam angle · <span style="color:${PCOL[n.priority]}">${esc(n.priority)}</span> · ${esc(n.subject||'CA')} · ${esc(n.category)} · ${esc(fmtDay(n.date))}</h4>
+      ${(n.questions||[]).length?`<b>Likely questions</b><ol>${n.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+      ${n.structure?`<b>Answer structure</b><p style="margin:4px 0 0">${esc(n.structure)}</p>`:''}</div></div>`)}
+function paywall(n,S){S=S||(n&&n.subject)||curSubj;
+  openOv(`<div class="sheet"><div class="ovt" style="color:inherit;margin:0"><h3>🔒 ${esc(n?n.title:S+' plans')}</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
+    <p class="muted" style="margin-top:4px">${n?`This is a ${esc(S)} subscriber note.`:''} Subscribe to unlock every daily note with likely questions and answer structures, plus the Mentor's Desk.</p>
+    ${planPicker(S)}<div style="margin-top:12px"><b style="font-size:14px">Have a coupon?</b>${couponBox('cpPay')}</div></div>`)}
+
+/* ---------- subscribe ---------- */
+async function subscribe(plan){if(!CFG.plans[plan])return;
+  if(CFG.prelaunch){toast(`Subscriptions open on ${CFG.launchLabel}. ${signedIn()?'You are on the list.':'Sign in to be first in line.'}`);return}
+  if(!signedIn()){closeOv();openLogin('Sign in first. Then the paperwork (₹'+priceFor(plan)+') takes ten seconds.');return}
+  if(!profileDone()){closeOv();toast('Add your name and mobile number first');location.hash='set';show('set');return}
+  const P=CFG.plans[plan],pr=priceFor(plan),code=applied&&applied.scope===plan?applied.code:null;
+  if(!LIVE){openOv(`<div class="sheet"><h3>Checkout: ${esc(P.label)} <span class="demo">DEMO</span></h3>
+      <p class="muted" style="margin-top:0">In the live app this opens Razorpay (UPI Autopay, cards, netbanking) for ${inr(pr)} a month${code?` (coupon ${esc(code)})`:''}. In this demo, no money moves.</p>
+      <div class="row"><button class="btn pri" id="demoPay">Simulate successful payment</button><button class="btn" data-x>Cancel</button></div></div>`);
+    $('demoPay').onclick=()=>{if(code){const cps=demoCps(),c=cps.find(x=>x.code===code);if(c){c.uses++;save(NK.cp,cps)}const red=new Set(load(NK.red,[]));red.add(code);save(NK.red,[...red]);applied=null}
+      covers(plan).forEach(S=>{subs[lc(S)]=Math.max(subs[lc(S)]||0,Date.now())+30*864e5});save(NK.sub,subs);afterAccess();toast(`Subscribed to ${P.label} (demo). Notes unlocked.`)};return}
+  try{const {data,error}=await sb.functions.invoke('create-subscription',{body:{plan,code}});if(error||!data||!data.subscription_id)throw error||new Error('no id');
+    await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+    const rz=new window.Razorpay({key:CFG.razorpayKeyId,subscription_id:data.subscription_id,name:CFG.appName,description:`${P.label} monthly ${inr(pr)}`,
+      prefill:{email:prof.email||'',contact:prof.phone||''},theme:{color:'#1F3864'},
+      handler:()=>{applied=null;closeOv();toast('Payment received. Unlocking...');pollProfile(12)}});
+    rz.open()}catch(e){toast('Could not start payment. Try again.')}}
+function afterAccess(){closeOv();loadPosts();renderNotes();renderAcct();if(!$('v-stats').classList.contains('hide'))renderLB()}
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function pollProfile(n){const before=SUBJS.map(untilOf).join();await fetchProfile();if(SUBJS.map(untilOf).join()!==before){afterAccess();await loadNotes();toast('Subscribed. Notes unlocked.');return}if(n>0)setTimeout(()=>pollProfile(n-1),2500)}
+
+/* ---------- coupons ---------- */
+function demoCps(){let c=load(NK.cp,null);if(!c){c=[{code:'FRIEND30',kind:'free',scope:'combo',days:30,max_uses:5,uses:0,expires_at:null,note:'Sample: free month, both subjects'},
+  {code:'CA799',kind:'discount',scope:'ca',price:799,plan_id:'',max_uses:null,uses:0,expires_at:null,note:'Sample: CA at ₹799'},
+  {code:'COMBO1299',kind:'discount',scope:'combo',price:1299,plan_id:'',max_uses:null,uses:0,expires_at:null,note:'Sample: combo at ₹1,299'}];save(NK.cp,c)}return c}
+const scopeLabel=s=>(CFG.plans[s]||{label:s}).label;
+async function applyCoupon(raw){const code=(raw||'').trim().toUpperCase();if(!code){toast('Enter a coupon code');return}
+  if(!signedIn()){closeOv();openLogin('Sign in first, then apply your coupon.');return}
+  if(LIVE){if(!profileDone()){toast('Add your name and mobile number first');return}
+    const {data,error}=await sb.rpc('check_coupon',{p_code:code});if(error){toast(error.message||'Invalid coupon');return}
+    if(data.kind==='free'){const r=await sb.rpc('redeem_coupon',{p_code:code});if(r.error){toast(r.error.message||'Could not redeem');return}
+      await fetchProfile();await loadNotes();afterAccess();toast(`Coupon applied: ${data.days} days free (${scopeLabel(data.scope)})`);return}
+    applied={code,price:data.price,scope:data.scope};refreshAfterCoupon();toast(`Coupon applied: ${scopeLabel(data.scope)} at ${inr(data.price)} / month`);return}
+  const cps=demoCps(),c=cps.find(x=>x.code===code),red=new Set(load(NK.red,[]));
+  if(!c||c.active===false){toast(c?'This coupon is no longer active':'Invalid coupon');return}
+  if(c.expires_at&&c.expires_at<dkey(today())){toast('This coupon has expired');return}
+  if(red.has(code)){toast('You have already used this coupon');return}
+  if(c.max_uses&&c.uses>=c.max_uses){toast('This coupon has been fully used');return}
+  if(c.kind==='free'){c.uses++;save(NK.cp,cps);red.add(code);save(NK.red,[...red]);
+    covers(c.scope).forEach(S=>{subs[lc(S)]=Math.max(subs[lc(S)]||0,Date.now())+c.days*864e5});save(NK.sub,subs);afterAccess();toast(`Coupon applied: ${c.days} days free (${scopeLabel(c.scope)})`);return}
+  applied={code,price:c.price,scope:c.scope};refreshAfterCoupon();toast(`Coupon applied: ${scopeLabel(c.scope)} at ${inr(c.price)} / month`)}
+function refreshAfterCoupon(){const inSheet=!ov.classList.contains('hide');renderNotes();renderAcct();if(inSheet)paywall(null,applied&&applied.scope!=='combo'?applied.scope.toUpperCase():curSubj)}
+
+/* ---------- account ---------- */
+async function fetchProfile(){if(!LIVE)return;const {data:{session}}=await sb.auth.getSession();if(!session){prof=null;return}
+  const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
+  if(error){console.error('profile',error);if(!fetchProfile.warned){fetchProfile.warned=1;toast('Could not load your profile: '+(error.message||'server error'))}}
+  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''}}
+function profileCard(){return `<div class="card"><h2>Complete your profile</h2><p class="muted" style="margin-top:0">Needed before subscribing. Your name and mobile appear on notes you open.</p>
+  <label for="pName">Name</label><input id="pName" autocomplete="name" value="${esc(prof.name||'')}">
+  <label for="pPhone">Mobile number</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(prof.phone||'')}">
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="pSave">Save</button><button class="btn" data-out="1">Sign out</button></div></div>`}
+async function saveProfile(){const name=$('pName').value.trim(),phone=$('pPhone').value.replace(/\D/g,'').slice(-10);
+  if(!name||phone.length<10){toast('Enter your name and a 10-digit mobile number');return}
+  const {error}=await sb.from('profiles').update({name,phone}).eq('id',prof.id);if(error){console.error('save profile',error);toast('Could not save: '+(error.message||'server error'));return}
+  await fetchProfile();renderAcct();renderNotes();toast('Profile saved')}
+function renderAcct(){const a=$('acct');if(!a)return;let h='';
+  if(!signedIn()){h=`<div class="card"><h2>Sign in</h2><p class="muted" style="margin-top:0">Sign in to subscribe, use coupons and join the leaderboard.</p><button class="btn pri" id="aOpenLogin">Sign in</button></div>`}
+  else{h=`<div class="card"><h2>Your account ${LIVE?'':'<span class="demo">DEMO</span>'}</h2><p style="margin:0 0 8px"><b>${esc(myName())}</b> ${esc(contact())}</p>
+      ${myCode()?`<p class="muted" style="margin:0 0 10px">Your ID: <b>${esc(myCode())}</b> (printed on notes you open)</p>`:''}
+      <div class="substat">${SUBJS.map(S=>`<div style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${hasSub(S)?'Active till '+fmtD(untilOf(S)):'Not subscribed'}</span></div>`).join('')}</div>
+      ${SUBJS.every(hasSub)?'':planPicker(curSubj)}
+      <div class="row" style="margin-top:12px">${!LIVE&&anySub()?'<button class="btn" id="aCancel">End subscriptions (demo)</button>':''}<button class="btn" id="aOut">Sign out</button></div>
+      ${!LIVE?`<label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px"><input type="checkbox" id="aAdm" style="width:22px;min-height:22px" ${user.admin?'checked':''}> Show the admin screens (demo)</label>`:''}</div>`;
+    h+=`<div class="card"><h2>Have a coupon?</h2>${couponBox('cpAcct')}${applied?`<p class="muted" style="margin:6px 0 0">Coupon <b>${esc(applied.code)}</b>: ${esc(scopeLabel(applied.scope))} at ${inr(applied.price)} / month at checkout.</p>`:''}</div>`;
+    if(LIVE&&!profileDone())h=profileCard()+h;
+    if(isAdmin())h+=statsCard()+adminCard()+mentorAdminCard()+cpAdminCard()+traceCard()}
+  if(CFG.supportEmail)h+=`<p class="muted" style="text-align:center">Help: ${esc(CFG.supportEmail)}</p>`;
+  a.innerHTML=h;if(isAdmin()){renderCpList();renderStatsCard()}}
+const catOpts=S=>CFG.subjects[S].cats.map(c=>`<option>${esc(c)}</option>`).join('');
+function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
+  <label for="uImg">Note image (JPG / PNG)</label><input id="uImg" type="file" accept="image/*">
+  <label for="uTitle">Title</label><input id="uTitle" maxlength="120">
+  <div class="row"><div style="flex:1 1 100px"><label for="uSubj">Subject</label><select id="uSubj">${SUBJS.map(S=>`<option ${S===curSubj?'selected':''}>${S}</option>`).join('')}</select></div>
+  <div style="flex:1 1 140px"><label for="uCat">Category</label><select id="uCat">${catOpts(curSubj)}</select></div></div>
+  <div class="row"><div style="flex:1 1 140px"><label for="uDate">Date</label><input id="uDate" type="date" value="${dkey(today())}"></div>
+  <div style="flex:1 1 100px"><label for="uPri">Priority</label><select id="uPri"><option>P1</option><option selected>P2</option><option>P3</option></select></div></div>
+  <label for="uQ">Likely questions (one per line)</label><textarea id="uQ"></textarea>
+  <label for="uS">Answer structure</label><input id="uS" placeholder="Intro | Features | Significance | Challenges | Way ahead">
+  <label for="uTags">Search tags (comma separated)</label><input id="uTags">
+  <label style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:15px"><input type="checkbox" id="uFree" style="width:22px;min-height:22px"> Free sample (everyone can open)</label>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="uGo">Publish note</button></div>
+  <p class="muted" style="margin:10px 0 0">${LIVE?'Publishes to all users immediately.':'Demo: saved only on this phone, to try the flow.'}</p></div>`}
+function mentorAdminCard(){return `<div class="card adm"><h2>Post on the Mentor's Desk</h2>
+  <div class="row"><div style="flex:1 1 120px"><label for="mSubj">For</label><select id="mSubj"><option value="ALL">All subjects</option>${SUBJS.map(S=>`<option ${S===curSubj?'selected':''}>${S}</option>`).join('')}</select></div>
+  <div style="flex:1 1 140px"><label for="mKind">Type</label><select id="mKind">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select></div></div>
+  <label for="mTitle">Title</label><input id="mTitle" maxlength="120" placeholder="e.g. P1 topics for this week">
+  <label for="mBody">Message (start a line with - for a bullet)</label><textarea id="mBody" style="min-height:130px" placeholder="- Theatre commands&#10;- AMCA&#10;Drop: routine visits with no outcome."></textarea>
+  <div class="row" style="margin-top:10px;gap:18px"><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px"><input type="checkbox" id="mPin" style="width:22px;min-height:22px"> Pin to top</label>
+  <label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px"><input type="checkbox" id="mFree" style="width:22px;min-height:22px"> Free for everyone</label></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="mGo">Post message</button></div></div>`}
+async function publishPost(){const title=$('mTitle').value.trim(),body=$('mBody').value.trim();if(!title||!body){toast('Add a title and the message');return}
+  const p={subject:$('mSubj').value,kind:$('mKind').value,title,body,pinned:$('mPin').checked,free:$('mFree').checked};
+  if(LIVE){const {error}=await sb.from('mentor_posts').insert(p);if(error){toast('Could not post');return}}
+  else{const l=load(NK.mlocal,[]);l.unshift({...p,id:'ml-'+Date.now().toString(36),created_at:new Date().toISOString()});save(NK.mlocal,l)}
+  $('mTitle').value='';$('mBody').value='';toast('Posted on the Mentor\'s Desk');await loadPosts();if(p.subject!=='ALL'){curSubj=p.subject;save(NK.subj,curSubj)}nTab='mentor'}
+async function delPost(id){if(!confirmTap('delpost'+id))return;
+  if(LIVE){const {error}=await sb.from('mentor_posts').delete().eq('id',id);if(error){toast('Could not delete');return}}
+  else{const l=load(NK.mlocal,[]);if(!l.some(p=>p.id===id)){toast('Sample posts cannot be deleted in the demo');return}save(NK.mlocal,l.filter(p=>p.id!==id))}
+  toast('Post deleted');loadPosts()}
+let lastTap='';function confirmTap(k){if(lastTap===k){lastTap='';return true}lastTap=k;toast('Tap again to confirm');setTimeout(()=>{if(lastTap===k)lastTap=''},3000);return false}
+function shrink(file,w){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,w/img.width);c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('encode')),'image/jpeg',w>500?.82:.6);URL.revokeObjectURL(img.src)};img.onerror=no;img.src=URL.createObjectURL(file)})}
+const blobUrl=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+async function publishNote(){const f=$('uImg').files[0],title=$('uTitle').value.trim();
+  if(!f||!title){toast('Add the image and a title');return}
+  const id='n-'+Date.now().toString(36),meta={id,subject:$('uSubj').value,date:$('uDate').value||dkey(today()),title,category:$('uCat').value,priority:$('uPri').value,free:$('uFree').checked,
+    questions:$('uQ').value.split('\n').map(x=>x.trim()).filter(Boolean),structure:$('uS').value.trim(),tags:$('uTags').value.split(',').map(x=>x.trim()).filter(Boolean)};
+  $('uGo').disabled=true;$('uGo').textContent='Publishing...';
+  try{const full=await shrink(f,1100),th=await shrink(f,240);
+    if(LIVE){const ip=`${id}.jpg`,tp=`${id}.jpg`;
+      let r=await sb.storage.from('notes').upload(ip,full,{contentType:'image/jpeg'});if(r.error)throw r.error;
+      r=await sb.storage.from('thumbs').upload(tp,th,{contentType:'image/jpeg'});if(r.error)throw r.error;
+      r=await sb.from('notes').insert({...meta,img_path:ip,thumb_path:tp});if(r.error)throw r.error}
+    else{const loc=load(NK.local,[]);loc.unshift({...meta,img:await blobUrl(full),thumb:await blobUrl(th)});localStorage.setItem(NK.local,JSON.stringify(loc))}
+    curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');await loadNotes();renderAcct()}
+  catch(e){toast(LIVE?'Upload failed: '+(e.message||'try again'):'Could not save: phone storage may be full');$('uGo').disabled=false;$('uGo').textContent='Publish note'}}
+
+
+/* admin: edit / delete a published note */
+function editNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;const S=n.subject||'CA';
+  const cats=CFG.subjects[S].cats.includes(n.category)?CFG.subjects[S].cats:[n.category,...CFG.subjects[S].cats];
+  openOv(`<div class="sheet adm" style="max-width:560px;margin-top:4vh"><div class="ovt" style="color:inherit;margin:0"><h3>Edit note</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
+    <label for="eTitle">Title</label><input id="eTitle" maxlength="120" value="${esc(n.title)}">
+    <div class="row"><div style="flex:1 1 90px"><label for="eSubj">Subject</label><select id="eSubj">${SUBJS.map(x=>`<option ${x===S?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div style="flex:1 1 140px"><label for="eCat">Category</label><select id="eCat">${cats.map(c=>`<option ${c===n.category?'selected':''}>${esc(c)}</option>`).join('')}</select></div></div>
+    <div class="row"><div style="flex:1 1 140px"><label for="eDate">Date</label><input id="eDate" type="date" value="${esc(n.date)}"></div>
+    <div style="flex:1 1 90px"><label for="ePri">Priority</label><select id="ePri">${['P1','P2','P3'].map(p=>`<option ${p===n.priority?'selected':''}>${p}</option>`).join('')}</select></div></div>
+    <label for="eQ">Likely questions (one per line)</label><textarea id="eQ">${esc((n.questions||[]).join('\n'))}</textarea>
+    <label for="eS">Answer structure</label><input id="eS" value="${esc(n.structure||'')}">
+    <label for="eTags">Search tags (comma separated)</label><input id="eTags" value="${esc((n.tags||[]).join(', '))}">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:15px"><input type="checkbox" id="eFree" style="width:22px;min-height:22px" ${n.free?'checked':''}> Free sample</label>
+    <p class="muted" style="margin:8px 0 0">To replace the image, delete this note and upload it again.</p>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="eSave" data-id="${esc(n.id)}">Save changes</button><button class="btn" data-x>Cancel</button></div></div>`)}
+async function saveNoteEdit(id){const title=$('eTitle').value.trim();if(!title){toast('Title cannot be empty');return}
+  const patch={title,subject:$('eSubj').value,category:$('eCat').value,date:$('eDate').value,priority:$('ePri').value,free:$('eFree').checked,
+    questions:$('eQ').value.split('\n').map(x=>x.trim()).filter(Boolean),structure:$('eS').value.trim(),tags:$('eTags').value.split(',').map(x=>x.trim()).filter(Boolean)};
+  if(LIVE){const {error}=await sb.from('notes').update(patch).eq('id',id);if(error){toast('Could not save');return}}
+  else{const loc=load(NK.local,[]),i=loc.findIndex(x=>x.id===id);
+    if(i>=0){loc[i]={...loc[i],...patch};localStorage.setItem(NK.local,JSON.stringify(loc))}else{const o=load(NK.ovr,{});o[id]=patch;save(NK.ovr,o)}}
+  closeOv();toast('Note updated');await loadNotes()}
+async function delNote(id){if(!confirmTap('delnote'+id))return;const n=NOTES.find(x=>x.id===id);if(!n)return;
+  if(LIVE){const {error}=await sb.from('notes').delete().eq('id',id);if(error){toast('Could not delete');return}
+    try{await sb.storage.from('notes').remove([n.img_path]);await sb.storage.from('thumbs').remove([n.thumb_path])}catch(e){}}
+  else{const loc=load(NK.local,[]);if(loc.some(x=>x.id===id))localStorage.setItem(NK.local,JSON.stringify(loc.filter(x=>x.id!==id)));else{const d=load(NK.del,[]);d.push(id);save(NK.del,d)}}
+  closeOv();toast('Note deleted');await loadNotes()}
+
+/* admin: subscriber numbers */
+function statsCard(){return `<div class="card adm"><h2>Subscribers</h2><div id="stOut"><p class="muted">Loading...</p></div></div>`}
+async function renderStatsCard(){const el=$('stOut');if(!el)return;let d;
+  if(LIVE){const {data,error}=await sb.rpc('admin_stats');if(error){el.innerHTML='<p class="muted">Could not load numbers.</p>';return}d=data}
+  else{const now=Date.now(),ca=(subs.ca||0)>now,smt=(subs.smt||0)>now,soon=x=>x>now&&x<now+7*864e5;
+    d={users:user?1:0,ca:ca?1:0,smt:smt?1:0,both:ca&&smt?1:0,ending7:(soon(subs.ca||0)||soon(subs.smt||0))?1:0,new7:0,paid:{ca:0,smt:0,combo:0},lb:load(NK.lb,{}).on?1:0}}
+  const paid=d.paid||{},mrr=Object.keys(CFG.plans).reduce((a,p)=>a+(paid[p]||0)*CFG.plans[p].price,0);
+  el.innerHTML=`<div class="stg"><div><b>${d.ca}</b><span>CA active</span></div><div><b>${d.smt}</b><span>SMT active</span></div><div><b>${d.both}</b><span>Both</span></div>
+    <div><b>${d.users}</b><span>Signed up</span></div><div><b>${d.new7}</b><span>New paid, 7 days</span></div><div><b>${d.ending7}</b><span>Access ends in 7 days</span></div></div>
+    <p style="margin:10px 0 0;font-size:14px">Paying now: CA ${paid.ca||0} · SMT ${paid.smt||0} · Combo ${paid.combo||0} · about <b>${inr(mrr)}</b> a month at full price${d.lb!=null?` · ${d.lb} on the leaderboard`:''}.</p>
+    <p class="muted" style="margin:6px 0 0">${LIVE?'Counts include free-coupon access. Exact money and renewals are in the Razorpay dashboard.':'Demo: counts only this phone.'}</p>`}
+
+/* admin: switch a coupon off or on */
+async function toggleCoupon(code,on){
+  if(LIVE){const {error}=await sb.from('coupons').update({active:on}).eq('code',code);if(error){toast('Could not change');return}}
+  else{const cps=demoCps(),c=cps.find(x=>x.code===code);if(c){c.active=on;save(NK.cp,cps)}}
+  toast(`Coupon ${code} switched ${on?'on':'off'}`);renderCpList()}
+
+/* admin: coupons */
+async function listCps(){if(!LIVE)return demoCps();const {data}=await sb.from('coupons').select('*').order('created_at',{ascending:false}).limit(100);return data||[]}
+function cpAdminCard(){return `<div class="card adm"><h2>Coupons</h2>
+  <div class="row"><div style="flex:1 1 150px"><label for="cCode">Code</label><input id="cCode" autocapitalize="characters" placeholder="e.g. RAVI-FREE"></div><button class="btn" id="cGen" style="align-self:flex-end">Generate</button></div>
+  <div class="row"><div style="flex:1 1 140px"><label for="cKind">Type</label><select id="cKind"><option value="free">Free access</option><option value="discount">Discount</option></select></div>
+  <div style="flex:1 1 140px"><label for="cScope">Applies to</label><select id="cScope">${Object.keys(CFG.plans).map(p=>`<option value="${p}" ${p==='combo'?'selected':''}>${esc(CFG.plans[p].label)}</option>`).join('')}</select></div></div>
+  <div class="row"><div style="flex:1 1 110px" id="cDaysW"><label for="cDays">Free days</label><input id="cDays" type="number" min="1" value="30" inputmode="numeric"></div>
+  <div style="flex:1 1 110px" class="hide" id="cPriceW"><label for="cPrice">Price / month (₹)</label><input id="cPrice" type="number" min="1" value="799" inputmode="numeric"></div>
+  <div style="flex:1 1 110px"><label for="cMax">Max uses (blank = no limit)</label><input id="cMax" type="number" min="1" value="1" inputmode="numeric"></div></div>
+  ${LIVE?`<div class="hide" id="cPlanW"><label for="cPlan">Razorpay plan ID at that price</label><input id="cPlan" placeholder="plan_..."></div>`:''}
+  <div class="row"><div style="flex:1 1 150px"><label for="cExp">Valid till (optional)</label><input id="cExp" type="date"></div>
+  <div style="flex:2 1 180px"><label for="cNote">Given to / note</label><input id="cNote" placeholder="e.g. Ravi, friend"></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="cAdd">Create coupon</button></div>
+  <div id="cList" style="margin-top:12px"><p class="muted">Loading...</p></div></div>`}
+async function renderCpList(){const el=$('cList');if(!el)return;const cps=await listCps();
+  el.innerHTML=cps.length?`<table class="cpt"><thead><tr><th>Code</th><th>Gives</th><th>Used</th><th>For</th><th></th></tr></thead><tbody>${cps.map(c=>`<tr class="${c.active===false?'off':''}"><td><b>${esc(c.code)}</b>${c.active===false?'<br><span class="muted">switched off</span>':''}</td><td>${esc(scopeLabel(c.scope))}: ${c.kind==='free'?`${c.days} days free`:`${inr(c.price)}/mo`}${c.expires_at?`<br><span class="muted">till ${esc(fmtD(c.expires_at))}</span>`:''}</td><td>${c.uses}${c.max_uses?' / '+c.max_uses:''}</td><td>${esc(c.note||'')}</td><td><button class="lnk" data-cptog="${esc(c.code)}" data-on="${c.active===false?1:0}">${c.active===false?'Switch on':'Switch off'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">No coupons yet.</p>'}
+async function addCoupon(){const code=$('cCode').value.trim().toUpperCase().replace(/\s+/g,'-'),kind=$('cKind').value,scope=$('cScope').value;
+  if(!/^[A-Z0-9-]{4,20}$/.test(code)){toast('Code: 4 to 20 letters, digits or dashes');return}
+  const c={code,kind,scope,days:kind==='free'?+$('cDays').value||30:null,price:kind==='discount'?+$('cPrice').value:null,
+    max_uses:$('cMax').value?+$('cMax').value:null,expires_at:$('cExp').value||null,note:$('cNote').value.trim()};
+  if(kind==='discount'&&!(c.price>0&&c.price<CFG.plans[scope].price)){toast(`Discount price must be below ${inr(CFG.plans[scope].price)}`);return}
+  if(LIVE){c.plan_id=kind==='discount'?$('cPlan').value.trim():null;if(kind==='discount'&&!/^plan_/.test(c.plan_id)){toast('Paste the Razorpay plan ID for this price');return}
+    const {error}=await sb.from('coupons').insert(c);if(error){toast(/duplicate/.test(error.message)?'That code already exists':'Could not create');return}}
+  else{const cps=demoCps();if(cps.some(x=>x.code===code)){toast('That code already exists');return}cps.unshift({...c,uses:0});save(NK.cp,cps)}
+  $('cCode').value='';$('cNote').value='';toast('Coupon '+code+' created');renderCpList()}
+
+/* admin: trace a leaked note */
+function traceCard(){return `<div class="card adm"><h2>Trace a shared note</h2><p class="muted" style="margin-top:0">Every opened or downloaded note carries the subscriber's ID (e.g. <b>ID 7KQ2MX</b>). Enter it to see who it belongs to.</p>
+  <div class="cpn"><input id="tCode" placeholder="Trace code" autocapitalize="characters" aria-label="Trace code"><button class="btn pri" id="tGo">Look up</button></div><div id="tOut"></div></div>`}
+async function doTrace(){const code=$('tCode').value.trim().toUpperCase().replace(/^ID\s*/,'');if(!code)return;let r=null;
+  if(LIVE){const {data,error}=await sb.rpc('trace_lookup',{p_code:code});if(error){toast('Lookup failed');return}r=data}
+  else if(user&&code===myCode())r={name:user.name,phone:user.phone,email:'',ca_until:subs.ca?new Date(subs.ca).toISOString():null,smt_until:subs.smt?new Date(subs.smt).toISOString():null,downloads:load(NK.dl,[])};
+  const pt=(k,v)=>v&&new Date(v)>new Date()?`${k} till ${fmtD(v)}`:`${k}: not subscribed`;
+  $('tOut').innerHTML=!r?`<p class="muted">No subscriber has this code.${LIVE?'':' (Demo has only you on this phone.)'}</p>`:
+    `<div class="trc"><b>${esc(r.name||'(no name)')}</b><br>${esc(r.phone||'')} ${esc(r.email||'')}<br><span class="muted">${esc(pt('CA',r.ca_until))} · ${esc(pt('SMT',r.smt_until))}</span>
+    <p style="margin:10px 0 4px"><b>Downloads (${r.downloads.length})</b></p>${r.downloads.length?'<ul>'+r.downloads.slice(0,50).map(d=>`<li>${esc(d.title||d.note)} · ${esc(new Date(d.at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</li>`).join('')+'</ul>':'<p class="muted" style="margin:0">None.</p>'}</div>`}
+
+$('acct').addEventListener('click',async e=>{const t=e.target;
+  if(t.closest('#aOpenLogin')){openLogin();return}
+  if(t.closest('#aOut,[data-out]')){if(LIVE){await sb.auth.signOut();prof=null}user=null;save(NK.user,null);applied=null;renderAcct();loadPosts();renderNotes();toast('Signed out');return}
+  const pl=t.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
+  if(t.closest('#aCancel')){subs={};save(NK.sub,subs);afterAccess();toast('Subscriptions ended (demo)');return}
+  if(t.closest('#uGo')){publishNote();return}
+  if(t.closest('#mGo')){publishPost();return}
+  const cp=t.closest('[data-cp]');if(cp){applyCoupon($(cp.dataset.cp).value);return}
+  if(t.closest('#pSave')){saveProfile();return}
+  if(t.closest('#cGen')){$('cCode').value='CA-'+rcode(5);return}
+  if(t.closest('#cAdd')){addCoupon();return}
+  if(t.closest('#tGo')){doTrace();return}
+  const tg=t.closest('[data-cptog]');if(tg){toggleCoupon(tg.dataset.cptog,tg.dataset.on==='1');return}});
+$('acct').addEventListener('change',e=>{if(e.target.id==='aAdm'){user.admin=e.target.checked;save(NK.user,user);renderAcct();loadPosts();renderNotes()}
+  if(e.target.id==='uSubj')$('uCat').innerHTML=catOpts(e.target.value);
+  if(e.target.id==='cKind'){const d=e.target.value==='discount';$('cDaysW').classList.toggle('hide',d);$('cPriceW').classList.toggle('hide',!d);if($('cPlanW'))$('cPlanW').classList.toggle('hide',!d)}});
+
+/* traceable download: watermark burnt into the image + logged */
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function stampNote(n){let blob;
+  if(LIVE){const {data,error}=await sb.storage.from('notes').download(n.img_path);if(error)throw error;blob=data}else blob=await (await fetch(n.img)).blob();
+  const u=URL.createObjectURL(blob),img=await loadImg(u);URL.revokeObjectURL(u);
+  const W=img.naturalWidth,H=img.naturalHeight,foot=Math.max(44,Math.round(W*.055)),c=document.createElement('canvas');c.width=W;c.height=H+foot;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H+foot);g.drawImage(img,0,0);
+  const code=myCode(),line=`${myName()} · ${contact()} · ID ${code}`,fs=Math.max(14,Math.round(W*.024));
+  g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.translate(W/2,H/2);g.rotate(-24*Math.PI/180);
+  g.font=`800 ${fs}px Inter,system-ui,sans-serif`;g.fillStyle='rgba(20,26,38,.13)';
+  const tw=g.measureText(line).width+fs*3,D=Math.hypot(W,H);let r=0;
+  for(let y=-D/2;y<D/2;y+=fs*4.2,r++)for(let x=-D/2-(r%2)*tw/2;x<D/2;x+=tw)g.fillText(line,x,y);g.restore();
+  g.fillStyle='#1F3864';g.fillRect(0,H,W,foot);g.fillStyle='#fff';g.font=`600 ${Math.round(foot*.36)}px Inter,system-ui,sans-serif`;g.textBaseline='middle';
+  let t=`Licensed to ${myName()} (${contact()}) · ID ${code} · ${fmtD(Date.now())} · ${CFG.appName} · Do not share`;
+  while(g.measureText(t).width>W-24&&t.length>20)t=t.slice(0,-2);g.fillText(t,12,H+foot/2);
+  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))}
+async function downloadNote(id){const n=NOTES.find(x=>x.id===id);if(!n||!canOpen(n))return;
+  if(!(LIVE?prof:user)){toast('Sign in to download notes');return}
+  if(LIVE&&!profileDone()){toast('Complete your profile first');return}
+  const b=$('dlBtn');if(b){b.disabled=true;b.textContent='Preparing...'}
+  try{const blob=await stampNote(n);
+    if(LIVE)await sb.from('downloads').insert({user_id:prof.id,note_id:n.id});
+    else{const l=load(NK.dl,[]);l.unshift({note:n.id,title:n.title,at:new Date().toISOString()});save(NK.dl,l.slice(0,200))}
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`C2027_${n.date}_${n.title.replace(/[^A-Za-z0-9]+/g,'_').slice(0,40)}.jpg`;
+    document.body.appendChild(a);a.click();a.remove();
+    openOv(`<div class="ovb"><div class="ovt"><h3>Downloaded: ${esc(n.title)}</h3><button data-x aria-label="Close">✕</button></div>
+      <p style="color:#fff;margin:0 0 10px;font-size:14px">Saved to your Downloads, stamped with your name and ID ${esc(myCode())}. On iPhone, press and hold the image, then tap Save to Photos.</p>
+      <img src="${url}" alt="${esc(n.title)} (watermarked copy)" style="width:100%;border-radius:10px;display:block"></div>`)}
+  catch(e){toast('Could not prepare the download');if(b){b.disabled=false;b.textContent='⬇ Download'}}}
+
+/* ---------- leaderboard ---------- */
+let lbPeriod='week',lbBusy=false;
+function lbSince(p){const t=today();if(p==='week'){const dow=(t.getDay()+6)%7;return dkey(addD(t,-dow))}if(p==='30')return dkey(addD(t,-29));return p==='all'?(LIVE?'2000-01-01':dkey(addD(t,-59))):dkey(t)}
+function myMinsSince(from){let m=0;for(const x of sessions)if(x.t&&sesDay(x)>=from)m+=x.min;return Math.round(m)}
+/* demo: 99 simulated subscribers so the board is meaningful */
+function demoBoard(p){const from=lbSince(p),days=[];for(let d=parseD(from);dkey(d)<=dkey(today());d=addD(d,1))days.push(dkey(d));
+  const h=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0)/4294967296};
+  const rows=[];for(let i=1;i<=99;i++){const base=150+h('b'+i)*480;let m=0;for(const d of days){const r=h(i+d);m+=r<.08?0:Math.min(1020,base*(.6+r*.8))}rows.push({name:'Aspirant '+String(i).padStart(2,'0'),mins:Math.round(m)})}
+  const me=load(NK.lb,{});rows.push({name:me.nick||'You',mins:myMinsSince(from),me:true});return rankRows(rows)}
+function rankRows(rows){rows.sort((a,b)=>b.mins-a.mins);let rk=0,prev=-1;rows.forEach((r,i)=>{if(r.mins!==prev){rk=i+1;prev=r.mins}r.rk=rk});
+  const me=rows.find(r=>r.me),above=me?rows.filter(r=>r.mins>me.mins).pop():null;
+  return{n:rows.length,top:rows.slice(0,10),me:me?{rk:me.rk,mins:me.mins}:null,ahead:above?above.mins:null}}
+const joinedLB=()=>LIVE?!!(prof&&prof.lb_opt_in):!!load(NK.lb,{}).on;
+async function renderLB(){const el=$('lb');if(!el)return;
+  const head=`<h2>Leaderboard <span class="muted" style="font-weight:400">· study hours among subscribers</span> ${LIVE?'':'<span class="demo">DEMO: 99 simulated</span>'}</h2>`;
+  if(!isSub()){el.innerHTML=head+`<p class="muted" style="margin:0">See where your study hours stand against other aspirants. For subscribers.</p>`;return}
+  if(!joinedLB()){el.innerHTML=head+`<p class="muted" style="margin-top:0">Your timer hours are compared with other subscribers. Only your nickname is shown to others, never your name or number.</p>
+    <label for="lbNick">Nickname</label><input id="lbNick" maxlength="20" placeholder="e.g. Night Owl"><div class="row" style="margin-top:12px"><button class="btn pri" id="lbJoin">Join leaderboard</button></div>`;return}
+  el.innerHTML=head+`<div class="seg" id="lbSeg" style="grid-template-columns:repeat(3,1fr);margin-top:4px">${[['week','This week'],['30','30 days'],['all','All time']].map(([k,l])=>`<button data-lp="${k}" aria-pressed="${lbPeriod===k}">${l}</button>`).join('')}</div><div id="lbBody"><p class="muted">Loading...</p></div>`;
+  let d;if(LIVE){if(lbBusy)return;lbBusy=true;await syncStudy();const r=await sb.rpc('leaderboard',{period:lbPeriod});lbBusy=false;if(r.error){$('lbBody').innerHTML='<p class="muted">Could not load the leaderboard.</p>';return}d=r.data}else d=demoBoard(lbPeriod);
+  const hh=m=>(m/60).toFixed(1);let s='';
+  if(d.me){const pct=Math.max(1,Math.round(d.me.rk/d.n*100));
+    s+=`<div class="lbme"><div><b>#${d.me.rk}</b><span>of ${d.n}</span></div><div><b>${hh(d.me.mins)}</b><span>hours</span></div>${d.me.rk===1?'<div><b>🏆 #1</b><span>leading the pack</span></div>':d.me.rk<=10?`<div><b>Top 10</b><span>${hh(d.ahead-d.me.mins)} h to pass #${d.me.rk-1}</span></div>`:pct<=50?`<div><b>Top ${pct}%</b><span>${hh(d.ahead-d.me.mins)} h to pass #${d.me.rk-1}</span></div>`:`<div><b>${hh(d.ahead-d.me.mins)} h</b><span>to pass #${d.me.rk-1}</span></div>`}</div>`}
+  else s+=`<p class="muted">Log time on the timer to get ranked.</p>`;
+  s+=`<ol class="lbl">${d.top.map(r=>`<li class="${r.me?'me':''}"><span class="rk">${r.rk}</span><span class="nm">${esc(r.name||'Aspirant')}${r.me?' (you)':''}</span><b>${hh(r.mins)} h</b></li>`).join('')}</ol>
+    <p class="muted" style="margin:8px 0 0">Ranks count only hours recorded live on the timer (not typed or imported), capped at 18 h a day. <button class="lnk" id="lbLeave">Leave leaderboard</button></p>`;
+  $('lbBody').innerHTML=s}
+async function joinLB(){const nick=$('lbNick').value.trim().slice(0,20);if(nick.length<2){toast('Choose a nickname (2 to 20 characters)');return}
+  if(LIVE){const {error}=await sb.from('profiles').update({nickname:nick,lb_opt_in:true}).eq('id',prof.id);if(error){toast('Could not join');return}await fetchProfile()}
+  else save(NK.lb,{on:true,nick});toast('Joined the leaderboard');renderLB()}
+async function leaveLB(){if(LIVE){await sb.from('profiles').update({lb_opt_in:false}).eq('id',prof.id);await fetchProfile()}else save(NK.lb,{});toast('You left the leaderboard');renderLB()}
+let syncT=null;
+function queueSync(){if(!LIVE||!prof||!prof.lb_opt_in)return;clearTimeout(syncT);syncT=setTimeout(syncStudy,5000)}
+async function syncStudy(){if(!LIVE||!prof||!prof.lb_opt_in)return;const m={};for(let i=0;i<35;i++)m[dkey(addD(today(),-i))]=0;
+  for(const x of sessions){const d=sesDay(x);if(x.t&&d in m)m[d]+=x.min}
+  const days=Object.entries(m).filter(([,min])=>min>0).map(([day,min])=>({day,minutes:Math.min(1080,Math.round(min))}));
+  if(days.length)try{await sb.rpc('sync_study',{p_days:days})}catch(e){}}
+$('lb').addEventListener('click',e=>{if(e.target.closest('#lbJoin')){joinLB();return}if(e.target.closest('#lbLeave')){leaveLB();return}
+  const b=e.target.closest('[data-lp]');if(b){lbPeriod=b.dataset.lp;renderLB()}});
+
+/* ---------- sign-in screen ---------- */
+const QUIPS=['Current affairs: because the world refuses to pause for your exam.','Read today\'s note before today becomes a 20-marker.',
+  'Read the note. Then reward yourself with chai.','If you can survive the syllabus, you can survive a sign-in.',
+  'SMT: where HEAT is not the weather and THz is not a typo.','Your study table misses you. The sofa does not get a vote.',
+  'Exam prep is a marathon. Consider this your water point.','The syllabus runs deep. So do your notes.',
+  'The plan: one note a day, before the chai goes cold.'];
+let qi=0,qT=null;
+function openLogin(msg){const L=$('login');
+  L.innerHTML=`<div class="lgw"><div class="lgtop"><img class="lglogo" src="logo-320.png" alt="Competitive: 2027 Batch"><button class="lgskip" id="lgSkip">Browse first →</button></div>
+    <svg class="lgart" viewBox="0 0 340 150" role="img" aria-label="A study desk at dawn: books marked CA and SMT topped with a 2027 flag, a steaming chai cup, an alarm clock at 0500, and a toy fighter jet and two toy drones in the sky">
+      <circle cx="292" cy="40" r="22" fill="#F4B400" opacity=".9"/><path d="M0 128 Q60 112 120 124 T240 118 T340 126 V150 H0Z" fill="rgba(255,255,255,.07)"/>
+      <rect x="20" y="126" width="300" height="8" rx="3" fill="#C9A36A"/><rect x="34" y="134" width="8" height="16" fill="#9C7A47"/><rect x="298" y="134" width="8" height="16" fill="#9C7A47"/>
+      <rect x="92" y="106" width="96" height="20" rx="3" fill="#C00000"/><text x="140" y="120" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Inter,system-ui">CA</text>
+      <rect x="98" y="86" width="86" height="20" rx="3" fill="#1E8449"/><text x="141" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Inter,system-ui">SMT</text>
+      <rect x="104" y="68" width="74" height="18" rx="3" fill="#2E75B6"/><text x="141" y="81" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="Inter,system-ui">GK</text>
+      <path d="M141 68 V28" stroke="#E8ECF5" stroke-width="2.5"/><path d="M141 28 h40 l-8 9 l8 9 h-40z" fill="#F4B400"/><text x="158" y="40" text-anchor="middle" font-size="8.5" font-weight="900" fill="#141A26" font-family="Inter,system-ui">2027</text>
+      <g class="steam" fill="none" stroke="#E8ECF5" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M222 92 q-5 -8 0 -16 t0 -16"/><path d="M234 92 q-5 -8 0 -16 t0 -16"/></g>
+      <path d="M212 96 h34 v22 a10 10 0 0 1 -10 10 h-14 a10 10 0 0 1 -10 -10z" fill="#E8ECF5"/><path d="M246 102 a8 8 0 0 1 0 14" fill="none" stroke="#E8ECF5" stroke-width="4"/>
+      <text x="229" y="116" text-anchor="middle" font-size="8" font-weight="800" fill="#1F3864" font-family="Inter,system-ui">CHAI</text>
+      <circle cx="54" cy="106" r="18" fill="#E8ECF5"/><circle cx="54" cy="106" r="14" fill="#fff" stroke="#1F3864" stroke-width="2"/><text x="54" y="110" text-anchor="middle" font-size="9" font-weight="900" fill="#C00000" font-family="Inter,system-ui">0500</text>
+      <path d="M40 92 l-6 -6 M68 92 l6 -6" stroke="#E8ECF5" stroke-width="3" stroke-linecap="round"/><path d="M44 123 l-4 4 M64 123 l4 4" stroke="#E8ECF5" stroke-width="3" stroke-linecap="round"/>
+      <g class="bob"><g transform="translate(14,26)"><path d="M-18 11 H-2" stroke="#E8ECF5" stroke-width="2" stroke-dasharray="3 3" opacity=".45"/><path d="M2 10 L6 0 L12 0 L10 9 Z" fill="#8C96AD"/><path d="M0 10 L40 7 Q52 8 58 10 Q52 12 40 13 L0 12 Z" fill="#B7C0D3"/><path d="M22 11 L34 11 L18 22 L12 22 Z" fill="#8C96AD"/><ellipse cx="44" cy="8.5" rx="5" ry="2.5" fill="#8FB0EC"/><circle cx="22" cy="16" r="1.8" fill="#C00000"/></g></g>
+      <g class="bob" style="animation-delay:1.3s"><g transform="translate(228,40)"><path d="M-16 -6 L0 0 L16 -6" stroke="#E8ECF5" stroke-width="2" fill="none"/><ellipse cx="-16" cy="-7.5" rx="7" ry="1.8" fill="#E8ECF5" opacity=".85"/><ellipse cx="16" cy="-7.5" rx="7" ry="1.8" fill="#E8ECF5" opacity=".85"/><rect x="-8" y="-3" width="16" height="7" rx="3" fill="#1E8449"/><circle cx="0" cy="6" r="2" fill="#141A26"/></g></g>
+      <g class="bob" style="animation-delay:.6s"><g transform="translate(262,78) scale(.65)"><path d="M-16 -6 L0 0 L16 -6" stroke="#E8ECF5" stroke-width="2" fill="none"/><ellipse cx="-16" cy="-7.5" rx="7" ry="1.8" fill="#E8ECF5" opacity=".85"/><ellipse cx="16" cy="-7.5" rx="7" ry="1.8" fill="#E8ECF5" opacity=".85"/><rect x="-8" y="-3" width="16" height="7" rx="3" fill="#C55A11"/><circle cx="0" cy="6" r="2" fill="#141A26"/></g></g></svg>
+    <h1 class="lgh">1,800 aspirants.<br>About 260 seats.<br><span>Zero excuses.</span></h1>
+    ${CFG.prelaunch&&!msg?`<p class="lgmsg">🚀 Opening on ${esc(CFG.launchLabel)}. Sign in now to be first in line.</p>`:''}
+    ${msg?`<p class="lgmsg">${esc(msg)}</p>`:`<p class="lgq" id="lgq" aria-live="polite">${esc(QUIPS[qi%QUIPS.length])}</p>`}
+    <div class="lgf">${LIVE?`<label for="lgEmail">Email</label><input id="lgEmail" type="email" autocomplete="email" placeholder="you@example.com">
+      <button class="lgbtn" id="lgGo">Sign In</button><p class="lgsm">No password. No fuss. Just a sign-in link in your inbox.</p>`:
+      `<label for="lgName">Name</label><input id="lgName" autocomplete="name" placeholder="e.g. Arjun Sharma">
+      <label for="lgPhone">Mobile number</label><input id="lgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxxxxxxx">
+      <button class="lgbtn" id="lgGo">Sign In</button><p class="lgsm">Demo: no password, nothing leaves this phone.</p>`}</div>
+    <p class="lglegal"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></p><ul class="lgfeat"><li><b>1</b> note a day, P1 / P2 / P3</li><li><b>CA</b> + <b>SMT</b></li><li>Mentor's Desk</li><li>Timer &amp; leaderboard</li></ul></div>`;
+  L.classList.remove('hide');document.body.style.overflow='hidden';
+  clearInterval(qT);if(!msg)qT=setInterval(()=>{const q=$('lgq');if(!q){clearInterval(qT);return}q.classList.add('fade');setTimeout(()=>{qi++;q.textContent=QUIPS[qi%QUIPS.length];q.classList.remove('fade')},350)},4200);
+  setTimeout(()=>{const f=$(LIVE?'lgEmail':'lgName');if(f&&matchMedia('(min-width:700px)').matches)f.focus()},50)}
+function closeLogin(){$('login').classList.add('hide');$('login').innerHTML='';clearInterval(qT);if(ov.classList.contains('hide'))document.body.style.overflow=''}
+$('login').addEventListener('click',async e=>{
+  if(e.target.closest('#lgSkip')){save(NK.skip,true);closeLogin();return}
+  if(e.target.closest('#lgGo')){
+    if(LIVE){const em=$('lgEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){toast('Enter a valid email');return}
+      const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error){toast('Could not send the link');return}
+      $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Link sent to <b>${esc(em)}</b>.<br>Open it on this phone. (Check spam if the postman is slow.)</p>`;return}
+    const name=$('lgName').value.trim(),phone=$('lgPhone').value.replace(/\D/g,'');if(!name||phone.length<10){toast('Enter your name and a 10-digit mobile number');return}
+    user={name,phone:phone.slice(-10)};save(NK.user,user);closeLogin();renderAcct();loadPosts();renderNotes();toast(`Welcome aboard, ${name.split(' ').slice(-1)[0]}. First note awaits.`)}});
+$('login').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('lgGo').click()}});
+
+async function caBoot(){
+  if(LIVE){try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+      sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);await fetchProfile();
+      sb.auth.onAuthStateChange(async(ev)=>{await fetchProfile();if(prof)closeLogin();renderAcct();loadNotes();loadPosts()});queueSync()}catch(e){toast('Could not reach the server')}}
+  renderAcct();loadNotes();loadPosts();
+  if(!signedIn()&&!load(NK.skip,false))openLogin()}
+
+/* ---------- boot ---------- */
+renderCd();caBoot();show(location.hash.slice(1)||'notes');
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
