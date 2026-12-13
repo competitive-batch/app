@@ -765,7 +765,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v5.1';
+const APP_VERSION='v5.2';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499},smt:{label:'SMT',mrp:999,price:499},combo:{label:'CA + SMT',mrp:1998,price:899}},CFG.plans||{});
 CFG.pass=Object.assign({label:'Full course: CA + SMT',mrp:8500,price:5500,until:'2027-09-11'},CFG.pass||{});
@@ -1194,6 +1194,8 @@ const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platfor
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const b64u2u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 const swReg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('sw')),4000))]);
+let VAPID=null;
+async function vapidKey(){if(VAPID)return VAPID;if(!LIVE)return'';try{const {data}=await sb.from('app_settings').select('value').eq('key','vapid_public').maybeSingle();VAPID=data&&data.value||''}catch(e){VAPID=''}return VAPID}
 async function pushState(){if(!pushOK())return isIOS()&&!isStandalone()?'ios':'no';if(Notification.permission==='denied')return'denied';
   if(!LIVE)return load('ca.pushdemo.v1',0)&&Notification.permission==='granted'?'on':'off';
   try{const reg=await swReg();return (await reg.pushManager.getSubscription())?'on':'off'}catch(e){return'no'}}
@@ -1210,35 +1212,40 @@ async function pushOn(){if(!signedIn()){openLogin('Sign in first, then turn on n
   if(!pushOK()){renderPushBox();toast(isIOS()?'Add the app to your home screen first':'Not supported in this browser');return}
   const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications were not allowed');renderPushBox();return}
   try{const reg=await swReg();
-    if(LIVE){if(!CFG.vapidPublicKey){toast('Notifications start soon. Try again in a few days.');return}
-      const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u2u8(CFG.vapidPublicKey)}),j=sub.toJSON();
+    if(LIVE){const key=await vapidKey();if(!key){toast('Notifications start soon. Try again in a few days.');return}
+      const opts={userVisibleOnly:true,applicationServerKey:b64u2u8(key)};let sub;
+      try{sub=await reg.pushManager.subscribe(opts)}catch(e){const old=await reg.pushManager.getSubscription();if(!old)throw e;await old.unsubscribe();sub=await reg.pushManager.subscribe(opts)}
+      const j=sub.toJSON();
       const {error}=await sb.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(error)throw error}
     else{save('ca.pushdemo.v1',1);await reg.showNotification('Notifications on (demo)',{body:'In the live app, new notes arrive like this.',icon:'icon-192.png',badge:'icon-192.png'})}
     vib(60);toast('Notifications on');save('ca.pushnudge.v1',Date.now())}
-  catch(e){console.error('push',e);toast('Could not turn on notifications. Try again.')}
+  catch(e){console.error('push',e);toast('Could not turn on notifications: '+(e.message||e.name||'try again'))}
   renderPushBox();const n=$('pushNudge');if(n)n.innerHTML=''}
 async function pushOff(){if(!LIVE){localStorage.removeItem('ca.pushdemo.v1');toast('Notifications off');renderPushBox();return}try{const reg=await swReg(),sub=await reg.pushManager.getSubscription();
   if(sub){if(LIVE)await sb.rpc('drop_push',{p_endpoint:sub.endpoint});await sub.unsubscribe()}toast('Notifications off')}catch(e){toast('Could not turn off')}renderPushBox()}
 async function pushTestLocal(){try{const reg=await swReg();await reg.showNotification('Test from Competitive',{body:'This is how a new note will look.',icon:'icon-192.png',badge:'icon-192.png',tag:'test'});vib(60)}catch(e){toast('Could not show a test')}}
 async function sendPush(msg,quiet){if(!LIVE){if(!quiet)toast('Demo: in the live app this goes to every student with notifications on');return null}
-  if(!CFG.vapidPublicKey){if(!quiet)toast('Set up notifications first (Admin, Notifications)');return null}
+  if(!(await vapidKey())){if(!quiet)toast('Set up notifications first (Admin, Notifications)');return null}
   try{const {data,error}=await sb.functions.invoke('notify',{body:msg});
     if(error){let m=error.message||'error';try{const r=error.context;m=`${r.status}: `+((await r.clone().json()).error||(await r.text()))}catch(x){try{m=`${error.context.status}: `+await error.context.text()}catch(y){}}throw new Error(m)}
     if(data&&data.error)throw new Error(data.error);
     toast(`Notification sent to ${data.sent} phone${data.sent===1?'':'s'}`);return data}catch(e){toast('Notification not sent: '+(e.message||'error'));return null}}
-function pushAdminCard(){return `<div class="card adm"><h2>Notifications</h2>${CFG.vapidPublicKey?`
-  <p class="muted" style="margin-top:0">Students who turned notifications on get one automatically for every note and mentor post you publish (untick the box there to skip). <span id="pushCount"></span></p>
-  <label for="pmTitle">Send a message now</label><input id="pmTitle" maxlength="80" placeholder="e.g. Mock test answers are up">
-  <label for="pmBody">Details (optional)</label><input id="pmBody" maxlength="180" placeholder="One line">
-  <div class="row" style="margin-top:12px"><button class="btn pri" id="pmSend">Send to all</button></div><p class="muted" id="pmRes" style="margin:8px 0 0"></p>`:`
-  <p style="margin-top:0"><b>One-time setup (about 5 minutes)</b></p>
-  <ol class="steps"><li>Tap <b>Make keys</b>. Two keys appear below. They are made on this phone and are not sent anywhere.</li>
-  <li>In Supabase, <b>Edge Functions → Secrets</b>, add <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code> with these values. Save the private key in Bitwarden; never put it anywhere else.</li>
-  <li>Deploy the <code>notify</code> function (in the backend zip) the same way as the payment ones.</li>
-  <li>In <code>config.js</code> on GitHub, set <code>vapidPublicKey: '...'</code> to the <b>public</b> key only.</li></ol>
-  <button class="btn pri" id="vkGen">Make keys</button><div id="vkOut"></div>`}</div>`}
-async function renderPushAdmin(){const c=$('pushCount');if(!c)return;if(!LIVE){c.textContent='(Demo: no real phones.)';return}
+function pushAdminCard(){return `<div class="card adm"><h2>Notifications</h2><div id="pushAdm"><p class="muted">Loading...</p></div></div>`}
+async function renderPushAdmin(){const el=$('pushAdm');if(!el)return;const key=LIVE?await vapidKey():'demo';
+  if(!key){el.innerHTML=`<p style="margin-top:0"><b>One-time setup</b></p><ol class="steps"><li>Run <code>competitive-v5b-database.sql</code> in Supabase, SQL Editor (once).</li><li>Make sure the <code>notify</code> function is deployed with the latest code.</li><li>Tap the button below. The server makes and keeps the keys: nothing to copy.</li></ol>
+    <button class="btn pri" id="vkSetup">Set up notifications</button>`;return}
+  el.innerHTML=`<p class="muted" style="margin-top:0">✅ Ready. Every note and mentor post you publish sends a notification automatically (untick the box there to skip). <span id="pushCount"></span></p>
+    <label for="pmTitle">Send a message now</label><input id="pmTitle" maxlength="80" placeholder="e.g. Mock test answers are up">
+    <label for="pmBody">Details (optional)</label><input id="pmBody" maxlength="180" placeholder="One line">
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="pmSend">Send to all</button></div><p class="muted" id="pmRes" style="margin:8px 0 0"></p>
+    ${LIVE?'<button class="lnk" id="vkReset" style="margin-top:14px">Reset notification keys (everyone must turn notifications on again)</button>':''}`;
+  const c=$('pushCount');if(!LIVE){c.textContent='(Demo: no real phones.)';return}
   const {data,error}=await sb.rpc('admin_push_count');c.textContent=error?'':`Right now ${data} student${data===1?'':'s'} ha${data===1?'s':'ve'} them on.`}
+async function setupPush(force){if(force&&!confirmTap('vkreset'))return;const btn=$(force?'vkReset':'vkSetup');if(btn)btn.disabled=true;
+  try{const {data,error}=await sb.functions.invoke('notify',{body:{action:'setup',force:!!force}});
+    if(error){let m=error.message;try{m=`${error.context.status}: `+((await error.context.clone().json()).error||'')}catch(x){}throw new Error(m)}
+    if(!data||!data.publicKey)throw new Error((data&&data.error)||'no key returned');VAPID=data.publicKey;toast(force?'New keys made. Turn notifications on again in Account.':'Notifications are set up');renderPushAdmin()}
+  catch(e){toast('Setup failed: '+e.message);if(btn)btn.disabled=false}}
 async function adminSendPush(){const t=$('pmTitle').value.trim();if(!t){toast('Write a title');return}const btn=$('pmSend');btn.disabled=true;
   const r=await sendPush({title:t,body:$('pmBody').value.trim(),url:'./',tag:'admin'});btn.disabled=false;
   if(r){$('pmRes').textContent=`Sent to ${r.sent} of ${r.total}. ${r.removed?r.removed+' old phones removed.':''}`;$('pmTitle').value='';$('pmBody').value=''}}
@@ -1371,6 +1378,8 @@ const acctClick=async e=>{const t=e.target;
   if(t.closest('#vkGen')){genVapid();return}
   if(t.closest('[data-copy]')){copyText($(t.closest('[data-copy]').dataset.copy).value,'Copied');return}
   if(t.closest('#pmSend')){adminSendPush();return}
+  if(t.closest('#vkSetup')){setupPush(false);return}
+  if(t.closest('#vkReset')){setupPush(true);return}
   if(t.closest('#rqBtn')){requestSheet();return}
   const rqa=t.closest('[data-rqapply]');if(rqa){applyCoupon(rqa.dataset.rqapply);return}
   const rd=t.closest('[data-rqdo]');if(rd){decideRequest(rd.dataset.id,rd.dataset.rqdo);return}
