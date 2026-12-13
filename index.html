@@ -765,7 +765,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v5';
+const APP_VERSION='v5.1';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499},smt:{label:'SMT',mrp:999,price:499},combo:{label:'CA + SMT',mrp:1998,price:899}},CFG.plans||{});
 CFG.pass=Object.assign({label:'Full course: CA + SMT',mrp:8500,price:5500,until:'2027-09-11'},CFG.pass||{});
@@ -1222,7 +1222,9 @@ async function pushOff(){if(!LIVE){localStorage.removeItem('ca.pushdemo.v1');toa
 async function pushTestLocal(){try{const reg=await swReg();await reg.showNotification('Test from Competitive',{body:'This is how a new note will look.',icon:'icon-192.png',badge:'icon-192.png',tag:'test'});vib(60)}catch(e){toast('Could not show a test')}}
 async function sendPush(msg,quiet){if(!LIVE){if(!quiet)toast('Demo: in the live app this goes to every student with notifications on');return null}
   if(!CFG.vapidPublicKey){if(!quiet)toast('Set up notifications first (Admin, Notifications)');return null}
-  try{const {data,error}=await sb.functions.invoke('notify',{body:msg});if(error||data.error)throw error||new Error(data.error);
+  try{const {data,error}=await sb.functions.invoke('notify',{body:msg});
+    if(error){let m=error.message||'error';try{const r=error.context;m=`${r.status}: `+((await r.clone().json()).error||(await r.text()))}catch(x){try{m=`${error.context.status}: `+await error.context.text()}catch(y){}}throw new Error(m)}
+    if(data&&data.error)throw new Error(data.error);
     toast(`Notification sent to ${data.sent} phone${data.sent===1?'':'s'}`);return data}catch(e){toast('Notification not sent: '+(e.message||'error'));return null}}
 function pushAdminCard(){return `<div class="card adm"><h2>Notifications</h2>${CFG.vapidPublicKey?`
   <p class="muted" style="margin-top:0">Students who turned notifications on get one automatically for every note and mentor post you publish (untick the box there to skip). <span id="pushCount"></span></p>
