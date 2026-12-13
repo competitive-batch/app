@@ -15,7 +15,12 @@ window.CA_CONFIG = {
   // Subjects and the categories shown as filters (edit freely).
   subjects: {
     CA:  { name: 'Current Affairs', color: '#C55A11', cats: ['International', 'Domestic', 'Defence', 'Economy', 'Tech', 'Misc'] },
-    SMT: { name: 'SMT',             color: '#1E8449', cats: ['Weapons', 'Sensors', 'Comms & IT', 'Space', 'Emerging Tech', 'Misc'] }
+    SMT: { name: 'SMT', color: '#1E8449',
+    groups: [
+      { name: 'Precis I', cats: ['Approach to Study', 'I. Basic Communication Technology', 'II. Emerging Trends in Communication Systems', 'III. Data Processing Systems', 'IV. Information Technology', 'V. Emerging Concepts in Information Technologies', 'VI. Information Warfare', 'VII. Electronic Warfare', 'VIII. Cyber Security', 'IX. Laser and Surveillance Devices', 'X. Radar and Radar Devices', 'XI. Sound Ranging and Spectral Imagery'] },
+      { name: 'Precis II', cats: ['XII. Armament Tech I (Small Arms, New Weapons, DEW, Non-lethal)', 'XIII. Armament Tech II (Artillery)', 'XIV. Artillery and Air Defence Weapons', 'XV. Ammunition, Grenades and Mines', 'XVI. Missiles', 'XVII. Combat Vehicle Technology', 'XVIII. Modern Concepts in AFVs and ICVs', 'XIX. B Vehicle Technology'] },
+      { name: 'Precis III', cats: ['XX. CBRN Warfare I', 'XXI. CBRN Warfare II', 'XXII. UAVs, RPAS and Drones', 'XXIII. Counter-UAS', 'XXIV. Space Technology', 'XXV. Indian Space Program', 'XXVI. Military Tech: Naval and Air Power', 'XXVII. Emerging Innovative Technologies'] }
+    ] }
   },
   supabaseUrl: 'https://czoxishvyknqfzdcmken.supabase.co',
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN6b3hpc2h2eWtucWZ6ZGNta2VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTM3NjcsImV4cCI6MjExMjY2OTc2N30.wBI5WCXCRZuLgFhhWEkFvEl2X6TIS5PJ6LQa_FvSkC0',

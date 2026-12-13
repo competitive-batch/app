@@ -167,7 +167,24 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 .admhead{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 10px}.admhead h2{margin:0;font-size:20px}.admhead span{font-size:13px;color:var(--mut)}
 .row>div{min-width:0}input,select,textarea{max-width:100%;min-width:0}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
-.dhid{display:none!important}.dsel{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:6px}.dsel select{padding:8px 6px}
+.dhid{display:none!important}
+.dbtn{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;text-align:left;font-size:16px;color:var(--ink)}
+.drows{display:grid;gap:8px;margin-top:10px}.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:var(--tint);border-radius:12px;min-height:54px;padding:8px 14px;text-align:left;color:var(--ink)}
+.drow span{color:var(--mut);font-size:14px}.drow b{font-size:15px;text-align:right}
+.cal{position:fixed;inset:0;z-index:40;background:rgba(10,14,25,.6);display:flex;align-items:flex-end;justify-content:center}
+.calb{background:var(--card);color:var(--ink);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:600px){.cal{align-items:center}.calb{border-radius:18px}}
+.calh{display:flex;justify-content:space-between;align-items:center;gap:10px}.calh h3{margin:0;font-size:16.5px}.calh button{border:0;background:var(--tint);color:var(--ink);border-radius:10px;min-width:40px;min-height:40px}
+.caln{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.caln>button{border:0;background:var(--tint);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;font-size:24px;line-height:1}
+.calj{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.calw span{font-size:12px;color:var(--mut);font-weight:700;padding:4px 0}
+.cd{border:0;background:none;color:var(--ink);min-height:42px;border-radius:10px;font-size:15.5px}.cd.sun{color:#C00000}
+.cd.t{box-shadow:inset 0 0 0 2px #2E75B6}.cd.in{background:color-mix(in srgb,#2E75B6 20%,transparent);border-radius:4px}.cd.s,.cd.e{background:#1F3864;color:#fff;font-weight:800}
+.calhint{font-size:13px;color:var(--mut);margin:10px 0 0}
+.calf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.calf>span{font-weight:700;font-size:14.5px}
+.chap{width:auto;max-width:100%;min-height:38px;padding:6px 10px;border-radius:99px;font-size:14px;margin-top:6px}
+.tg2.c{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgerr{background:rgba(192,0,0,.22);border:1px solid rgba(255,120,120,.55);border-radius:10px;padding:9px 12px;margin:10px 0 0;font-size:14px}
 .lgtabs{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.1);border-radius:10px;padding:3px;margin:8px 0 2px}
 .lgtabs button{border:0;background:none;color:rgba(255,255,255,.8);min-height:38px;border-radius:8px;font-weight:600}.lgtabs button[aria-pressed=true]{background:#fff;color:#141A26}
 .lgrow{display:flex;justify-content:space-between;margin-top:10px}.lglink{border:0;background:none;color:#F4B400;font-weight:700;font-size:14.5px;min-height:36px;padding:0}
@@ -267,19 +284,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 <section id="v-plan" class="hide">
   <details class="card" id="pDates"><summary style="min-height:32px;cursor:pointer"><h2 style="display:inline">Your dates</h2> <span class="muted">(tap to change)</span></summary>
     <p class="muted" style="margin:8px 0 0">Fill in what you know. The plan fits itself to the days you have left, whether that is 150 or 40.</p>
-    <div class="pgrid">
-      <h3>Pre Staff</h3>
-      <div><label for="pPs">Starts</label><input type="date" id="pPs" data-p="psStart"></div>
-      <div><label for="pPe">Ends</label><input type="date" id="pPe" data-p="psEnd"></div>
-      <h3>Revision cycles</h3>
-      <div><label for="pRs">I start revising on</label><input type="date" id="pRs" data-p="revStart"></div>
-      <div><label for="pEx">Exam (first paper)</label><input type="date" id="pEx" data-p="exam"></div>
-      <h3>Mock exam week 1</h3>
-      <div><label for="pM1s">From</label><input type="date" id="pM1s" data-p="m1s"></div>
-      <div><label for="pM1e">To</label><input type="date" id="pM1e" data-p="m1e"></div>
-      <h3>Mock exam week 2</h3>
-      <div><label for="pM2s">From</label><input type="date" id="pM2s" data-p="m2s"></div>
-      <div><label for="pM2e">To</label><input type="date" id="pM2e" data-p="m2e"></div>
+    <div class="drows">
+      <button class="drow" data-cal="ps"><span>Pre Staff</span><b id="dv-ps"></b></button>
+      <button class="drow" data-cal="rev"><span>I start revising on</span><b id="dv-rev"></b></button>
+      <button class="drow" data-cal="exam"><span>Exam (6 papers)</span><b id="dv-exam"></b></button>
+      <button class="drow" data-cal="m1"><span>Mock exam week 1</span><b id="dv-m1"></b></button>
+      <button class="drow" data-cal="m2"><span>Mock exam week 2</span><b id="dv-m2"></b></button>
     </div>
     <h3 style="font-size:13px;color:var(--mut);margin:16px 0 0;font-weight:600">Subject arrangement in the early cycles</h3>
     <div class="seg2" id="pMode"><button data-m="pair">Paired (Tac A &amp; MH, SMT &amp; Adm, CA)</button><button data-m="single">One subject at a time</button></div>
@@ -371,6 +381,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 <div class="toast hide" id="toast" role="status"></div>
 <div class="ov hide" id="ov" role="dialog" aria-modal="true"></div>
 <div class="lg hide" id="login" role="dialog" aria-modal="true" aria-label="Sign in"></div>
+<div class="cal hide" id="cal" role="dialog" aria-modal="true" aria-label="Calendar"></div>
 
 <script src="config.js"></script>
 <script>
@@ -409,22 +420,40 @@ const hm=m=>m>=60?`${Math.floor(m/60)}h ${pad(Math.round(m%60))}m`:`${Math.round
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),2400)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-/* ---------- date pickers: day / month / year wheels ---------- */
+/* ---------- calendar picker ---------- */
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-let lastPick=null;
+let calLast=null;
+const sdY=x=>parseD(x).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function openCal(o){const C=$('cal');let a=o.start||'',b=o.end||'';const six=o.mode==='six'||o.mode==='sixfix';
+  let vm=parseD(a||b||o.near||calLast||dkey(today()));vm=new Date(vm.getFullYear(),vm.getMonth(),1);
+  const draw=()=>{const y=vm.getFullYear(),m=vm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),t=dkey(today()),y0=new Date().getFullYear();
+    let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
+    for(let d=1;d<=days;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`;let c='cd';if(k===a)c+=' s';if(k===b)c+=' e';if(a&&b&&k>a&&k<b)c+=' in';if(k===t)c+=' t';if(new Date(y,m,d).getDay()===0)c+=' sun';
+      cells+=`<button class="${c}" data-d="${k}" aria-label="${sdY(k)}">${d}</button>`}
+    const sum=o.mode==='single'?(a?sdY(a):'Tap a day'):!a?'Tap the first day':!b?'Now tap the last day':`${sdY(a)} – ${sdY(b)} · ${Math.round((parseD(b)-parseD(a))/864e5)+1} days`;
+    const years=[...new Set([y0-1,y0,y0+1,y0+2,y])].sort();
+    C.innerHTML=`<div class="calb" role="document"><div class="calh"><h3>${esc(o.title)}</h3><button data-cx aria-label="Close">✕</button></div>
+      <div class="caln"><button data-mv="-1" aria-label="Previous month">‹</button><div class="calj"><select data-jm aria-label="Month">${MON.map((x,i)=>`<option value="${i}" ${i===m?'selected':''}>${x}</option>`).join('')}</select><select data-jy aria-label="Year">${years.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select></div><button data-mv="1" aria-label="Next month">›</button></div>
+      <div class="calw"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="calg">${cells}</div>
+      ${o.hint?`<p class="calhint">${esc(o.hint)}</p>`:''}
+      <div class="calf"><span>${esc(sum)}</span><div class="row"><button class="btn" data-cclr>Clear</button><button class="btn pri" data-cok ${o.mode!=='single'&&a&&!b?'disabled':''}>Done</button></div></div></div>`};
+  const close=()=>{C.classList.add('hide');C.innerHTML='';C.onclick=C.onchange=null};
+  C.onclick=e=>{const t=e.target;if(t===C||t.closest('[data-cx]')){close();return}
+    const mv=t.closest('[data-mv]');if(mv){vm.setMonth(vm.getMonth()+ +mv.dataset.mv);draw();return}
+    const d=t.closest('[data-d]');if(d){const k=d.dataset.d;calLast=k;
+      if(o.mode==='single'){o.onDone(k,'');close();return}
+      if(six){if(!a||o.mode==='sixfix'||k<=a||k>dkey(addD(parseD(a),13))){a=k;b=dkey(addD(parseD(k),5))}else b=k;draw();return}
+      if(!a||b){a=k;b=''}else if(k<a)a=k;else b=k;draw();return}
+    if(t.closest('[data-cclr]')){o.onDone('','');close();return}
+    if(t.closest('[data-cok]')){o.onDone(a,b);close();return}};
+  C.onchange=e=>{if(e.target.matches('[data-jm]'))vm.setMonth(+e.target.value);if(e.target.matches('[data-jy]'))vm.setFullYear(+e.target.value);draw()};
+  draw();C.classList.remove('hide')}
+/* single date fields elsewhere open the same calendar */
 function enhanceDates(root){if(!root)return;root.querySelectorAll('input[type=date]').forEach(inp=>{
-  if(!inp.dataset.enh){inp.dataset.enh=1;inp.classList.add('dhid');const y0=new Date().getFullYear(),w=document.createElement('div');w.className='dsel';
-    const lab=inp.getAttribute('aria-label')||(inp.id&&document.querySelector(`label[for="${inp.id}"]`)||{}).textContent||'Date';
-    w.innerHTML=`<select data-k="d" aria-label="${esc(lab)}: day"><option value="">Day</option>${[...Array(31)].map((_,i)=>`<option value="${pad(i+1)}">${i+1}</option>`).join('')}</select>`+
-      `<select data-k="m" aria-label="${esc(lab)}: month"><option value="">Month</option>${MON.map((m,i)=>`<option value="${pad(i+1)}">${m}</option>`).join('')}</select>`+
-      `<select data-k="y" aria-label="${esc(lab)}: year"><option value="">Year</option>${[y0-1,y0,y0+1,y0+2].map(y=>`<option>${y}</option>`).join('')}</select>`;
-    inp.after(w);inp._w=w;
-    w.addEventListener('change',e=>{e.stopPropagation();const g=k=>w.querySelector(`[data-k="${k}"]`).value;let d=g('d');const m=g('m'),y=g('y');if(m&&y)lastPick={m,y};
-      if(!(d&&m&&y))return;const max=new Date(+y,+m,0).getDate();if(+d>max){d=pad(max);w.querySelector('[data-k="d"]').value=d}
-      const v=`${y}-${m}-${d}`;if(inp.value===v)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))})}
-  const w=inp._w,v=inp.value;if(!w)return;const set=(k,x)=>{const s=w.querySelector(`[data-k="${k}"]`);if(x&&![...s.options].some(o=>o.value===x)){const o=document.createElement('option');o.value=o.textContent=x;s.appendChild(o)}s.value=x||''};
-  if(/^\d{4}-\d\d-\d\d$/.test(v)){const[y,m,d]=v.split('-');set('y',y);set('m',m);set('d',d)}
-  else{const d0=lastPick||{m:pad(new Date().getMonth()+1),y:String(new Date().getFullYear())};if(!w.querySelector('[data-k="d"]').value){set('m',d0.m);set('y',d0.y)}}})}
+  if(!inp.dataset.enh){inp.dataset.enh=1;inp.classList.add('dhid');const btn=document.createElement('button');btn.type='button';btn.className='dbtn';inp.after(btn);inp._b=btn;
+    const lab=(inp.id&&document.querySelector(`label[for="${inp.id}"]`)||{}).textContent||'Choose a date';
+    btn.addEventListener('click',()=>openCal({title:lab,mode:'single',start:inp.value,onDone:a=>{inp.value=a;btn.textContent=a?sdY(a):'Choose date';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}}))}
+  if(inp._b)inp._b.textContent=inp.value?sdY(inp.value):'Choose date'})}
 
 /* ---------- navigation ---------- */
 const VIEWS=['notes','today','plan','log','stats','admin','set'];
@@ -604,8 +633,10 @@ function renderSeq(){const P=settings.plan,single=P.mode==='single';
   document.querySelectorAll('#pMode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='single')===single));
   $('pSeqBox').classList.toggle('hide',!single);
   if(single){const q=planSeq();$('pSeq').innerHTML=q.map((id,i)=>`<div class="sq"><i style="background:${SM[id].c}"></i><b>${i+1}. ${SL[id]}</b><button data-up="${i}" aria-label="Move ${SL[id]} up" ${i?'':'disabled'}>&uarr;</button><button data-dn="${i}" aria-label="Move ${SL[id]} down" ${i<q.length-1?'':'disabled'}>&darr;</button></div>`).join('')}}
-function renderPlan(){
-  document.querySelectorAll('#v-plan input[data-p]').forEach(i=>i.value=pget(i.dataset.p));enhanceDates($('v-plan'));
+function renderPlan(){const P=settings.plan,R=(x,y)=>x?(y&&y!==x?`${sdY(x)} – ${sdY(y)}`:sdY(x)):'Tap to set';
+  $('dv-ps').textContent=R(P.psStart,P.psEnd);$('dv-rev').textContent=R(P.revStart);
+  $('dv-exam').textContent=settings.exam?R(settings.exam,dkey(addD(parseD(settings.exam),5))):'Tap to set';
+  $('dv-m1').textContent=R(P.m1s,P.m1e);$('dv-m2').textContent=R(P.m2s,P.m2e);
   renderSeq();
   const view=settings.plan.view||'grid';document.querySelectorAll('#pView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   const r=buildPlan(),o=$('planOut');
@@ -626,6 +657,12 @@ function renderPlan(){
   r.rows.forEach(x=>{if(x.blk!==cur){if(cur)h+='</div>';cur=x.blk;h+=`<div class="ph"><span>${esc(cur)}</span></div><div class="card" style="padding:6px">`}
     h+=`<div class="pday${x.d===t?' now':''}" ${x.d===t?'id="pNow"':''}><span>${parseD(x.d).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}</span><span class="dn">${x.dn>0?'D-'+x.dn:x.dn===0?'D-Day':''}</span><span><span class="chip" style="background:${actCol(x.act.replace('Exam: ',''))}">${esc(x.act)}</span></span></div>`});
   o.innerHTML=h+'</div>'}
+$('pDates').addEventListener('click',e=>{const r=e.target.closest('[data-cal]');if(!r)return;e.preventDefault();const P=settings.plan,k=r.dataset.cal;
+  const done=()=>{persist();renderPlan();renderCd()};
+  if(k==='ps')openCal({title:'Pre Staff: tap the first and last day',mode:'range',start:P.psStart,end:P.psEnd,onDone:(a,b)=>{P.psStart=a;P.psEnd=b||a;if(!a)P.psEnd='';done()}});
+  if(k==='rev')openCal({title:'I start revising on',mode:'single',start:P.revStart,near:P.psEnd,onDone:a=>{P.revStart=a;done()}});
+  if(k==='exam')openCal({title:'Exam: first paper',mode:'sixfix',start:settings.exam,end:settings.exam?dkey(addD(parseD(settings.exam),5)):'',near:P.revStart,hint:'Six papers on six days: the last day is set for you.',onDone:a=>{settings.exam=a;done()}});
+  if(k==='m1'||k==='m2')openCal({title:`Mock exam week ${k[1]}: first day`,mode:'six',start:P[k+'s'],end:P[k+'e'],near:k==='m2'?P.m1e:P.revStart,hint:'Ends six days later (e.g. Monday to Saturday). Tap a later day to change the end.',onDone:(a,b)=>{P[k+'s']=a;P[k+'e']=a?(b||dkey(addD(parseD(a),5))):'';done()}})});
 $('pTb').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b)return;settings.plan.tacbDay=b.dataset.tb;persist();renderPlan();renderToday()});
 $('pCo').addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b)return;settings.plan.consol=b.dataset.co;persist();renderPlan()});
 $('pMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;settings.plan.mode=b.dataset.m;if(b.dataset.m==='single'&&!settings.plan.seq)settings.plan.seq=SEQ0.slice();persist();renderPlan()});
@@ -681,22 +718,26 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v2';
+const APP_VERSION='v3';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:1499,price:999},smt:{label:'SMT',mrp:1499,price:999},combo:{label:'CA + SMT',mrp:1998,price:1499}},CFG.plans||{});
-CFG.subjects=Object.assign({CA:{name:'Current Affairs',color:'#C55A11',cats:['International','Domestic','Defence','Economy','Tech','Misc']},SMT:{name:'SMT',color:'#1E8449',cats:['Weapons','Sensors','Comms & IT','Space','Emerging Tech','Misc']}},CFG.subjects||{});
+CFG.subjects=Object.assign({CA:{name:'Current Affairs',color:'#C55A11',cats:['International','Domestic','Defence','Economy','Tech','Misc']},SMT:{name:'SMT',color:'#1E8449',groups:[{name:'Precis I',cats:['Approach to Study','I. Basic Communication Technology','II. Emerging Trends in Communication Systems','III. Data Processing Systems','IV. Information Technology','V. Emerging Concepts in Information Technologies','VI. Information Warfare','VII. Electronic Warfare','VIII. Cyber Security','IX. Laser and Surveillance Devices','X. Radar and Radar Devices','XI. Sound Ranging and Spectral Imagery']},
+ {name:'Precis II',cats:['XII. Armament Tech I (Small Arms, New Weapons, DEW, Non-lethal)','XIII. Armament Tech II (Artillery)','XIV. Artillery and Air Defence Weapons','XV. Ammunition, Grenades and Mines','XVI. Missiles','XVII. Combat Vehicle Technology','XVIII. Modern Concepts in AFVs and ICVs','XIX. B Vehicle Technology']},
+ {name:'Precis III',cats:['XX. CBRN Warfare I','XXI. CBRN Warfare II','XXII. UAVs, RPAS and Drones','XXIII. Counter-UAS','XXIV. Space Technology','XXV. Indian Space Program','XXVI. Military Tech: Naval and Air Power','XXVII. Emerging Innovative Technologies']}]}},CFG.subjects||{});
+for(const k in CFG.subjects){const S=CFG.subjects[k];if(S.groups)S.cats=S.groups.flatMap(g=>g.cats)}
+const grpOf=(S,cat)=>{const g=(CFG.subjects[S].groups||[]).find(g=>g.cats.includes(cat));return g?g.name:''};
 const LIVE=CFG.mode==='live'&&CFG.supabaseUrl&&CFG.supabaseAnonKey;
 const NK={user:'ca.user.v1',sub:'ca.sub.v2',bm:'ca.bookmarks.v1',local:'ca.localnotes.v2',subj:'ca.subject.v1',mseen:'ca.mentorseen.v1',mlocal:'ca.mentorlocal.v1',skip:'ca.skiplogin.v1',
   ovr:'ca.noteedits.v1',del:'ca.notedeleted.v1',cpoff:'ca.couponoff.v1',
   cp:'ca.coupons.v2',red:'ca.redeemed.v2',dl:'ca.downloads.v1',lb:'ca.lb.v1'};
 const SUBJS=Object.keys(CFG.subjects);
-const PCOL={P1:'#C00000',P2:'#C55A11',P3:'#2E75B6'};
+const PCOL={P1:'#C00000',P2:'#2E75B6',P3:'#1E8449'};
 const KINDS=['P1 list','Correction','Strategy','Update'];
 const KCOL={'P1 list':'#C00000','Correction':'#C55A11','Strategy':'#1F3864','Update':'#5B6478'};
 let user=load(NK.user,null),bms=new Set(load(NK.bm,[]));
 let subs=(()=>{const v=load(NK.sub,null);if(v&&typeof v==='object')return v;const old=load('ca.sub.v1',0);return old>Date.now()?{ca:old}:{}})();
 let curSubj=SUBJS.includes(load(NK.subj,'CA'))?load(NK.subj,'CA'):SUBJS[0],nTab='notes';
-let NOTES=[],POSTS=[],nf={cat:'All',pri:'All',bm:false},sb=null,prof=null,urlCache={},applied=null;
+let NOTES=[],POSTS=[],nf={cat:'All',grp:'All',pri:'All',bm:false},sb=null,prof=null,urlCache={},applied=null;
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
 const fmtD=d=>new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 const lc=s=>String(s).toLowerCase();
@@ -774,12 +815,17 @@ function renderNotes(){if(!$('nList'))return;
   const notesOn=nTab==='notes';
   ['nq','nCats','nPri','nList','nHow'].forEach(i=>$(i).classList.toggle('hide',!notesOn));$('mList').classList.toggle('hide',notesOn);
   if(!notesOn){renderMentor();return}
-  const cats=['All',...CFG.subjects[curSubj].cats];if(!cats.includes(nf.cat))nf.cat='All';
+  const SB=CFG.subjects[curSubj],saved=`<button data-bmf="1" aria-pressed="${nf.bm}">★ Saved</button>`;
+  if(SB.groups&&nf.grp!=='All'&&!SB.groups.some(g=>g.name===nf.grp))nf.grp='All';
+  const gcats=SB.groups&&nf.grp!=='All'?SB.groups.find(g=>g.name===nf.grp).cats:SB.cats;
+  const cats=['All',...gcats];if(!cats.includes(nf.cat))nf.cat='All';
   $('nq').placeholder=curSubj==='CA'?'Search CA notes (e.g. AMCA, Angola)':'Search SMT notes (e.g. HEAT, NVD)';
-  $('nCats').innerHTML=cats.map(c=>`<button data-c="${esc(c)}" aria-pressed="${nf.cat===c}">${esc(c)}</button>`).join('')+`<button data-bmf="1" aria-pressed="${nf.bm}">★ Saved</button>`;
+  $('nCats').innerHTML=SB.groups?['All',...SB.groups.map(g=>g.name)].map(g=>`<button data-g="${esc(g)}" aria-pressed="${nf.grp===g}">${esc(g)}</button>`).join('')+saved+
+      (nf.grp!=='All'?`<select id="nChap" class="chap" aria-label="Chapter"><option value="All">All chapters in ${esc(nf.grp)}</option>${gcats.map(c=>`<option ${nf.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>`:''):
+    cats.map(c=>`<button data-c="${esc(c)}" aria-pressed="${nf.cat===c}">${esc(c)}</button>`).join('')+saved;
   $('nPri').innerHTML=['All','P1','P2','P3'].map(p=>`<button data-p="${p}" aria-pressed="${nf.pri===p}" ${p!=='All'?`style="${nf.pri===p?`background:${PCOL[p]};border-color:${PCOL[p]}`:`color:${PCOL[p]}`}"`:''}>${p==='All'?'All priorities':p}</button>`).join('');
   const q=$('nq').value.trim().toLowerCase();
-  const list=NOTES.filter(n=>(n.subject||'CA')===curSubj&&(nf.cat==='All'||n.category===nf.cat)&&(nf.pri==='All'||n.priority===nf.pri)&&(!nf.bm||bms.has(n.id))&&
+  const list=NOTES.filter(n=>(n.subject||'CA')===curSubj&&(!SB.groups||nf.grp==='All'||grpOf(curSubj,n.category)===nf.grp)&&(nf.cat==='All'||n.category===nf.cat)&&(nf.pri==='All'||n.priority===nf.pri)&&(!nf.bm||bms.has(n.id))&&
     (!q||[n.title,n.category,(n.tags||[]).join(' '),(n.questions||[]).join(' ')].join(' ').toLowerCase().includes(q)));
   let h='',cur='';
   list.forEach(n=>{if(n.date!==cur){cur=n.date;h+=`<div class="dayh">${esc(dayLabel(n.date))}</div>`}
@@ -801,8 +847,10 @@ function renderMentor(){const list=postsFor(curSubj),seen=load(NK.mseen,'');
     `<p class="muted mfoot">The Mentor's Desk carries the P1 list, what to drop, and mid-course corrections. New posts show a red badge.</p>`;
   const newest=POSTS.reduce((a,p)=>p.created_at>a?p.created_at:a,seen);if(newest>seen){save(NK.mseen,newest);markNav()}}
 $('nq').addEventListener('input',renderNotes);
+$('v-notes').addEventListener('change',e=>{if(e.target.id==='nChap'){nf.cat=e.target.value;renderNotes()}});
 $('v-notes').addEventListener('click',e=>{
-  const s=e.target.closest('[data-s]');if(s){curSubj=s.dataset.s;save(NK.subj,curSubj);nf.cat='All';renderNotes();return}
+  const s=e.target.closest('[data-s]');if(s){curSubj=s.dataset.s;save(NK.subj,curSubj);nf.cat='All';nf.grp='All';renderNotes();return}
+  const g=e.target.closest('[data-g]');if(g){nf.grp=g.dataset.g;nf.cat='All';renderNotes();return}
   const t=e.target.closest('[data-t]');if(t){nTab=t.dataset.t;renderNotes();return}
   const c=e.target.closest('[data-c]');if(c){nf.cat=c.dataset.c;renderNotes();return}
   if(e.target.closest('[data-bmf]')){nf.bm=!nf.bm;renderNotes();return}
@@ -923,7 +971,8 @@ function updateNav(){const b=document.querySelector('nav [data-v="admin"]');if(!
 function renderAdmin(){const a=$('adminArea');if(!a)return;if(!isAdmin()){a.innerHTML='';return}
   a.innerHTML=`<div class="admhead"><h2>Admin</h2><span>Version ${esc(APP_VERSION)}</span></div>`+statsCard()+adminCard()+mentorAdminCard()+cpAdminCard()+traceCard();
   renderCpList();renderStatsCard();enhanceDates(a)}
-const catOpts=S=>CFG.subjects[S].cats.map(c=>`<option>${esc(c)}</option>`).join('');
+const catOpts=(S,sel)=>{const SB=CFG.subjects[S],o=c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`;
+  return SB.groups?SB.groups.map(g=>`<optgroup label="${esc(g.name)}">${g.cats.map(o).join('')}</optgroup>`).join(''):SB.cats.map(o).join('')};
 function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
   <label for="uImg">Note image (JPG / PNG)</label><input id="uImg" type="file" accept="image/*">
   <label for="uTitle">Title</label><input id="uTitle" maxlength="120">
@@ -980,7 +1029,7 @@ function editNote(id){setTimeout(()=>enhanceDates($('ov')),0);const n=NOTES.find
   openOv(`<div class="sheet adm" style="max-width:560px;margin-top:4vh"><div class="ovt" style="color:inherit;margin:0"><h3>Edit note</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
     <label for="eTitle">Title</label><input id="eTitle" maxlength="120" value="${esc(n.title)}">
     <div class="row"><div style="flex:1 1 90px"><label for="eSubj">Subject</label><select id="eSubj">${SUBJS.map(x=>`<option ${x===S?'selected':''}>${x}</option>`).join('')}</select></div>
-    <div style="flex:1 1 140px"><label for="eCat">Category</label><select id="eCat">${cats.map(c=>`<option ${c===n.category?'selected':''}>${esc(c)}</option>`).join('')}</select></div></div>
+    <div style="flex:1 1 140px"><label for="eCat">Category</label><select id="eCat">${CFG.subjects[S].cats.includes(n.category)?'':`<option selected>${esc(n.category)}</option>`}${catOpts(S,n.category)}</select></div></div>
     <div class="row"><div style="flex:1 1 140px"><label for="eDate">Date</label><input id="eDate" type="date" value="${esc(n.date)}"></div>
     <div style="flex:1 1 90px"><label for="ePri">Priority</label><select id="ePri">${['P1','P2','P3'].map(p=>`<option ${p===n.priority?'selected':''}>${p}</option>`).join('')}</select></div></div>
     <label for="eQ">Likely questions (one per line)</label><textarea id="eQ">${esc((n.questions||[]).join('\n'))}</textarea>
@@ -1177,7 +1226,9 @@ function openLogin(msg){const L=$('login');
     ${msg?`<p class="lgmsg">${esc(msg)}</p>`:`<p class="lgq" id="lgq" aria-live="polite">${esc(QUIPS[qi%QUIPS.length])}</p>`}
     <div class="lgf">${LIVE?`<div class="lgtabs" role="tablist"><button data-lm="pw" aria-pressed="true">Password</button><button data-lm="link" aria-pressed="false">Email link</button></div>
       <label for="lgEmail">Email</label><input id="lgEmail" type="email" autocomplete="email" placeholder="you@example.com">
-      <div id="lgPwBox"><label for="lgPw">Password</label><input id="lgPw" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+      <div id="lgPwBox"><label for="lgPw">Password</label><input id="lgPw" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+        <div id="lgPw2Box" class="hide"><label for="lgPw2">Confirm password</label><input id="lgPw2" type="password" autocomplete="new-password" placeholder="Type it again"></div></div>
+      <p class="lgerr hide" id="lgErr" role="alert"></p>
       <button class="lgbtn" id="lgGo">Sign In</button>
       <div class="lgrow" id="lgPwLinks"><button class="lglink" id="lgNew">Create account</button><button class="lglink" id="lgForgot">Forgot password?</button></div>
       <p class="lgsm" id="lgHint">Signed in once, you stay signed in on this phone.</p>`:
@@ -1191,24 +1242,26 @@ function openLogin(msg){const L=$('login');
 function closeLogin(){$('login').classList.add('hide');$('login').innerHTML='';clearInterval(qT);if(ov.classList.contains('hide'))document.body.style.overflow=''}
 $('login').addEventListener('click',async e=>{
   if(e.target.closest('#lgSkip')){save(NK.skip,true);closeLogin();return}
-  const lm=e.target.closest('[data-lm]');if(lm){const pw=lm.dataset.lm==='pw';document.querySelectorAll('.lgtabs button').forEach(b=>b.setAttribute('aria-pressed',b===lm));
+  const lm=e.target.closest('[data-lm]');if(lm){const pw=lm.dataset.lm==='pw';lgMode('in');document.querySelectorAll('.lgtabs button').forEach(b=>b.setAttribute('aria-pressed',b===lm));
     $('lgPwBox').classList.toggle('hide',!pw);$('lgPwLinks').classList.toggle('hide',!pw);$('lgGo').textContent=pw?'Sign In':'Send sign-in link';
     $('lgHint').textContent=pw?'Signed in once, you stay signed in on this phone.':'We email you a one-time sign-in link.';return}
-  const em=()=>{const v=($('lgEmail')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(v.trim())){toast('Enter a valid email');return null}return v.trim()};
+  const em=()=>{const v=($('lgEmail')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(v.trim())){lgErr('Enter a valid email address.');return null}lgErr('');return v.trim()};
   const redirect=location.origin+location.pathname;
-  if(e.target.closest('#lgNew')){const m=em();if(!m)return;const pw=$('lgPw').value;if(pw.length<8){toast('Choose a password of at least 8 characters');return}
-    const {data,error}=await sb.auth.signUp({email:m,password:pw,options:{emailRedirectTo:redirect}});
-    if(error){toast(/registered|exists/i.test(error.message)?'This email already has an account: sign in, or use Forgot password':'Could not create the account: '+error.message);return}
-    if(data&&data.session){closeLogin();toast('Account created. Welcome!');return}
-    $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Confirm your email: we sent a link to <b>${esc(m)}</b>.<br>Open it once on this phone. After that, sign in with your password.</p>`;return}
+  if(e.target.closest('#lgNew')){lgMode(lgSignup?'in':'up');return}
   if(e.target.closest('#lgForgot')){const m=em();if(!m)return;const {error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:redirect});
     if(error){toast('Could not send the reset link: '+error.message);return}
     $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Password reset link sent to <b>${esc(m)}</b>.<br>Open it on this phone and choose a new password.</p>`;return}
   if(e.target.closest('#lgGo')){
     if(LIVE){const m=em();if(!m)return;const usePw=!$('lgPwBox').classList.contains('hide');
-      if(usePw){const pw=$('lgPw').value;if(!pw){toast('Enter your password');return}const b=$('lgGo');b.disabled=true;b.textContent='Signing in...';
+      if(usePw&&lgSignup){const pw=$('lgPw').value,pw2=$('lgPw2').value;if(pw.length<8){lgErr('Choose a password of at least 8 characters.');return}if(pw!==pw2){lgErr('The two passwords do not match.');return}
+        const b=$('lgGo');b.disabled=true;b.textContent='Creating account...';const {data,error}=await sb.auth.signUp({email:m,password:pw,options:{emailRedirectTo:redirect}});b.disabled=false;b.textContent='Create account';
+        if(error){lgErr(/registered|exists/i.test(error.message)?'This email already has an account. Sign in, or tap Forgot password.':'Could not create the account: '+error.message);return}
+        if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){lgErr('This email already has an account. Tap "Have an account? Sign in", or use Forgot password to set a password.');return}
+        if(data&&data.session){closeLogin();toast('Account created. Welcome!');return}
+        $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Confirm your email: we sent a link to <b>${esc(m)}</b>.<br>Open it once on this phone. After that, sign in with your password. (Check spam too.)</p>`;return}
+      if(usePw){const pw=$('lgPw').value;if(!pw){lgErr('Enter your password.');return}const b=$('lgGo');b.disabled=true;b.textContent='Signing in...';
         const {error}=await sb.auth.signInWithPassword({email:m,password:pw});b.disabled=false;b.textContent='Sign In';
-        if(error){toast(/confirm/i.test(error.message)?'Confirm your email first: open the link we sent':/invalid/i.test(error.message)?'Wrong email or password. New here? Tap Create account.':'Could not sign in: '+error.message);return}
+        if(error){lgErr(/confirm/i.test(error.message)?'Confirm your email first: open the link we sent you.':/invalid/i.test(error.message)?'Wrong email or password. New here? Tap Create account. Signed up with an email link before? Tap Forgot password to set one.':'Could not sign in: '+error.message);return}
         closeLogin();toast('Signed in');return}
       const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:redirect}});
       if(error){toast('Could not send the link');return}
@@ -1217,15 +1270,22 @@ $('login').addEventListener('click',async e=>{
     user={name,phone:phone.slice(-10)};save(NK.user,user);closeLogin();renderAcct();loadPosts();renderNotes();toast(`Welcome aboard, ${name.split(' ').slice(-1)[0]}. First note awaits.`)}});
 $('login').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('lgGo').click()}});
 
+let lgSignup=false;
+function lgErr(m){const x=$('lgErr');if(!x)return;x.textContent=m||'';x.classList.toggle('hide',!m)}
+function lgMode(m){lgSignup=m==='up';if(!$('lgPw2Box'))return;$('lgPw2Box').classList.toggle('hide',!lgSignup);lgErr('');
+  $('lgGo').textContent=lgSignup?'Create account':'Sign In';$('lgNew').textContent=lgSignup?'Have an account? Sign in':'Create account';$('lgForgot').classList.toggle('hide',lgSignup);
+  $('lgPw').setAttribute('autocomplete',lgSignup?'new-password':'current-password')}
 function openPwReset(){closeLogin();openOv(`<div class="sheet"><h3 style="margin-top:0">Choose a new password</h3>
   <label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+  <label for="npw2">Confirm new password</label><input id="npw2" type="password" autocomplete="new-password" placeholder="Type it again">
   <div class="row" style="margin-top:12px"><button class="btn pri" id="npwGo">Save password</button></div></div>`);
-  $('npwGo').onclick=async()=>{const pw=$('npw').value;if(pw.length<8){toast('At least 8 characters');return}
+  $('npwGo').onclick=async()=>{const pw=$('npw').value;if(pw.length<8){toast('At least 8 characters');return}if(pw!==$('npw2').value){toast('The two passwords do not match');return}
     const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Could not save: '+error.message);return}closeOv();toast('Password saved. Use it next time you sign in.')}}
 function setPasswordSheet(){openOv(`<div class="sheet"><h3 style="margin-top:0">Set a password</h3><p class="muted">Then you can sign in with email and password on any device.</p>
   <label for="npw">Password</label><input id="npw" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+  <label for="npw2">Confirm password</label><input id="npw2" type="password" autocomplete="new-password" placeholder="Type it again">
   <div class="row" style="margin-top:12px"><button class="btn pri" id="npwGo">Save password</button><button class="btn" data-x>Cancel</button></div></div>`);
-  $('npwGo').onclick=async()=>{const pw=$('npw').value;if(pw.length<8){toast('At least 8 characters');return}
+  $('npwGo').onclick=async()=>{const pw=$('npw').value;if(pw.length<8){toast('At least 8 characters');return}if(pw!==$('npw2').value){toast('The two passwords do not match');return}
     const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Could not save: '+error.message);return}closeOv();toast('Password set')}}
 async function caBoot(){
   if(LIVE){try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
