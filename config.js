@@ -12,6 +12,8 @@ window.CA_CONFIG = {
     smt:   { label: 'SMT',       mrp: 1499, price: 999 },
     combo: { label: 'CA + SMT',  mrp: 1998, price: 1499 }
   },
+  // One-time full-course pass: both subjects, all notes, until this date.
+  pass: { label: 'Full course: CA + SMT', mrp: 8500, price: 5500, until: '2027-09-11' },
   // Subjects and the categories shown as filters (edit freely).
   subjects: {
     CA:  { name: 'Current Affairs', color: '#C55A11', cats: ['International', 'Domestic', 'Defence', 'Economy', 'Tech', 'Misc'] },
