@@ -27,6 +27,6 @@ window.CA_CONFIG = {
   supabaseUrl: 'https://czoxishvyknqfzdcmken.supabase.co',
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN6b3hpc2h2eWtucWZ6ZGNta2VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTM3NjcsImV4cCI6MjExMjY2OTc2N30.wBI5WCXCRZuLgFhhWEkFvEl2X6TIS5PJ6LQa_FvSkC0',
   razorpayKeyId: 'rzp_test_UBU9bWiw56PEZw',            // Razorpay Key ID (starts rzp_test_ or rzp_live_)
-  vapidPublicKey: 'BBfM0pgFqKoC68Rh2Gnk0vXyzsnGaieba3rpDBzOnYnlEX1tUf7rCZh5IQy5HW'
+  vapidPublicKey: 'BBfM0pgFqKoC68Rh2Gnk0vXyzsnGaieba3rpDBzOnYnlEX1tUf7rCZh5IQy5HW',
   supportEmail: 'batch.competitive@gmail.com'              // shown on the Account tab
 };
