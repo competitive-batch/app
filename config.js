@@ -8,9 +8,9 @@ window.CA_CONFIG = {
   appName: 'Competitive: 2027 Batch',
   // Monthly plans. 'price' must match the Razorpay plan; 'mrp' is shown struck through.
   plans: {
-    ca:    { label: 'CA',        mrp: 1499, price: 999 },
-    smt:   { label: 'SMT',       mrp: 1499, price: 999 },
-    combo: { label: 'CA + SMT',  mrp: 1998, price: 1499 }
+    ca:    { label: 'CA',        mrp: 999,  price: 499 },
+    smt:   { label: 'SMT',       mrp: 999,  price: 499 },
+    combo: { label: 'CA + SMT',  mrp: 1998, price: 899 }
   },
   // One-time full-course pass: both subjects, all notes, until this date.
   pass: { label: 'Full course: CA + SMT', mrp: 8500, price: 5500, until: '2027-09-11' },

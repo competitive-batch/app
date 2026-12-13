@@ -759,7 +759,7 @@ $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessio
 /* ---------- notes, mentor's desk, plans, account ---------- */
 const APP_VERSION='v4';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
-CFG.plans=Object.assign({ca:{label:'CA',mrp:1499,price:999},smt:{label:'SMT',mrp:1499,price:999},combo:{label:'CA + SMT',mrp:1998,price:1499}},CFG.plans||{});
+CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499},smt:{label:'SMT',mrp:999,price:499},combo:{label:'CA + SMT',mrp:1998,price:899}},CFG.plans||{});
 CFG.pass=Object.assign({label:'Full course: CA + SMT',mrp:8500,price:5500,until:'2027-09-11'},CFG.pass||{});
 CFG.subjects=Object.assign({CA:{name:'Current Affairs',color:'#C55A11',cats:['International','Domestic','Defence','Economy','Tech','Misc']},SMT:{name:'SMT',color:'#1E8449',groups:[{name:'Precis I',cats:['Approach to Study','I. Basic Communication Technology','II. Emerging Trends in Communication Systems','III. Data Processing Systems','IV. Information Technology','V. Emerging Concepts in Information Technologies','VI. Information Warfare','VII. Electronic Warfare','VIII. Cyber Security','IX. Laser and Surveillance Devices','X. Radar and Radar Devices','XI. Sound Ranging and Spectral Imagery']},
  {name:'Precis II',cats:['XII. Armament Tech I (Small Arms, New Weapons, DEW, Non-lethal)','XIII. Armament Tech II (Artillery)','XIV. Artillery and Air Defence Weapons','XV. Ammunition, Grenades and Mines','XVI. Missiles','XVII. Combat Vehicle Technology','XVIII. Modern Concepts in AFVs and ICVs','XIX. B Vehicle Technology']},

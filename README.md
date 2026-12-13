@@ -3,7 +3,7 @@
 Daily notes for competitive-exam aspirants in two subjects, **CA** and **SMT**, with a Mentor's Desk, monthly subscriptions, a study timer and a revision planner.
 
 - **Notes:** dated one-page notes, priority P1 / P2 / P3, category filters, search, saved notes, and an "exam angle" (likely questions and answer structure) under each note.
-- **Plans:** CA ₹999 / month, SMT ₹999 / month, or both for ₹1,499 / month, through Razorpay; free sample notes stay open to everyone.
+- **Plans:** CA ₹499 / month, SMT ₹499 / month, or both for ₹899 / month, through Razorpay; free sample notes stay open to everyone.
 - **Mentor's Desk:** the mentor posts P1 lists, what to drop and mid-course corrections, per subject or for all.
 - **Sign-in screen:** a motivational, funny welcome; email link sign-in, no passwords.
 - **Protection:** paid images stay private on the server; every opened note carries the subscriber's email or phone as a watermark.
