@@ -167,6 +167,10 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 .admhead{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 10px}.admhead h2{margin:0;font-size:20px}.admhead span{font-size:13px;color:var(--mut)}
 .row>div{min-width:0}input,select,textarea{max-width:100%;min-width:0}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
+.dhid{display:none!important}.dsel{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:6px}.dsel select{padding:8px 6px}
+.lgtabs{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.1);border-radius:10px;padding:3px;margin:8px 0 2px}
+.lgtabs button{border:0;background:none;color:rgba(255,255,255,.8);min-height:38px;border-radius:8px;font-weight:600}.lgtabs button[aria-pressed=true]{background:#fff;color:#141A26}
+.lgrow{display:flex;justify-content:space-between;margin-top:10px}.lglink{border:0;background:none;color:#F4B400;font-weight:700;font-size:14.5px;min-height:36px;padding:0}
 .lglegal{text-align:center;font-size:12.5px;margin:12px 0 0;opacity:.8}.lglegal a{color:#fff}
 .demo{font-size:12px;font-weight:700;color:#8A6A00;background:#FFF4CC;border-radius:6px;padding:2px 8px;display:inline-block}
 </style>
@@ -279,7 +283,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
     </div>
     <h3 style="font-size:13px;color:var(--mut);margin:16px 0 0;font-weight:600">Subject arrangement in the early cycles</h3>
     <div class="seg2" id="pMode"><button data-m="pair">Paired (Tac A &amp; MH, SMT &amp; Adm, CA)</button><button data-m="single">One subject at a time</button></div>
-    <div id="pSeqBox" class="hide"><p class="muted" style="margin:10px 0 2px">Set the order. Law stays daily and Tac B stays on weekends.</p><div id="pSeq"></div></div>
+    <div id="pSeqBox" class="hide"><p class="muted" style="margin:10px 0 2px">Set the order. Law stays daily and Tac B keeps its own day.</p><div id="pSeq"></div></div>
+    <h3 style="font-size:13px;color:var(--mut);margin:16px 0 0;font-weight:600">Weekly rhythm: six study days, Sunday off</h3>
+    <label style="margin-top:8px">Tac B day (only Tac B that day, the rest of the day is a break)</label>
+    <div class="seg2" id="pTb"><button data-tb="sat">Saturday</button><button data-tb="sun">Sunday</button></div>
+    <label style="margin-top:10px">One consolidation day a week?</label>
+    <div class="seg2" id="pCo"><button data-co="1">Yes</button><button data-co="0">No</button></div>
     </details>
   <div class="vt" id="pView"><button data-v="grid">Cycle view</button><button data-v="list">List view</button></div>
   <div id="planOut"></div>
@@ -335,11 +344,15 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
   <div class="card"><h2>Your exam</h2>
     <label for="xDate">Exam date (first paper)</label><input id="xDate" type="date">
     <label for="xDaily">Daily study target (hours)</label><input id="xDaily" type="number" min="1" max="18" step="0.5" inputmode="decimal"></div>
+  <div class="card"><h2>Daily hours per subject</h2>
+    <p class="muted" style="margin-top:0">Hours for a normal study day. The timer counts down against them.</p>
+    <div id="dTg"></div><p class="muted" id="dTgInfo" style="margin:8px 0 0"></p>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="dTgSave">Save daily hours</button><button class="btn hide" id="dTgOff">Stop repeating</button></div></div>
   <div class="card"><h2>Weekly target per subject (hours)</h2><div id="tgts"></div>
-    <p class="muted">Defaults split 77 hours a week (11 a day, the 1st-cycle plan). From the 2nd cycle, raise them towards 13 a day.</p></div>
+    <p class="muted">Defaults split 66 hours a week: 11 a day, six days, Sunday off. Used for the Analysis bars.</p></div>
   <div class="card"><h2>Backup</h2>
     <p class="muted" style="margin-top:0">Your log lives only on this device. Export it at least once a month, and import it on a new phone.</p>
-    <div class="row"><button class="btn pri" id="exp">Export CSV</button><button class="btn" id="cpy">Copy CSV</button><label class="btn" style="margin:0;display:inline-flex;align-items:center;color:inherit;font-size:16px">Import CSV<input id="imp" type="file" accept=".csv,text/csv" class="hide"></label></div>
+    <div class="row"><button class="btn pri" id="exp">Export CSV</button><label class="btn" style="margin:0;display:inline-flex;align-items:center;color:inherit;font-size:16px">Import CSV<input id="imp" type="file" accept=".csv,text/csv" class="hide"></label></div>
     <div class="row" style="margin-top:14px"><button class="btn red" id="wipe">Delete all data</button></div></div>
   <p class="muted" style="text-align:center">Competitive: 2027 Batch · <span id="appVer"></span> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></p>
 </section>
@@ -364,8 +377,9 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 {
 /* ---------- subjects for the timer ---------- */
 const SUBJ=[
- {id:'taca',n:'Tac A',c:'#1F3864',w:18},{id:'smt',n:'SMT',c:'#1E8449',w:13},{id:'ca',n:'CA',c:'#C55A11',w:12},
- {id:'adm',n:'Adm',c:'#7030A0',w:10},{id:'law',n:'Law',c:'#A0287C',w:5},{id:'mh',n:'MH',c:'#2E75B6',w:13},{id:'tacb',n:'Tac B',c:'#3A3A3A',w:6}];
+ {id:'taca',n:'Tac A',c:'#1F3864',w:15},{id:'smt',n:'SMT',c:'#1E8449',w:11},{id:'ca',n:'CA',c:'#C55A11',w:10},
+ {id:'adm',n:'Adm',c:'#7030A0',w:8},{id:'law',n:'Law',c:'#A0287C',w:4},{id:'mh',n:'MH',c:'#2E75B6',w:10},{id:'tacb',n:'Tac B',c:'#3A3A3A',w:5},
+ {id:'aw',n:'Answer Writing',c:'#B7791F',w:3}];
 const SM=Object.fromEntries(SUBJ.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -379,6 +393,9 @@ let sessions=load(K.ses,[]);
 let running=load(K.run,null);
 let settings=Object.assign({exam:'',plan:{},daily:11,targets:Object.fromEntries(SUBJ.map(s=>[s.id,s.w])),lastExport:0},load(K.set,{}));
 settings.plan=settings.plan||{};
+(()=>{const old={taca:18,smt:13,ca:12,adm:10,law:5,mh:13,tacb:6},t=settings.targets||{};
+  if(Object.keys(old).every(k=>t[k]===old[k]))settings.targets=Object.fromEntries(SUBJ.map(s=>[s.id,s.w]));
+  if(settings.targets.aw===undefined)settings.targets.aw=3})();
 const persist=()=>{save(K.ses,sessions);save(K.set,settings);queueSync()};
 
 /* ---------- dates (local) ---------- */
@@ -392,12 +409,29 @@ const hm=m=>m>=60?`${Math.floor(m/60)}h ${pad(Math.round(m%60))}m`:`${Math.round
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),2400)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
+/* ---------- date pickers: day / month / year wheels ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let lastPick=null;
+function enhanceDates(root){if(!root)return;root.querySelectorAll('input[type=date]').forEach(inp=>{
+  if(!inp.dataset.enh){inp.dataset.enh=1;inp.classList.add('dhid');const y0=new Date().getFullYear(),w=document.createElement('div');w.className='dsel';
+    const lab=inp.getAttribute('aria-label')||(inp.id&&document.querySelector(`label[for="${inp.id}"]`)||{}).textContent||'Date';
+    w.innerHTML=`<select data-k="d" aria-label="${esc(lab)}: day"><option value="">Day</option>${[...Array(31)].map((_,i)=>`<option value="${pad(i+1)}">${i+1}</option>`).join('')}</select>`+
+      `<select data-k="m" aria-label="${esc(lab)}: month"><option value="">Month</option>${MON.map((m,i)=>`<option value="${pad(i+1)}">${m}</option>`).join('')}</select>`+
+      `<select data-k="y" aria-label="${esc(lab)}: year"><option value="">Year</option>${[y0-1,y0,y0+1,y0+2].map(y=>`<option>${y}</option>`).join('')}</select>`;
+    inp.after(w);inp._w=w;
+    w.addEventListener('change',e=>{e.stopPropagation();const g=k=>w.querySelector(`[data-k="${k}"]`).value;let d=g('d');const m=g('m'),y=g('y');if(m&&y)lastPick={m,y};
+      if(!(d&&m&&y))return;const max=new Date(+y,+m,0).getDate();if(+d>max){d=pad(max);w.querySelector('[data-k="d"]').value=d}
+      const v=`${y}-${m}-${d}`;if(inp.value===v)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))})}
+  const w=inp._w,v=inp.value;if(!w)return;const set=(k,x)=>{const s=w.querySelector(`[data-k="${k}"]`);if(x&&![...s.options].some(o=>o.value===x)){const o=document.createElement('option');o.value=o.textContent=x;s.appendChild(o)}s.value=x||''};
+  if(/^\d{4}-\d\d-\d\d$/.test(v)){const[y,m,d]=v.split('-');set('y',y);set('m',m);set('d',d)}
+  else{const d0=lastPick||{m:pad(new Date().getMonth()+1),y:String(new Date().getFullYear())};if(!w.querySelector('[data-k="d"]').value){set('m',d0.m);set('y',d0.y)}}})}
+
 /* ---------- navigation ---------- */
 const VIEWS=['notes','today','plan','log','stats','admin','set'];
 function show(v){if(!VIEWS.includes(v))v='notes';if(v==='admin'&&!(typeof isAdmin==='function'&&isAdmin()))v='set';if(!$('ov').classList.contains('hide'))closeOv();
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  ({notes:renderNotes,today:renderToday,plan:renderPlan,log:renderLog,stats:()=>{renderStats();renderLB()},admin:renderAdmin,set:()=>{renderSet();renderAcct()}})[v]();window.scrollTo(0,0)}
+  ({notes:renderNotes,today:renderToday,plan:renderPlan,log:renderLog,stats:()=>{renderStats();renderLB()},admin:renderAdmin,set:()=>{renderSet();renderAcct()}})[v]();enhanceDates($('v-'+v));window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v==='notes'?'':b.dataset.v;show(b.dataset.v)}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'notes'));
 
@@ -408,7 +442,11 @@ $('cd').addEventListener('click',()=>{location.hash='set';show('set')});
 
 /* ---------- today's subject hours ---------- */
 settings.dayTargets=settings.dayTargets||{};
-const dayT=()=>settings.dayTargets[dkey(today())]||{};
+const tbDow=()=>settings.plan.tacbDay==='sun'?0:6, restDow=()=>settings.plan.tacbDay==='sun'?-1:0;
+const tacbHrs=()=>settings.tacbHours||settings.targets.tacb||5;
+const dayT=()=>{const k=dkey(today());if(settings.dayTargets[k])return settings.dayTargets[k];
+  if(!settings.dailyRepeat||!settings.dailyDefault)return {};const dw=today().getDay();
+  if(dw===restDow())return {};if(dw===tbDow())return {tacb:tacbHrs()};return settings.dailyDefault};
 function pruneTargets(){const keep=dkey(addD(today(),-14));for(const k in settings.dayTargets)if(k<keep)delete settings.dayTargets[k]}
 function renderTgtRows(){const t=dayT();$('tgtRows').innerHTML=SUBJ.map(s=>`<div class="row" style="margin:6px 0"><span style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:8px"></i>${s.n}</span><input style="width:110px;flex:none" type="number" min="0" max="16" step="0.5" inputmode="decimal" data-dt="${s.id}" value="${t[s.id]||''}" placeholder="hours" aria-label="${s.n} hours today"></div>`).join('')}
 $('tgtEdit').addEventListener('click',()=>{const b=$('tgtBox');b.classList.toggle('hide');if(!b.classList.contains('hide'))renderTgtRows()});
@@ -417,8 +455,11 @@ $('tgtSave').addEventListener('click',()=>{const t={};document.querySelectorAll(
 $('tgtClear').addEventListener('click',()=>{delete settings.dayTargets[dkey(today())];persist();renderTgtRows();renderToday();toast("Today's hours cleared")});
 $('tgtPlan').addEventListener('click',()=>{const r=buildPlan();const x=!r.err&&r.rows.find(o=>o.d===dkey(today()));
   if(!x){toast('No plan for today: set your dates on the Plan tab');return}
-  const subs=ACT_SUB(x.act).filter(id=>id!=='law');const law=1,rest=Math.max(0,settings.daily-law);
   document.querySelectorAll('#tgtRows [data-dt]').forEach(i=>{i.value=''});
+  if(x.act==='Rest'){toast('Today is a rest day in your plan');return}
+  if(x.act==='Tac B'){const i=document.querySelector('#tgtRows [data-dt="tacb"]');if(i)i.value=tacbHrs();toast('Tac B day: only Tac B today');return}
+  const subs=ACT_SUB(x.act).filter(id=>id!=='law');const law=1,aw=0.5,rest=Math.max(0,settings.daily-law-aw);
+  const ai=document.querySelector('#tgtRows [data-dt="aw"]');if(ai)ai.value=aw;
   subs.forEach(id=>{const i=document.querySelector(`#tgtRows [data-dt="${id}"]`);if(i)i.value=subs.length?Math.round(rest/subs.length*2)/2:''});
   const li=document.querySelector('#tgtRows [data-dt="law"]');if(li)li.value=law;toast('Filled from today\'s plan: adjust and save')});
 function doneToday(id){const t=dkey(today());let m=0;for(const x of sessions)if(x.s===id&&sesDay(x)===t)m+=x.min;return m}
@@ -460,7 +501,8 @@ function renderToday(){
   if(running){r.style.background=SM[running.s].c;$('runLab').textContent=`Studying ${SM[running.s].n} since ${new Date(running.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`;$('runNote').value=running.note||'';tick()}
   const t=dkey(today()),{r:m}=minsBy(t,t);const tot=Object.values(m).reduce((a,b)=>a+b,0);
   const DT=dayT(),dsum=Object.values(DT).reduce((a,b)=>a+b,0);
-  $('tToday').textContent=(tot/60).toFixed(1);$('tTarget').textContent=dsum?String(+dsum.toFixed(1)):settings.daily;$('tTargetL').textContent=dsum?"today's hours (set)":'daily target (h)';
+  const restToday=settings.dailyRepeat&&!settings.dayTargets[dkey(today())]&&today().getDay()===restDow();
+  $('tToday').textContent=(tot/60).toFixed(1);$('tTarget').textContent=restToday?'Off':dsum?String(+dsum.toFixed(1)):settings.daily;$('tTargetL').textContent=restToday?'rest day':dsum?(today().getDay()===tbDow()&&settings.dailyRepeat&&!settings.dayTargets[dkey(today())]?'Tac B day (h)':"today's hours (set)"):'daily target (h)';
   const L=lawStreak();$('tLaw').textContent=L.n;
   const w=$('lawWarn');if(sessions.length&&(L.gap===null||L.gap>=2)){w.classList.remove('hide');w.innerHTML=L.gap===null?'<b>No Law logged yet.</b> Law needs daily practice: 30 to 60 minutes, 5 to 10 questions.':`<b>${L.gap} days since your last Law session.</b> Miss 10 days and the 11th costs you double. Do 5 questions today.`}else w.classList.add('hide');
   const b=$('bkWarn');const old=sessions.length>=5&&Date.now()-settings.lastExport>30*864e5;b.classList.toggle('hide',!old);if(old)b.innerHTML='<b>Back up your log.</b> It lives only on this phone. Settings &gt; Export CSV.';
@@ -507,7 +549,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 
 /* ---------- plan ---------- */
-const ACT_COL={'Tac A':'#1F3864','Tac B':'#3A3A3A','SMT':'#1E8449','Adm':'#7030A0','A&L':'#7030A0','CA':'#C55A11','MH':'#2E75B6','Consolidation':'#6B7280','Reserve':'#9CA3AF','Mock':'#C00000','Exam':'#C00000','Pre':'#6B7280'};
+const ACT_COL={'Rest':'#9CA3AF','Tac A':'#1F3864','Tac B':'#3A3A3A','SMT':'#1E8449','Adm':'#7030A0','A&L':'#7030A0','CA':'#C55A11','MH':'#2E75B6','Consolidation':'#6B7280','Reserve':'#9CA3AF','Mock':'#C00000','Exam':'#C00000','Pre':'#6B7280'};
 const actCol=a=>{for(const k in ACT_COL)if(a.startsWith(k))return ACT_COL[k];return '#6B7280'};
 const ACT_SUB=a=>{const m=[];if(/Tac A/.test(a))m.push('taca');if(/MH/.test(a))m.push('mh');if(/SMT/.test(a))m.push('smt');if(/Adm|A&L/.test(a))m.push('adm');if(/A&L/.test(a))m.push('law');if(/\bCA\b/.test(a))m.push('ca');if(/Tac B/.test(a))m.push('tacb');return m};
 const PAPERS=['Tac A','SMT','CA','A&L','MH','Tac B'];
@@ -534,30 +576,36 @@ function buildPlan(){
   if(np){const W=[37,28,22,12].slice(0,np),sw=W.reduce((a,b)=>a+b,0);lens=W.map(w=>Math.floor(w*Pd/sw));let r=Pd-lens.reduce((a,b)=>a+b,0);for(let i=0;r>0;i=(i+1)%np,r--)lens[i]++;for(let i=0;i<ns;i++)lens.push(7)}
   else{ns=Math.max(1,Math.round(S/7));const b=Math.floor(S/ns);lens=Array(ns).fill(b);lens[ns-1]+=S-b*ns}
   let p=0;
+  const tb=P.tacbDay==='sun'?0:6,restD=P.tacbDay==='sun'?-1:0,co=P.consol==='0'?-1:(P.tacbDay==='sun'?6:5);
+  const kind=o=>o.dow===restD?'rest':o.dow===tb?'tacb':o.dow===co?'consol':'study';
+  const special=o=>{const k=kind(o);if(k==='rest')o.act='Rest';else if(k==='tacb')o.act='Tac B';else if(k==='consol')o.act='Consolidation';return k!=='study'};
   lens.forEach((L,ci)=>{const list=free.slice(p,p+L);p+=L;const name='Revision '+(ci+1);list.forEach(o=>o.blk=name);
-    if(ci<np){const ns_=list.filter(o=>o.dow!==0),M=ns_.length,res=(ci===2&&M>=15)?3:0;
+    if(ci<np){const ns_=list.filter(o=>kind(o)==='study'),M=ns_.length,res=(ci===2&&M>=15)?3:0;
       if(P.mode==='single'){const seq=planSeq(),W=seq.map(id=>SW[id]),sw=W.reduce((a,b)=>a+b,0),N=M-res;let cut=[],acc=0;W.forEach(w=>{acc+=w;cut.push(Math.round(N*acc/sw))});
-        ns_.forEach((o,j)=>{let t='Reserve';if(j<N){const k=cut.findIndex(c=>j<c);t=SL[seq[k<0?seq.length-1:k]]}if(o.dow===6&&t!=='Reserve'&&ci<3)t+=' & Tac B';o.act=t})}
+        ns_.forEach((o,j)=>{let t='Reserve';if(j<N){const k=cut.findIndex(c=>j<c);t=SL[seq[k<0?seq.length-1:k]]}o.act=t})}
       else{const a=Math.round((M-res)*.4),b=Math.round((M-res)*.4);
-      ns_.forEach((o,j)=>{let t=j<a?'Tac A & MH':j<a+b?'SMT & Adm':j<M-res?'CA':'Reserve';if(o.dow===6&&t!=='Reserve'&&ci<3)t+=' & Tac B';o.act=t})}
-      list.filter(o=>o.dow===0).forEach(o=>o.act=ci>=3?'Consolidation / Tac B':'Consolidation')}
+      ns_.forEach((o,j)=>{o.act=j<a?'Tac A & MH':j<a+b?'SMT & Adm':j<M-res?'CA':'Reserve'})}
+      list.forEach(special)}
     else{const last=ci===lens.length-1&&lens.length>1,seq=last?['MH','CA','A&L','SMT','SMT','Tac A']:['Tac A','Tac A','SMT','A&L','CA','MH'];let j=0;
-      list.forEach(o=>{if(o.dow===0)o.act=last?'Tac B':'Consolidation / Tac B';else o.act=seq[j++%seq.length]})}});
+      list.forEach(o=>{if(!special(o))o.act=seq[j++%seq.length]})}});
   for(let i=0;i<6;i++){const d=addD(ex,i);rows.push({d:dkey(d),dow:d.getDay(),act:'Exam: '+PAPERS[i],blk:'Exam',dn:-i})}
   const blocks=[];if(P.psStart&&P.psEnd)blocks.push({n:'Pre Staff',a:P.psStart,b:P.psEnd,c:Math.round((parseD(P.psEnd)-parseD(P.psStart))/864e5)+1});
   if(P.psEnd&&parseD(P.psEnd)<addD(st,-1))blocks.push({n:'Consolidate notes',a:dkey(addD(parseD(P.psEnd),1)),b:dkey(addD(st,-1)),c:Math.round((st-parseD(P.psEnd))/864e5)-1});
   rows.forEach(o=>{const l=blocks[blocks.length-1];if(l&&l.n===o.blk&&l.rows)l.b=o.d,l.c++;else blocks.push({n:o.blk,a:o.d,b:o.d,c:1,rows:1})});
-  return{rows,blocks,S,start:rs}}
+  const study=rows.filter(o=>/^Revision/.test(o.blk||'')&&o.act!=='Rest').length;
+  return{rows,blocks,S,study,start:rs}}
 const sd=s=>parseD(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
 const BLKC=['#F8CBAD','#BDD7EE','#A9D08E','#F4B6C2','#E4C1F9','#F4B183','#FFF2A8','#D9E1F2'];
 const mixW=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(255-v)*f));return `rgb(${c.join(',')})`};
 function blkHead(n,i){if(/^Mock/.test(n)||n==='Exam')return['#C00000','#fff'];if(n==='Final Days')return['#1F3864','#fff'];return[BLKC[i%BLKC.length],'#141A26']}
 function renderSeq(){const P=settings.plan,single=P.mode==='single';
+  document.querySelectorAll('#pTb button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tb===(P.tacbDay==='sun'?'sun':'sat')));
+  document.querySelectorAll('#pCo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.co===(P.consol==='0'?'0':'1')));
   document.querySelectorAll('#pMode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='single')===single));
   $('pSeqBox').classList.toggle('hide',!single);
   if(single){const q=planSeq();$('pSeq').innerHTML=q.map((id,i)=>`<div class="sq"><i style="background:${SM[id].c}"></i><b>${i+1}. ${SL[id]}</b><button data-up="${i}" aria-label="Move ${SL[id]} up" ${i?'':'disabled'}>&uarr;</button><button data-dn="${i}" aria-label="Move ${SL[id]} down" ${i<q.length-1?'':'disabled'}>&darr;</button></div>`).join('')}}
 function renderPlan(){
-  document.querySelectorAll('#v-plan input[data-p]').forEach(i=>i.value=pget(i.dataset.p));
+  document.querySelectorAll('#v-plan input[data-p]').forEach(i=>i.value=pget(i.dataset.p));enhanceDates($('v-plan'));
   renderSeq();
   const view=settings.plan.view||'grid';document.querySelectorAll('#pView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   const r=buildPlan(),o=$('planOut');
@@ -565,9 +613,9 @@ function renderPlan(){
   if(r.err){o.innerHTML=`<div class="card"><p class="err" style="margin:0">${esc(r.err)}</p></div>`;return}
   const t=dkey(today());
   const rev=r.blocks.filter(b=>/^Revision/.test(b.n)).length;
-  let h=`<div class="card"><h2>Your plan at a glance</h2><p class="muted" style="margin-top:0">${r.S} study days from ${sd(r.start)}: ${rev} revision cycle${rev===1?'':'s'}, each shorter than the last${settings.plan.mode==='single'?', one subject at a time in the early cycles':''}. Law every day on top of this.</p>`+
+  let h=`<div class="card"><h2>Your plan at a glance</h2><p class="muted" style="margin-top:0">${r.study} study days from ${sd(r.start)}: ${rev} revision cycle${rev===1?'':'s'}, each shorter than the last${settings.plan.mode==='single'?', one subject at a time in the early cycles':''}. ${settings.plan.tacbDay==='sun'?'Tac B on Sundays (rest of the day off)':'Tac B on Saturdays, Sundays off'}${settings.plan.consol==='0'?'':', one consolidation day a week'}. Law every study day on top of this.</p>`+
     r.blocks.map(b=>`<div class="blk"><b>${esc(b.n)}</b><span>${sd(b.a)}${b.a!==b.b?' - '+sd(b.b):''}</span><span>${b.c} d</span></div>`).join('')+
-    `<div class="row" style="margin-top:12px"><button class="btn pri" id="pToday">Jump to today</button><button class="btn" id="pCsv">Copy as CSV</button><button class="btn" id="pDl">Download CSV</button></div></div>`;
+    `<div class="row" style="margin-top:12px"><button class="btn pri" id="pToday">Jump to today</button><button class="btn" id="pDl">Export CSV</button></div></div>`;
   if(view==='grid'){
     const cols=[];r.rows.forEach(x=>{const l=cols[cols.length-1];if(l&&l.n===x.blk)l.rows.push(x);else cols.push({n:x.blk,rows:[x]})});
     let ri=0;h+=`<p class="muted" style="margin:0 0 8px">Swipe sideways to see every cycle.</p><div class="pg" id="pGrid">`+cols.map(c=>{const [bg,fg]=blkHead(c.n,/^Revision/.test(c.n)?ri++:0);
@@ -578,6 +626,8 @@ function renderPlan(){
   r.rows.forEach(x=>{if(x.blk!==cur){if(cur)h+='</div>';cur=x.blk;h+=`<div class="ph"><span>${esc(cur)}</span></div><div class="card" style="padding:6px">`}
     h+=`<div class="pday${x.d===t?' now':''}" ${x.d===t?'id="pNow"':''}><span>${parseD(x.d).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}</span><span class="dn">${x.dn>0?'D-'+x.dn:x.dn===0?'D-Day':''}</span><span><span class="chip" style="background:${actCol(x.act.replace('Exam: ',''))}">${esc(x.act)}</span></span></div>`});
   o.innerHTML=h+'</div>'}
+$('pTb').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b)return;settings.plan.tacbDay=b.dataset.tb;persist();renderPlan();renderToday()});
+$('pCo').addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b)return;settings.plan.consol=b.dataset.co;persist();renderPlan()});
 $('pMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;settings.plan.mode=b.dataset.m;if(b.dataset.m==='single'&&!settings.plan.seq)settings.plan.seq=SEQ0.slice();persist();renderPlan()});
 $('pSeq').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');if(!u&&!d)return;const q=planSeq(),i=+(u?u.dataset.up:d.dataset.dn),j=u?i-1:i+1;if(j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];settings.plan.seq=q;persist();renderPlan()});
 $('pView').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;settings.plan.view=b.dataset.v;persist();renderPlan()});
@@ -586,16 +636,16 @@ $('v-plan').addEventListener('change',e=>{const i=e.target.closest('input[data-p
   if(i.dataset.p==='exam'){settings.exam=i.value;renderCd()}else settings.plan[i.dataset.p]=i.value;persist();renderPlan()});
 $('v-plan').addEventListener('click',async e=>{
   if(e.target.closest('#pToday')){const n=$('pNow');if(n)n.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});else toast('Today is outside the plan');}
-  if(e.target.closest('#pCsv')){try{await navigator.clipboard.writeText(planCSV());toast('Plan copied: paste into Excel')}catch(x){toast('Copy was blocked by the browser')}}
-  if(e.target.closest('#pDl')){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([planCSV()],{type:'text/csv'}));a.download='c2027-plan.csv';document.body.appendChild(a);a.click();a.remove()}catch(x){toast('Download blocked here: use Copy as CSV')}}});
+  if(e.target.closest('#pDl')){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([planCSV()],{type:'text/csv'}));a.download='c2027-plan.csv';document.body.appendChild(a);a.click();a.remove()}catch(x){toast('Export was blocked by the browser')}}});
 function renderTodayPlan(){const c=$('todayPlan'),r=buildPlan();if(r.err){c.classList.add('hide');return}
   const x=r.rows.find(o=>o.d===dkey(today()));if(!x){c.classList.add('hide');return}
-  const subs=[...new Set([...ACT_SUB(x.act),'law'])];
+  if(x.act==='Rest'){c.classList.remove('hide');c.innerHTML=`<h2>Today's plan · ${esc(x.blk)}${x.dn>0?' · D-'+x.dn:''}</h2><p style="margin:0"><span class="chip" style="background:#9CA3AF">Rest</span> <span class="muted">Day off. Recharge; the week starts again tomorrow.</span></p>`;return}
+  const subs=x.act==='Tac B'?['tacb']:[...new Set([...ACT_SUB(x.act),'law','aw'])];
   c.classList.remove('hide');c.innerHTML=`<h2>Today's plan · ${esc(x.blk)}${x.dn>0?' · D-'+x.dn:''}</h2><p style="margin:0 0 10px"><span class="chip" style="background:${actCol(x.act.replace('Exam: ',''))}">${esc(x.act)}</span> <span class="muted">+ Law, every day</span></p><div class="row">${subs.map(id=>`<button class="btn" data-s="${id}" style="border-left:6px solid ${SM[id].c}">Start ${SM[id].n}</button>`).join('')}</div>`}
 $('todayPlan').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)startSub(b.dataset.s)});
 
 /* ---------- settings ---------- */
-function renderSet(){$('xDate').value=settings.exam;$('xDaily').value=settings.daily;
+function renderSet(){$('xDate').value=settings.exam;$('xDaily').value=settings.daily;renderDailyCard();
   $('tgts').innerHTML=SUBJ.map(s=>`<div class="row" style="margin:6px 0"><span style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:8px"></i>${s.n}</span><input style="width:96px;flex:none" type="number" min="0" max="80" inputmode="numeric" data-t="${s.id}" value="${settings.targets[s.id]}" aria-label="${s.n} weekly hours"></div>`).join('')}
 $('xDate').addEventListener('change',()=>{settings.exam=$('xDate').value;persist();renderCd()});
 $('xDaily').addEventListener('change',()=>{const v=parseFloat($('xDaily').value);if(v>0&&v<=18){settings.daily=v;persist()}});
@@ -603,7 +653,21 @@ $('tgts').addEventListener('change',e=>{const i=e.target.closest('[data-t]');if(
 const csvCell=v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v;
 function toCSV(){return['Date,Subject,Start,End,Minutes,Note,Id',...[...sessions].sort((a,b)=>a.start-b.start).map(x=>[sesDay(x),(SM[x.s]||{n:x.s}).n,new Date(x.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),new Date(x.end).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.min,x.note||'',x.id].map(csvCell).join(','))].join('\n')}
 $('exp').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toCSV()],{type:'text/csv'}));a.download=`c2027-log-${dkey(today())}.csv`;document.body.appendChild(a);a.click();a.remove();settings.lastExport=Date.now();persist();toast('CSV exported')}catch(e){toast('Export blocked here: use Copy CSV')}});
-$('cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(toCSV());settings.lastExport=Date.now();persist();toast('CSV copied: paste into Excel or Notes')}catch(e){toast('Copy was blocked by the browser')}});
+function renderDailyCard(){const d=settings.dailyDefault||{},on=!!settings.dailyRepeat;
+  $('dTg').innerHTML=SUBJ.filter(s=>s.id!=='tacb').map(s=>`<div class="row" style="margin:6px 0"><span style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:8px"></i>${s.n}</span><input style="width:96px;flex:none" type="number" min="0" max="16" step="0.5" inputmode="decimal" data-dd="${s.id}" value="${d[s.id]||''}" placeholder="0" aria-label="${s.n} hours a day"></div>`).join('')+
+    `<div class="row" style="margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)"><span style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${SM.tacb.c};margin-right:8px"></i>Tac B <span class="muted">(on its own day)</span></span><input style="width:96px;flex:none" type="number" min="0" max="16" step="0.5" inputmode="decimal" id="dTb" value="${settings.tacbHours||''}" placeholder="${settings.targets.tacb||5}" aria-label="Tac B hours on the Tac B day"></div>`;
+  const sum=Object.values(d).reduce((a,b)=>a+b,0);
+  $('dTgInfo').textContent=on?`Repeating on every study day (${+sum.toFixed(1)} h a day). Tac B day: Tac B only. ${settings.plan.tacbDay==='sun'?'Tac B on Sunday.':'Tac B on Saturday, Sunday off.'}`:'Not repeating: set the hours and save.';
+  $('dTgOff').classList.toggle('hide',!on)}
+$('dTgSave').addEventListener('click',()=>{const t={};document.querySelectorAll('#dTg [data-dd]').forEach(i=>{const v=parseFloat(i.value);if(v>0&&v<=16)t[i.dataset.dd]=v});
+  const tb=parseFloat($('dTb').value);if(tb>0&&tb<=16)settings.tacbHours=tb;
+  if(!Object.keys(t).length){toast('Enter hours for at least one subject');return}
+  const sum=Object.values(t).reduce((a,b)=>a+b,0);
+  openOv(`<div class="sheet"><h3 style="margin-top:0">Use ${+sum.toFixed(1)} h a day from now on?</h3><p class="muted">Continue these hours for all six study days each week, except the Tac B day (Tac B only) ${settings.plan.tacbDay==='sun'?'on Sunday':'on Saturday, with Sunday off'}?</p>
+    <div class="row"><button class="btn pri" id="dRep">Yes, every study day</button><button class="btn" id="dOnce">Only today</button></div></div>`);
+  $('dRep').onclick=()=>{settings.dailyDefault=t;settings.dailyRepeat=true;delete settings.dayTargets[dkey(today())];persist();closeOv();renderDailyCard();renderToday();toast('Daily hours set for every study day')};
+  $('dOnce').onclick=()=>{settings.dayTargets[dkey(today())]=t;persist();closeOv();renderDailyCard();renderToday();toast("Saved for today only")}});
+$('dTgOff').addEventListener('click',()=>{settings.dailyRepeat=false;persist();renderDailyCard();renderToday();toast('Daily hours no longer repeat')});
 function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
   if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
   else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
@@ -617,7 +681,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v1';
+const APP_VERSION='v2';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:1499,price:999},smt:{label:'SMT',mrp:1499,price:999},combo:{label:'CA + SMT',mrp:1998,price:1499}},CFG.plans||{});
 CFG.subjects=Object.assign({CA:{name:'Current Affairs',color:'#C55A11',cats:['International','Domestic','Defence','Economy','Tech','Misc']},SMT:{name:'SMT',color:'#1E8449',cats:['Weapons','Sensors','Comms & IT','Space','Emerging Tech','Misc']}},CFG.subjects||{});
@@ -850,6 +914,7 @@ function renderAcct(){const a=$('acct');if(!a)return;let h='';
     h+=`<div class="card"><h2>Have a coupon?</h2>${couponBox('cpAcct')}${applied?`<p class="muted" style="margin:6px 0 0">Coupon <b>${esc(applied.code)}</b>: ${esc(scopeLabel(applied.scope))} at ${inr(applied.price)} / month at checkout.</p>`:''}</div>`;
     if(LIVE&&!profileDone())h=profileCard()+h;
     if(isAdmin())h+=`<div class="card"><h2>Admin</h2><p class="muted" style="margin-top:0">Uploads, Mentor's Desk, coupons and numbers are in the Admin tab.</p><button class="btn pri" data-goadmin="1">Open Admin</button></div>`;
+    if(LIVE)h+=`<button class="btn" id="aPw" style="width:100%;margin-bottom:8px">Set or change password</button>`;
     h+=`<button class="signout" id="aOut">Sign out</button>`}
   if(CFG.supportEmail)h+=`<p class="muted" style="text-align:center">Help: ${esc(CFG.supportEmail)}</p>`;
   a.innerHTML=h;updateNav();if(isAdmin()&&!$('v-admin').classList.contains('hide'))renderAdmin()}
@@ -857,7 +922,7 @@ function updateNav(){const b=document.querySelector('nav [data-v="admin"]');if(!
   const v=$('appVer');if(v)v.textContent='Version '+APP_VERSION;if(!on&&!$('v-admin').classList.contains('hide')){location.hash='set';show('set')}}
 function renderAdmin(){const a=$('adminArea');if(!a)return;if(!isAdmin()){a.innerHTML='';return}
   a.innerHTML=`<div class="admhead"><h2>Admin</h2><span>Version ${esc(APP_VERSION)}</span></div>`+statsCard()+adminCard()+mentorAdminCard()+cpAdminCard()+traceCard();
-  renderCpList();renderStatsCard()}
+  renderCpList();renderStatsCard();enhanceDates(a)}
 const catOpts=S=>CFG.subjects[S].cats.map(c=>`<option>${esc(c)}</option>`).join('');
 function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
   <label for="uImg">Note image (JPG / PNG)</label><input id="uImg" type="file" accept="image/*">
@@ -910,7 +975,7 @@ function withTimeout(p,sec,what){return Promise.race([p,new Promise((_,no)=>setT
 
 
 /* admin: edit / delete a published note */
-function editNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;const S=n.subject||'CA';
+function editNote(id){setTimeout(()=>enhanceDates($('ov')),0);const n=NOTES.find(x=>x.id===id);if(!n)return;const S=n.subject||'CA';
   const cats=CFG.subjects[S].cats.includes(n.category)?CFG.subjects[S].cats:[n.category,...CFG.subjects[S].cats];
   openOv(`<div class="sheet adm" style="max-width:560px;margin-top:4vh"><div class="ovt" style="color:inherit;margin:0"><h3>Edit note</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
     <label for="eTitle">Title</label><input id="eTitle" maxlength="120" value="${esc(n.title)}">
@@ -994,6 +1059,7 @@ async function doTrace(){const code=$('tCode').value.trim().toUpperCase().replac
 
 const acctClick=async e=>{const t=e.target;
   if(t.closest('[data-goadmin]')){location.hash='admin';show('admin');return}
+  if(t.closest('#aPw')){setPasswordSheet();return}
   if(t.closest('#aOpenLogin')){openLogin();return}
   if(t.closest('#aOut,[data-out]')){if(LIVE){await sb.auth.signOut();prof=null}user=null;save(NK.user,null);applied=null;renderAcct();loadPosts();renderNotes();toast('Signed out');return}
   const pl=t.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
@@ -1056,10 +1122,10 @@ function rankRows(rows){rows.sort((a,b)=>b.mins-a.mins);let rk=0,prev=-1;rows.fo
   return{n:rows.length,top:rows.slice(0,10),me:me?{rk:me.rk,mins:me.mins}:null,ahead:above?above.mins:null}}
 const joinedLB=()=>LIVE?!!(prof&&prof.lb_opt_in):!!load(NK.lb,{}).on;
 async function renderLB(){const el=$('lb');if(!el)return;
-  const head=`<h2>Leaderboard <span class="muted" style="font-weight:400">· study hours among subscribers</span> ${LIVE?'':'<span class="demo">DEMO: 99 simulated</span>'}</h2>`;
-  if(!isSub()){el.innerHTML=head+`<p class="muted" style="margin:0">See where your study hours stand against other aspirants. For subscribers.</p>`;return}
-  if(!joinedLB()){el.innerHTML=head+`<p class="muted" style="margin-top:0">Your timer hours are compared with other subscribers. Only your nickname is shown to others, never your name or number.</p>
-    <label for="lbNick">Nickname</label><input id="lbNick" maxlength="20" placeholder="e.g. Night Owl"><div class="row" style="margin-top:12px"><button class="btn pri" id="lbJoin">Join leaderboard</button></div>`;return}
+  const head=`<h2>Leaderboard <span class="muted" style="font-weight:400">· study hours of everyone on the app</span> ${LIVE?'':'<span class="demo">DEMO: 99 simulated</span>'}</h2>`;
+  if(!signedIn()){el.innerHTML=head+`<p class="muted" style="margin:0">Sign in to see where your study hours stand against everyone else. Only your alias is shown.</p>`;return}
+  if(!joinedLB()){el.innerHTML=head+`<p class="muted" style="margin-top:0">Your timer hours are compared with everyone on the app. Only your alias is shown, never your name or number.</p>
+    <label for="lbNick">Alias (shown instead of your name)</label><input id="lbNick" maxlength="20" placeholder="e.g. Night Owl"><div class="row" style="margin-top:12px"><button class="btn pri" id="lbJoin">Join leaderboard</button></div>`;return}
   el.innerHTML=head+`<div class="seg" id="lbSeg" style="grid-template-columns:repeat(3,1fr);margin-top:4px">${[['week','This week'],['30','30 days'],['all','All time']].map(([k,l])=>`<button data-lp="${k}" aria-pressed="${lbPeriod===k}">${l}</button>`).join('')}</div><div id="lbBody"><p class="muted">Loading...</p></div>`;
   let d;if(LIVE){if(lbBusy)return;lbBusy=true;await syncStudy();const r=await sb.rpc('leaderboard',{period:lbPeriod});lbBusy=false;if(r.error){$('lbBody').innerHTML='<p class="muted">Could not load the leaderboard.</p>';return}d=r.data}else d=demoBoard(lbPeriod);
   const hh=m=>(m/60).toFixed(1);let s='';
@@ -1069,7 +1135,7 @@ async function renderLB(){const el=$('lb');if(!el)return;
   s+=`<ol class="lbl">${d.top.map(r=>`<li class="${r.me?'me':''}"><span class="rk">${r.rk}</span><span class="nm">${esc(r.name||'Aspirant')}${r.me?' (you)':''}</span><b>${hh(r.mins)} h</b></li>`).join('')}</ol>
     <p class="muted" style="margin:8px 0 0">Ranks count only hours recorded live on the timer (not typed or imported), capped at 18 h a day. <button class="lnk" id="lbLeave">Leave leaderboard</button></p>`;
   $('lbBody').innerHTML=s}
-async function joinLB(){const nick=$('lbNick').value.trim().slice(0,20);if(nick.length<2){toast('Choose a nickname (2 to 20 characters)');return}
+async function joinLB(){const nick=$('lbNick').value.trim().slice(0,20);if(nick.length<2){toast('Choose an alias (2 to 20 characters)');return}
   if(LIVE){const {error}=await sb.from('profiles').update({nickname:nick,lb_opt_in:true}).eq('id',prof.id);if(error){toast('Could not join');return}await fetchProfile()}
   else save(NK.lb,{on:true,nick});toast('Joined the leaderboard');renderLB()}
 async function leaveLB(){if(LIVE){await sb.from('profiles').update({lb_opt_in:false}).eq('id',prof.id);await fetchProfile()}else save(NK.lb,{});toast('You left the leaderboard');renderLB()}
@@ -1109,8 +1175,12 @@ function openLogin(msg){const L=$('login');
     <h1 class="lgh">1,800 aspirants.<br>About 260 seats.<br><span>Zero excuses.</span></h1>
     ${CFG.prelaunch&&!msg?`<p class="lgmsg">🚀 Opening on ${esc(CFG.launchLabel)}. Sign in now to be first in line.</p>`:''}
     ${msg?`<p class="lgmsg">${esc(msg)}</p>`:`<p class="lgq" id="lgq" aria-live="polite">${esc(QUIPS[qi%QUIPS.length])}</p>`}
-    <div class="lgf">${LIVE?`<label for="lgEmail">Email</label><input id="lgEmail" type="email" autocomplete="email" placeholder="you@example.com">
-      <button class="lgbtn" id="lgGo">Sign In</button><p class="lgsm">No password. No fuss. Just a sign-in link in your inbox.</p>`:
+    <div class="lgf">${LIVE?`<div class="lgtabs" role="tablist"><button data-lm="pw" aria-pressed="true">Password</button><button data-lm="link" aria-pressed="false">Email link</button></div>
+      <label for="lgEmail">Email</label><input id="lgEmail" type="email" autocomplete="email" placeholder="you@example.com">
+      <div id="lgPwBox"><label for="lgPw">Password</label><input id="lgPw" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+      <button class="lgbtn" id="lgGo">Sign In</button>
+      <div class="lgrow" id="lgPwLinks"><button class="lglink" id="lgNew">Create account</button><button class="lglink" id="lgForgot">Forgot password?</button></div>
+      <p class="lgsm" id="lgHint">Signed in once, you stay signed in on this phone.</p>`:
       `<label for="lgName">Name</label><input id="lgName" autocomplete="name" placeholder="e.g. Arjun Sharma">
       <label for="lgPhone">Mobile number</label><input id="lgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxxxxxxx">
       <button class="lgbtn" id="lgGo">Sign In</button><p class="lgsm">Demo: no password, nothing leaves this phone.</p>`}</div>
@@ -1121,19 +1191,46 @@ function openLogin(msg){const L=$('login');
 function closeLogin(){$('login').classList.add('hide');$('login').innerHTML='';clearInterval(qT);if(ov.classList.contains('hide'))document.body.style.overflow=''}
 $('login').addEventListener('click',async e=>{
   if(e.target.closest('#lgSkip')){save(NK.skip,true);closeLogin();return}
+  const lm=e.target.closest('[data-lm]');if(lm){const pw=lm.dataset.lm==='pw';document.querySelectorAll('.lgtabs button').forEach(b=>b.setAttribute('aria-pressed',b===lm));
+    $('lgPwBox').classList.toggle('hide',!pw);$('lgPwLinks').classList.toggle('hide',!pw);$('lgGo').textContent=pw?'Sign In':'Send sign-in link';
+    $('lgHint').textContent=pw?'Signed in once, you stay signed in on this phone.':'We email you a one-time sign-in link.';return}
+  const em=()=>{const v=($('lgEmail')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(v.trim())){toast('Enter a valid email');return null}return v.trim()};
+  const redirect=location.origin+location.pathname;
+  if(e.target.closest('#lgNew')){const m=em();if(!m)return;const pw=$('lgPw').value;if(pw.length<8){toast('Choose a password of at least 8 characters');return}
+    const {data,error}=await sb.auth.signUp({email:m,password:pw,options:{emailRedirectTo:redirect}});
+    if(error){toast(/registered|exists/i.test(error.message)?'This email already has an account: sign in, or use Forgot password':'Could not create the account: '+error.message);return}
+    if(data&&data.session){closeLogin();toast('Account created. Welcome!');return}
+    $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Confirm your email: we sent a link to <b>${esc(m)}</b>.<br>Open it once on this phone. After that, sign in with your password.</p>`;return}
+  if(e.target.closest('#lgForgot')){const m=em();if(!m)return;const {error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:redirect});
+    if(error){toast('Could not send the reset link: '+error.message);return}
+    $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Password reset link sent to <b>${esc(m)}</b>.<br>Open it on this phone and choose a new password.</p>`;return}
   if(e.target.closest('#lgGo')){
-    if(LIVE){const em=$('lgEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){toast('Enter a valid email');return}
-      const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(LIVE){const m=em();if(!m)return;const usePw=!$('lgPwBox').classList.contains('hide');
+      if(usePw){const pw=$('lgPw').value;if(!pw){toast('Enter your password');return}const b=$('lgGo');b.disabled=true;b.textContent='Signing in...';
+        const {error}=await sb.auth.signInWithPassword({email:m,password:pw});b.disabled=false;b.textContent='Sign In';
+        if(error){toast(/confirm/i.test(error.message)?'Confirm your email first: open the link we sent':/invalid/i.test(error.message)?'Wrong email or password. New here? Tap Create account.':'Could not sign in: '+error.message);return}
+        closeLogin();toast('Signed in');return}
+      const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:redirect}});
       if(error){toast('Could not send the link');return}
-      $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Link sent to <b>${esc(em)}</b>.<br>Open it on this phone. (Check spam if the postman is slow.)</p>`;return}
+      $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Link sent to <b>${esc(m)}</b>.<br>Open it on this phone. (Check spam if the postman is slow.)</p>`;return}
     const name=$('lgName').value.trim(),phone=$('lgPhone').value.replace(/\D/g,'');if(!name||phone.length<10){toast('Enter your name and a 10-digit mobile number');return}
     user={name,phone:phone.slice(-10)};save(NK.user,user);closeLogin();renderAcct();loadPosts();renderNotes();toast(`Welcome aboard, ${name.split(' ').slice(-1)[0]}. First note awaits.`)}});
 $('login').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('lgGo').click()}});
 
+function openPwReset(){closeLogin();openOv(`<div class="sheet"><h3 style="margin-top:0">Choose a new password</h3>
+  <label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="npwGo">Save password</button></div></div>`);
+  $('npwGo').onclick=async()=>{const pw=$('npw').value;if(pw.length<8){toast('At least 8 characters');return}
+    const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Could not save: '+error.message);return}closeOv();toast('Password saved. Use it next time you sign in.')}}
+function setPasswordSheet(){openOv(`<div class="sheet"><h3 style="margin-top:0">Set a password</h3><p class="muted">Then you can sign in with email and password on any device.</p>
+  <label for="npw">Password</label><input id="npw" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="npwGo">Save password</button><button class="btn" data-x>Cancel</button></div></div>`);
+  $('npwGo').onclick=async()=>{const pw=$('npw').value;if(pw.length<8){toast('At least 8 characters');return}
+    const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Could not save: '+error.message);return}closeOv();toast('Password set')}}
 async function caBoot(){
   if(LIVE){try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
       sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);await fetchProfile();
-      sb.auth.onAuthStateChange((ev)=>{if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();renderAcct();loadNotes();loadPosts()},0)});queueSync()}catch(e){toast('Could not reach the server')}}
+      sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(openPwReset,0);return}if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();renderAcct();loadNotes();loadPosts()},0)});queueSync()}catch(e){toast('Could not reach the server')}}
   renderAcct();loadNotes();loadPosts();
   if(!signedIn()&&!load(NK.skip,false))openLogin()}
 
