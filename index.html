@@ -240,6 +240,9 @@ html{touch-action:manipulation}
 .angle .ah{display:block;margin:12px 0 4px;color:var(--ink)}.angle .ah:first-of-type{margin-top:4px}
 .howto{list-style:none;padding:0;margin:0}.howto li{padding:6px 0 6px 12px;border-left:3px solid #F4B400;margin:4px 0;font-size:14.5px}.howto li b{display:block;color:var(--navy);font-size:13px;letter-spacing:.02em;margin-bottom:1px}
 .kwc{display:flex;flex-wrap:wrap;gap:6px}.kwc span{border:1px solid var(--line);background:var(--tint);border-radius:99px;padding:4px 11px;font-size:13.5px}
+.howto li.j{display:flex;gap:8px;border-left:0;padding:3px 0;margin:2px 0}.howto li.j .jn{flex:none;font-weight:800;color:var(--navy);min-width:26px}
+.howto li.j.d1{margin-top:9px}.howto li.j.d1:first-child{margin-top:0}.howto li.j.d2{padding-left:18px}.howto li.j.d2 .jn{min-width:30px;font-weight:700}.howto li.j.d3{padding-left:40px}
+.howto li.j b{display:inline;font-size:inherit;color:var(--ink)}
 .myreq{margin-top:10px;display:grid;gap:8px;font-size:14px}.myreq>div{background:var(--tint);border-radius:10px;padding:8px 10px}.myreq .btn{min-height:34px;padding:0 12px;margin-left:6px}
 .rq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.rq p{margin:8px 0;font-size:14.5px}.rq.declined,.rq.approved{opacity:.7}
 .admgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -827,7 +830,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v9.2';
+const APP_VERSION='v9.3';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1030,7 +1033,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.conta
 ov.addEventListener('contextmenu',e=>{if(e.target.closest('.wm'))e.preventDefault()});
 async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
   if(!canOpen(n)){paywall(n);return}
-  let srcs;try{srcs=await pageUrls(n)}catch(e){toast('Could not open this note');return}
+  let srcs,psrc=null;try{srcs=await pageUrls(n);const sep=LIVE?(n.print_path&&n.print_path!==n.img_path):(n.printImg&&n.printImg!==n.img);
+    if(sep)psrc=LIVE?(urlCache[n.id+'#a4']||(urlCache[n.id+'#a4']=(await sb.storage.from('notes').createSignedUrl(n.print_path,3600)).data.signedUrl)):n.printImg}catch(e){toast('Could not open this note');return}
   const mark=esc(myCode()?'ID '+myCode():CFG.appName);
   openOv(`<div class="ovb nv"><div class="nvbar"><button data-x class="nvback" aria-label="Close note">‹ Notes</button><div class="nvact">
       ${n.free?`<button class="nvbtn" data-share="${esc(n.id)}" aria-label="Share this free note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share</button>`:''}
@@ -1041,8 +1045,11 @@ async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
     ${srcs.map((src,i)=>`${srcs.length>1?`<div class="pgno">Page ${i+1} of ${srcs.length}</div>`:''}<div class="wm"><img src="${esc(src)}" alt="${esc(n.title)}${srcs.length>1?' page '+(i+1):''}" draggable="false" loading="${i?'lazy':'eager'}"><div class="wl">${Array(24).fill(`<span>${mark}</span>`).join('')}</div></div>`).join('')}
     ${(n.questions||[]).length||n.structure||(n.tags||[]).length?`<div class="angle"><h4>Exam angle</h4>
       ${(n.questions||[]).length?`<b class="ah">❓ Likely questions</b><ol>${n.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
-      ${n.structure?`<b class="ah">🧭 How to attempt</b><ul class="howto">${n.structure.split(/\n|\s\|\s/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^([^:]{2,24}):\s*(.*)$/);return `<li>${m?`<b>${esc(m[1])}</b>${esc(m[2])}`:esc(x)}</li>`}).join('')}</ul>`:''}
+      ${n.structure?`<b class="ah">🧭 How to attempt${/^\s*1\.?\s/.test(n.structure)?' (JSSD)':''}</b><ul class="howto">${n.structure.split(/\n|\s\|\s/).map(x=>x.trim()).filter(Boolean).map(x=>{const j=x.match(/^(\d+(?:\.\d+)*)\.?\s+(.*)$/);
+        if(j){const d=j[1].split('.').length,h=j[2].match(/^([^.:]{2,40})[.:]\s*(.*)$/);return `<li class="j d${Math.min(d,3)}"><span class="jn">${esc(j[1])}${d===1?'.':''}</span><span>${h&&d===1?`<b>${esc(h[1])}.</b> ${esc(h[2])}`:esc(j[2])}</span></li>`}
+        const m=x.match(/^([^:]{2,24}):\s*(.*)$/);return `<li>${m?`<b>${esc(m[1])}</b>${esc(m[2])}`:esc(x)}</li>`}).join('')}</ul>`:''}
       ${(n.tags||[]).length?`<b class="ah">🔑 Keywords to use</b><div class="kwc">${n.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>`:''}
+    ${psrc?`<div class="pgno">TOPIC PAGE</div><div class="wm"><img src="${esc(psrc)}" alt="${esc(n.title)}: topic page" draggable="false" loading="lazy"><div class="wl">${Array(30).fill(`<span>${mark}</span>`).join('')}</div></div>`:''}
     ${hasPrint(n)?`<button class="a4cta" data-dl="${esc(n.id)}"><span>🖨️</span><div><b>Download the A4 page</b><small>This whole topic on one printable page</small></div><i>⬇</i></button>`:''}
     <div class="revbar" id="revBar">${revBarHtml(n)}</div></div>`)}
 function paywall(n,S){S=S||(n&&n.subject)||curSubj;
@@ -1168,8 +1175,8 @@ function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
   <div style="flex:1 1 140px"><label for="uCat">Category</label><select id="uCat">${catOpts(curSubj)}</select></div></div>
   <div class="row"><div style="flex:1 1 140px"><label for="uDate">Date</label><input id="uDate" type="date" value="${dkey(today())}"></div>
   <div style="flex:1 1 100px"><label for="uPri">Priority</label><select id="uPri"><option>P1</option><option selected>P2</option><option>P3</option></select></div></div>
-  <label for="uQ">Likely questions (one per line)</label><textarea id="uQ"></textarea>
-  <label for="uS">How to attempt (one point per line)</label><textarea id="uS" style="min-height:130px" placeholder="Intro: the news and why it matters&#10;Body 1: key facts&#10;Body 2: significance&#10;Body 3: challenges&#10;Way forward: ...&#10;Conclusion: ..."></textarea>
+  <label for="uQ">Likely question</label><textarea id="uQ"></textarea>
+  <label for="uS">How to attempt: JSSD outline, one para per line</label><textarea id="uS" style="min-height:160px" placeholder="1. Introduction. ...&#10;2. Significance.&#10;2.1 ...&#10;2.2 ...&#10;3. Challenges.&#10;3.1 ...&#10;4. Way Forward.&#10;5. Conclusion. ..."></textarea>
   <label for="uTags">Keywords to use (comma separated; shown to students, also used for search)</label><input id="uTags" placeholder="e.g. Atmanirbhar Bharat, licence production, supply-chain security">
   <label style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:15px"><input type="checkbox" id="uFree" style="width:22px;min-height:22px"> Free sample (everyone can open)</label>
   <label style="display:flex;gap:10px;align-items:center;margin-top:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="uNotify" checked style="width:22px;min-height:22px"> Send a notification to students</label>
@@ -1434,7 +1441,7 @@ function drawInst(){const o=$('itour');if(!o)return;
 function maybeInstall(){if(isStandalone()||!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))return false;const v=load('ca.inst.v1',0);
   if(v===-1||(v&&Date.now()-v<864e5))return false;if($('itour'))return true;instTour();return true}
 /* ---------- app updates ---------- */
-const WHATSNEW='Each topic now shows likely questions, how to attempt them, and keywords to use.';
+const WHATSNEW='Each topic shows the full topic page, the likely question, a model answer outline and keywords.';
 (function(){const last=load('ca.ver.v1','');if(last&&last!==APP_VERSION)setTimeout(()=>showUpdBar(`✨ Updated to ${APP_VERSION}. ${WHATSNEW}`,false),1500);save('ca.ver.v1',APP_VERSION)})();
 function showUpdBar(msg,reload){let b=$('updBar');if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
   b.innerHTML=`<p>${esc(msg)}</p>${reload?'<button class="btn pri" id="updNow">Update now</button>':''}<button class="nx" id="updX" aria-label="Dismiss">✕</button>`;b.classList.remove('hide');
