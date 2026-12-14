@@ -234,6 +234,7 @@ html{touch-action:manipulation}
 .igarrow{position:fixed;font-size:54px;color:#C00000;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.2);animation:igb 1s ease-in-out infinite}
 .igarrow.tr{top:6px;right:14px}.igarrow.br{bottom:6px;right:14px}.igarrow.bc{bottom:6px;left:50%;margin-left:-20px}
 @keyframes igb{50%{transform:translate(var(--dx,0),var(--dy,0))}}.igarrow.tr{--dx:6px;--dy:-8px}.igarrow.br{--dx:6px;--dy:8px}.igarrow.bc{--dy:10px}
+.pgno{color:#fff;opacity:.75;font-size:12.5px;font-weight:700;margin:14px 0 6px;letter-spacing:.03em}.tg2.pg{background:var(--tint);color:var(--ink)}
 .myreq{margin-top:10px;display:grid;gap:8px;font-size:14px}.myreq>div{background:var(--tint);border-radius:10px;padding:8px 10px}.myreq .btn{min-height:34px;padding:0 12px;margin-left:6px}
 .rq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.rq p{margin:8px 0;font-size:14.5px}.rq.declined,.rq.approved{opacity:.7}
 .admgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -821,7 +822,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v8.1';
+const APP_VERSION='v9';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -905,6 +906,10 @@ const postOpen=p=>p.free||isAdmin()||(p.subject==='ALL'?anySub():hasSub(p.subjec
 const postsFor=S=>POSTS.filter(p=>p.subject==='ALL'||p.subject===S);
 const unread=S=>{const seen=load(NK.mseen,'');return postsFor(S).filter(p=>p.created_at>seen).length};
 function markNav(){const b=document.querySelector('nav [data-v="notes"]');if(!b)return;const seen=load(NK.mseen,'');b.classList.toggle('dot',POSTS.some(p=>p.created_at>seen))}
+async function pageUrls(n){const first=await imgUrl(n);if(!LIVE)return [first,...(n.pageImgs||[])];const ps=n.pages||[];if(!ps.length)return [first];
+  const k=n.id+'#p';if(urlCache[k])return [first,...urlCache[k]];const {data,error}=await sb.storage.from('notes').createSignedUrls(ps,3600);if(error)throw error;
+  urlCache[k]=data.map(x=>x.signedUrl);return [first,...urlCache[k]]}
+const pageCount=n=>1+((LIVE?n.pages:n.pageImgs)||[]).length;
 async function imgUrl(n){if(!LIVE)return n.img;if(urlCache[n.id])return urlCache[n.id];
   const {data,error}=await sb.storage.from('notes').createSignedUrl(n.img_path,3600);if(error)throw error;return urlCache[n.id]=data.signedUrl}
 
@@ -965,7 +970,7 @@ function renderNotes(){if(!$('nList'))return;
   list.forEach(n=>{if(n.date!==cur){cur=n.date;h+=`<div class="dayh">${esc(dayLabel(n.date))}</div>`}
     const lk=!canOpen(n);
     h+=`<div class="nc" data-id="${esc(n.id)}" role="button" tabindex="0"><div class="th${lk?' lk':''}"><img src="${esc(n.thumb)}" alt="" loading="lazy">${lk?'<span class="lki">🔒</span>':''}</div>
-      <div class="bd"><b>${esc(n.title)}</b><div class="tags"><span class="tg2" style="background:${PCOL[n.priority]||'#666'}">${esc(n.priority)}</span><span class="tg2 c">${esc(n.category)}</span>${n.free?'<span class="tg2 f">FREE</span>':''}${revBadge(n.id)}</div></div>
+      <div class="bd"><b>${esc(n.title)}</b><div class="tags"><span class="tg2" style="background:${PCOL[n.priority]||'#666'}">${esc(n.priority)}</span><span class="tg2 c">${esc(n.category)}</span>${n.free?'<span class="tg2 f">FREE</span>':''}${pageCount(n)>1?`<span class="tg2 pg">📄 ${pageCount(n)}</span>`:''}${revBadge(n.id)}</div></div>
       <button class="bm" data-bm="${esc(n.id)}" aria-pressed="${bms.has(n.id)}" aria-label="Save note">★</button></div>`});
   const ch=$('nChap');if(ch)ch.scrollIntoView({block:'nearest',inline:'center'});
   renderPushNudge();
@@ -1019,7 +1024,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.conta
 ov.addEventListener('contextmenu',e=>{if(e.target.closest('.wm'))e.preventDefault()});
 async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
   if(!canOpen(n)){paywall(n);return}
-  let src;try{src=await imgUrl(n)}catch(e){toast('Could not open this note');return}
+  let srcs;try{srcs=await pageUrls(n)}catch(e){toast('Could not open this note');return}
   const mark=esc(myCode()?'ID '+myCode():CFG.appName);
   openOv(`<div class="ovb nv"><div class="nvbar"><button data-x class="nvback" aria-label="Close note">‹ Notes</button><div class="nvact">
       ${n.free?`<button class="nvbtn" data-share="${esc(n.id)}" aria-label="Share this free note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share</button>`:''}
@@ -1027,7 +1032,7 @@ async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
     <div class="nvhead"><div class="nvmeta"><span class="nvp" style="--pc:${PCOL[n.priority]}">${esc(n.priority)}</span><span>${esc(n.subject||'CA')}</span><span>·</span><span>${esc(n.category)}</span><span>·</span><span>${esc(fmtDay(n.date))}</span></div>
       <h2>${esc(n.title.replace(/\s*[-–]\s*P[123]\s*$/,''))}</h2></div>
     ${isAdmin()?`<div class="admbar"><span>Admin</span><button class="btn" data-editnote="${esc(n.id)}">Edit details</button><button class="btn" data-delnote="${esc(n.id)}">Delete note</button></div>`:''}
-    <div class="wm"><img src="${esc(src)}" alt="${esc(n.title)}" draggable="false"><div class="wl">${Array(24).fill(`<span>${mark}</span>`).join('')}</div></div>
+    ${srcs.map((src,i)=>`${srcs.length>1?`<div class="pgno">Page ${i+1} of ${srcs.length}</div>`:''}<div class="wm"><img src="${esc(src)}" alt="${esc(n.title)}${srcs.length>1?' page '+(i+1):''}" draggable="false" loading="${i?'lazy':'eager'}"><div class="wl">${Array(24).fill(`<span>${mark}</span>`).join('')}</div></div>`).join('')}
     <div class="angle"><h4>Exam angle</h4>
       ${(n.questions||[]).length?`<b>Likely questions</b><ol>${n.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
       ${n.structure?`<b>Answer structure</b><p style="margin:4px 0 0">${esc(n.structure)}</p>`:''}</div>
@@ -1148,7 +1153,7 @@ async function updateReqBadge(){const b=$('reqBadge');if(!b)return;let n=0;if(LI
 const catOpts=(S,sel)=>{const SB=CFG.subjects[S],o=c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`;
   return SB.groups?SB.groups.map(g=>`<optgroup label="${esc(g.name)}">${g.cats.map(o).join('')}</optgroup>`).join(''):SB.cats.map(o).join('')};
 function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
-  <label for="uImg">Note image (JPG / PNG)</label><input id="uImg" type="file" accept="image/*">
+  <label for="uImg">Note pages (JPG / PNG, up to 5, in order)</label><input id="uImg" type="file" accept="image/*" multiple><p class="muted" id="uPages" style="margin:4px 0 0;font-size:13px">Tip: tall phone-shaped images (about 1080 × 1920) read best. Pages are ordered by file name.</p>
   <label for="uTitle">Title</label><input id="uTitle" maxlength="120">
   <div class="row"><div style="flex:1 1 100px"><label for="uSubj">Subject</label><select id="uSubj">${SUBJS.map(S=>`<option ${S===curSubj?'selected':''}>${S}</option>`).join('')}</select></div>
   <div style="flex:1 1 140px"><label for="uCat">Category</label><select id="uCat">${catOpts(curSubj)}</select></div></div>
@@ -1182,19 +1187,22 @@ async function delPost(id){if(!confirmTap('delpost'+id))return;
   toast('Post deleted');loadPosts()}
 let lastTap='';function confirmTap(k){if(lastTap===k){lastTap='';return true}lastTap=k;toast('Tap again to confirm');setTimeout(()=>{if(lastTap===k)lastTap=''},3000);return false}
 function shrink(file,w){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,w/img.width);c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('encode')),'image/jpeg',w>500?.82:.6);URL.revokeObjectURL(img.src)};img.onerror=no;img.src=URL.createObjectURL(file)})}
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('encode')),'image/jpeg',w>1500?.86:w>500?.82:.6);URL.revokeObjectURL(img.src)};img.onerror=no;img.src=URL.createObjectURL(file)})}
 const blobUrl=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
-async function publishNote(){const f=$('uImg').files[0],title=$('uTitle').value.trim();
-  if(!f||!title){toast('Add the image and a title');return}
+async function publishNote(){const files=[...$('uImg').files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,5),f=files[0],title=$('uTitle').value.trim();
+  if(!f||!title){toast('Add the image and a title');return}if($('uImg').files.length>5)toast('Only the first 5 pages are used');
   const id='n-'+Date.now().toString(36),meta={id,subject:$('uSubj').value,date:$('uDate').value||dkey(today()),title,category:$('uCat').value,priority:$('uPri').value,free:$('uFree').checked,
     questions:$('uQ').value.split('\n').map(x=>x.trim()).filter(Boolean),structure:$('uS').value.trim(),tags:$('uTags').value.split(',').map(x=>x.trim()).filter(Boolean)};
   const btn=$('uGo'),step=t=>{btn.textContent=t};btn.disabled=true;
-  try{step('Preparing image...');const full=await withTimeout(shrink(f,1100),30,'preparing the image'),th=await withTimeout(shrink(f,240),30,'preparing the thumbnail');
-    if(LIVE){const ip=`${id}.jpg`,tp=`${id}.jpg`;
-      step('Uploading image...');let r=await withTimeout(sb.storage.from('notes').upload(ip,full,{contentType:'image/jpeg'}),60,'uploading the image');if(r.error)throw r.error;
+  try{const W=LIVE?2000:1100,fulls=[];for(let i=0;i<files.length;i++){step(`Preparing page ${i+1} of ${files.length}...`);fulls.push(await withTimeout(shrink(files[i],W),40,'preparing the image'))}
+    const full=fulls[0],th=await withTimeout(shrink(f,240),30,'preparing the thumbnail');
+    if(LIVE){const ip=`${id}.jpg`,tp=`${id}.jpg`,pages=[];
+      step(files.length>1?'Uploading page 1...':'Uploading image...');let r=await withTimeout(sb.storage.from('notes').upload(ip,full,{contentType:'image/jpeg'}),90,'uploading the image');if(r.error)throw r.error;
+      for(let i=1;i<fulls.length;i++){step(`Uploading page ${i+1}...`);const pp=`${id}-p${i+1}.jpg`;r=await withTimeout(sb.storage.from('notes').upload(pp,fulls[i],{contentType:'image/jpeg'}),90,'uploading a page');if(r.error)throw r.error;pages.push(pp)}
+      meta.pages=pages;
       step('Uploading thumbnail...');r=await withTimeout(sb.storage.from('thumbs').upload(tp,th,{contentType:'image/jpeg'}),45,'uploading the thumbnail');if(r.error)throw r.error;
       step('Saving details...');r=await withTimeout(sb.from('notes').insert({...meta,grp:meta.subject==='SMT'?(grpOf('SMT',meta.category)||null):null,img_path:ip,thumb_path:tp}),30,'saving the note details');if(r.error)throw r.error}
-    else{const loc=load(NK.local,[]);loc.unshift({...meta,img:await blobUrl(full),thumb:await blobUrl(th)});localStorage.setItem(NK.local,JSON.stringify(loc))}
+    else{const loc=load(NK.local,[]),extra=[];for(const b of fulls.slice(1))extra.push(await blobUrl(b));loc.unshift({...meta,img:await blobUrl(full),thumb:await blobUrl(th),pageImgs:extra});localStorage.setItem(NK.local,JSON.stringify(loc))}
     if($('uNotify')&&$('uNotify').checked)sendPush({title:`New ${meta.subject} note${meta.priority==='P1'?' · P1':''}`,body:meta.title,url:'./#notes',tag:'note-'+meta.subject},true);
     curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');await loadNotes();renderAdmin()}
   catch(e){console.error('publish',e);toast(LIVE?'Upload failed: '+(e.message||'try again'):'Could not save: phone storage may be full');btn.disabled=false;btn.textContent='Publish note'}}
@@ -1225,7 +1233,7 @@ async function saveNoteEdit(id){const title=$('eTitle').value.trim();if(!title){
   closeOv();toast('Note updated');await loadNotes()}
 async function delNote(id){if(!confirmTap('delnote'+id))return;const n=NOTES.find(x=>x.id===id);if(!n)return;
   if(LIVE){const {error}=await sb.from('notes').delete().eq('id',id);if(error){toast('Could not delete');return}
-    try{await sb.storage.from('notes').remove([n.img_path]);await sb.storage.from('thumbs').remove([n.thumb_path])}catch(e){}}
+    try{await sb.storage.from('notes').remove([n.img_path,...(n.pages||[])]);await sb.storage.from('thumbs').remove([n.thumb_path])}catch(e){}}
   else{const loc=load(NK.local,[]);if(loc.some(x=>x.id===id))localStorage.setItem(NK.local,JSON.stringify(loc.filter(x=>x.id!==id)));else{const d=load(NK.del,[]);d.push(id);save(NK.del,d)}}
   closeOv();toast('Note deleted');await loadNotes()}
 
@@ -1415,7 +1423,7 @@ function drawInst(){const o=$('itour');if(!o)return;
 function maybeInstall(){if(isStandalone()||!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))return false;const v=load('ca.inst.v1',0);
   if(v===-1||(v&&Date.now()-v<864e5))return false;if($('itour'))return true;instTour();return true}
 /* ---------- app updates ---------- */
-const WHATSNEW='New note viewer, install guide, and a clearer tour.';
+const WHATSNEW='Sharper notes that stay clear when zoomed, and notes with several pages.';
 (function(){const last=load('ca.ver.v1','');if(last&&last!==APP_VERSION)setTimeout(()=>showUpdBar(`✨ Updated to ${APP_VERSION}. ${WHATSNEW}`,false),1500);save('ca.ver.v1',APP_VERSION)})();
 function showUpdBar(msg,reload){let b=$('updBar');if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
   b.innerHTML=`<p>${esc(msg)}</p>${reload?'<button class="btn pri" id="updNow">Update now</button>':''}<button class="nx" id="updX" aria-label="Dismiss">✕</button>`;b.classList.remove('hide');
@@ -1595,8 +1603,8 @@ $('acct').addEventListener('change',acctChange);$('adminArea').addEventListener(
 
 /* traceable download: watermark burnt into the image + logged */
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-async function stampNote(n){let blob;
-  if(LIVE){const {data,error}=await sb.storage.from('notes').download(n.img_path);if(error)throw error;blob=data}else blob=await (await fetch(n.img)).blob();
+async function stampNote(n,i){i=i||0;let blob;
+  if(LIVE){const {data,error}=await sb.storage.from('notes').download(i?n.pages[i-1]:n.img_path);if(error)throw error;blob=data}else blob=await (await fetch(i?n.pageImgs[i-1]:n.img)).blob();
   const u=URL.createObjectURL(blob),img=await loadImg(u);URL.revokeObjectURL(u);
   const W=img.naturalWidth,H=img.naturalHeight,foot=Math.max(44,Math.round(W*.055)),c=document.createElement('canvas');c.width=W;c.height=H+foot;
   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H+foot);g.drawImage(img,0,0);
@@ -1613,15 +1621,15 @@ async function downloadNote(id){const n=NOTES.find(x=>x.id===id);if(!n||!canOpen
   if(!(LIVE?prof:user)){toast('Sign in to download notes');return}
   if(LIVE&&!profileDone()){toast('Complete your profile first');return}
   const b=$('dlBtn');if(b){b.disabled=true;b.textContent='Preparing...'}
-  try{const blob=await stampNote(n);
+  try{const N=pageCount(n),blobs=[];for(let i=0;i<N;i++){if(b)b.textContent=N>1?`Page ${i+1} of ${N}...`:'Preparing...';blobs.push(await stampNote(n,i))}const blob=blobs[0];
     if(LIVE)await sb.from('downloads').insert({user_id:prof.id,note_id:n.id});
     else{const l=load(NK.dl,[]);l.unshift({note:n.id,title:n.title,at:new Date().toISOString()});save(NK.dl,l.slice(0,200))}
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`C2027_${n.date}_${n.title.replace(/[^A-Za-z0-9]+/g,'_').slice(0,40)}.jpg`;
-    document.body.appendChild(a);a.click();a.remove();
+    const base=`C2027_${n.date}_${n.title.replace(/[^A-Za-z0-9]+/g,'_').slice(0,40)}`,urls=blobs.map(x=>URL.createObjectURL(x)),url=urls[0];
+    for(let i=0;i<urls.length;i++){const a=document.createElement('a');a.href=urls[i];a.download=base+(urls.length>1?`_p${i+1}`:'')+'.jpg';document.body.appendChild(a);a.click();a.remove();if(i<urls.length-1)await new Promise(r=>setTimeout(r,450))}
     openOv(`<div class="ovb"><div class="ovt"><h3>Downloaded: ${esc(n.title)}</h3><button data-x aria-label="Close">✕</button></div>
-      <p style="color:#fff;margin:0 0 10px;font-size:14px">Saved to your Downloads, stamped with your name and ID ${esc(myCode())}. On iPhone, press and hold the image, then tap Save to Photos.</p>
-      <img src="${url}" alt="${esc(n.title)} (watermarked copy)" style="width:100%;border-radius:10px;display:block"></div>`)}
-  catch(e){toast('Could not prepare the download');if(b){b.disabled=false;b.textContent='⬇ Download'}}}
+      <p style="color:#fff;margin:0 0 10px;font-size:14px">Saved to your Downloads${N>1?` (${N} pages)`:''}, stamped with your ID ${esc(myCode())}. On iPhone, press and hold the image, then tap Save to Photos.</p>
+      ${urls.map((u,i)=>`<img src="${u}" alt="${esc(n.title)} (personal copy${urls.length>1?', page '+(i+1):''})" style="width:100%;border-radius:10px;display:block;margin-bottom:10px">`).join('')}</div>`)}
+  catch(e){toast('Could not prepare the download');if(b){b.disabled=false;b.textContent='Save'}}}
 
 /* ---------- leaderboard ---------- */
 let lbPeriod='week',lbBusy=false;
