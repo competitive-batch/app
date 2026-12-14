@@ -112,7 +112,7 @@ nav button[aria-current=page]{color:var(--navy);font-weight:700}
 .subj button{position:relative;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;min-height:58px}
 .subj button b{font-size:18px;color:var(--sc)}.subj button span{font-size:12.5px;color:var(--mut)}
 .subj button[aria-pressed=true]{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 9%,var(--card))}
-.subj button i{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;color:#1E8449}
+.subj button i{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;color:#1E8449;font-size:17px;line-height:1}.subj button i.locked{opacity:.8}
 .ntabs{display:grid;grid-template-columns:1fr 1fr;background:var(--tint);border-radius:12px;padding:4px;margin-bottom:14px}
 .ntabs button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:600;color:var(--mut)}
 .ntabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -192,6 +192,14 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 .nudge .btn{min-height:36px;padding:0 14px}.nudge .nx{border:0;background:none;color:var(--mut);font-size:16px;padding:4px}
 .invite code{display:block;background:var(--tint);border-radius:10px;padding:10px 12px;font-size:14px;word-break:break-all;margin-bottom:10px}
 ol.steps{padding-left:20px;margin:6px 0 12px;font-size:14.5px}ol.steps li{margin-bottom:6px}
+html{touch-action:manipulation}
+.pwwrap{position:relative;display:block}.pwwrap input{padding-right:48px}.pwwrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;width:40px;height:40px;cursor:pointer;color:inherit}
+.tpchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tpchips .chip{border:1px solid var(--line);background:var(--tint);border-radius:99px;padding:6px 12px;font-size:13.5px;color:var(--ink)}
+#tour{position:fixed;inset:0;z-index:90}#tour.hide{display:none}#tour .thole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,15,30,.72);transition:all .25s;pointer-events:none}
+#tour .ttip{position:fixed;width:300px;max-width:calc(100vw - 20px);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#tour .ttip b{font-size:16px}#tour .ttip p{margin:6px 0 10px;font-size:14.5px;line-height:1.45}
+#tour .tnav{display:flex;align-items:center;gap:8px}#tour .tnav span{flex:1;text-align:right;font-size:12.5px;color:var(--mut)}#tour .tnav .btn{min-height:38px;padding:0 14px}
+#tour .tsk{border:0;background:none;color:var(--mut);font-size:14px;padding:6px 2px}
 .myreq{margin-top:10px;display:grid;gap:8px;font-size:14px}.myreq>div{background:var(--tint);border-radius:10px;padding:8px 10px}.myreq .btn{min-height:34px;padding:0 12px;margin-left:6px}
 .rq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.rq p{margin:8px 0;font-size:14.5px}.rq.declined,.rq.approved{opacity:.7}
 .admgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -547,7 +555,19 @@ function stopRun(keep){if(!running)return;
   if(keep&&min>=1){sessions.push({id:uid(),s:running.s,start:running.start,end,min:Math.round(min),note,t:1});toast(`Saved ${hm(Math.round(min))} of ${SM[running.s].n}`)}
   else if(keep)toast('Under a minute: not saved');
   running=null;save(K.run,null);persist();renderToday()}
-$('stopBtn').addEventListener('click',()=>stopRun(true));
+$('stopBtn').addEventListener('click',()=>{if(running&&elapsed()>=6e4&&!$('runNote').value.trim())askTopic();else stopRun(true)});
+function askTopic(){const S=running.s,recent=[...new Set(sessions.filter(x=>x.s===S&&x.note).slice(-30).reverse().map(x=>x.note))].slice(0,4);
+  openOv(`<div class="sheet"><h3 style="margin-top:0">What were you studying?</h3><p class="muted" style="margin-top:0">${esc(SM[S].n)}, ${hm(Math.round(elapsed()/6e4))}. A topic makes your log and revision useful.</p>
+    <input id="tpIn" maxlength="120" placeholder="e.g. Theatre commands, Precis II ch XV" autocomplete="off">
+    ${recent.length?`<div class="tpchips">${recent.map(r=>`<button class="chip" data-tp="${esc(r)}">${esc(r)}</button>`).join('')}</div>`:''}
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="tpSave">Save</button><button class="btn" id="tpSkip">Save without topic</button></div>
+    <button class="btn ghost" data-x style="width:100%;margin-top:8px">Keep the timer running</button></div>`);
+  setTimeout(()=>$('tpIn')&&$('tpIn').focus(),60);
+  const done=v=>{$('runNote').value=v;if(running){running.note=v;save(K.run,running)}closeOv();stopRun(true)};
+  $('tpSave').onclick=()=>{const v=$('tpIn').value.trim();if(!v){toast('Type the topic, or tap Save without topic');return}done(v)};
+  $('tpSkip').onclick=()=>done('');
+  document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{$('tpIn').value=b.dataset.tp});
+  $('tpIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('tpSave').click()}}}
 $('discBtn').addEventListener('click',()=>{if($('discBtn').dataset.c){delete $('discBtn').dataset.c;$('discBtn').textContent='Discard';stopRun(false);toast('Session discarded')}else{$('discBtn').dataset.c=1;$('discBtn').textContent='Tap again to discard'}});
 $('pauseBtn').addEventListener('click',pauseRun);
 $('runNote').addEventListener('input',()=>{if(running){running.note=$('runNote').value;save(K.run,running)}});
@@ -765,10 +785,12 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v5.2';
+const APP_VERSION='v6';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
-CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499},smt:{label:'SMT',mrp:999,price:499},combo:{label:'CA + SMT',mrp:1998,price:899}},CFG.plans||{});
-CFG.pass=Object.assign({label:'Full course: CA + SMT',mrp:8500,price:5500,until:'2027-09-11'},CFG.pass||{});
+CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
+CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
+const SCOPES={ca:'CA (monthly)',smt:'SMT (all precis)',combo:'CA + all SMT'};
+CFG.pass=Object.assign({label:'Full course: CA + all SMT',mrp:8500,price:5500,until:'2027-09-11'},CFG.pass||{});if(/CA \+ SMT$/.test(CFG.pass.label))CFG.pass.label='Full course: CA + all SMT';
 CFG.subjects=Object.assign({CA:{name:'Current Affairs',color:'#C55A11',cats:['International','Domestic','Defence','Economy','Tech','Misc']},SMT:{name:'SMT',color:'#1E8449',groups:[{name:'Precis I',cats:['Approach to Study','I. Basic Communication Technology','II. Emerging Trends in Communication Systems','III. Data Processing Systems','IV. Information Technology','V. Emerging Concepts in Information Technologies','VI. Information Warfare','VII. Electronic Warfare','VIII. Cyber Security','IX. Laser and Surveillance Devices','X. Radar and Radar Devices','XI. Sound Ranging and Spectral Imagery']},
  {name:'Precis II',cats:['XII. Armament Tech I (Small Arms, New Weapons, DEW, Non-lethal)','XIII. Armament Tech II (Artillery)','XIV. Artillery and Air Defence Weapons','XV. Ammunition, Grenades and Mines','XVI. Missiles','XVII. Combat Vehicle Technology','XVIII. Modern Concepts in AFVs and ICVs','XIX. B Vehicle Technology']},
  {name:'Precis III',cats:['XX. CBRN Warfare I','XXI. CBRN Warfare II','XXII. UAVs, RPAS and Drones','XXIII. Counter-UAS','XXIV. Space Technology','XXV. Indian Space Program','XXVI. Military Tech: Naval and Air Power','XXVII. Emerging Innovative Technologies']}]}},CFG.subjects||{});
@@ -788,8 +810,16 @@ let subs=(()=>{const v=load(NK.sub,null);if(v&&typeof v==='object')return v;cons
 let periods=load('ca.periods.v1',null);
 if(!periods){periods=[];for(const k of ['ca','smt'])if((subs[k]||0)>Date.now())periods.push({subj:k.toUpperCase(),s:monthStart(dkey(today())),e:dkey(new Date(subs[k]))});save('ca.periods.v1',periods)}
 function monthStart(d){return d.slice(0,8)+'01'}
-function grantDemo(plan,start,end){const subj=plan==='ca'?['CA']:plan==='smt'?['SMT']:['CA','SMT'],st=plan==='pass'?start:monthStart(start);
-  subj.forEach(S=>{periods.push({subj:S,s:st,e:end});subs[lc(S)]=Math.max(subs[lc(S)]||0,parseD(end).getTime()+864e5)});save('ca.periods.v1',periods);save(NK.sub,subs)}
+function grantDemo(plan,start,end){const subj=plan==='ca'?['CA']:(plan==='smt'||plan==='smtall')?['SMT']:CFG.once[plan]&&CFG.once[plan].grp?['SMT:'+CFG.once[plan].grp]:['CA','SMT'],
+    st=['ca','smt','combo'].includes(plan)?monthStart(start):start;
+  subj.forEach(S=>{periods.push({subj:S,s:st,e:end});if(!S.includes(':'))subs[lc(S)]=Math.max(subs[lc(S)]||0,parseD(end).getTime()+864e5)});save('ca.periods.v1',periods);save(NK.sub,subs)}
+const covToday=S=>{const t=dkey(today());return periods.some(p=>p.subj===S&&p.s<=t&&p.e>=t)};
+const caOn=()=>isAdmin()||hasSub('CA')||covToday('CA');
+const smtAll=()=>isAdmin()||hasSub('SMT')||covToday('SMT');
+const precisOwned=g=>smtAll()||covToday('SMT:'+g);
+const smtGroups=()=>(CFG.subjects.SMT&&CFG.subjects.SMT.groups||[]).map(g=>g.name);
+function lockState(S){if(S==='CA')return caOn()?'open':'locked';if(smtAll())return'open';const n=smtGroups().filter(precisOwned).length;return n?'part':'locked'}
+async function loadPeriods(){if(!LIVE||!prof)return;const {data,error}=await sb.from('access_periods').select('subject,starts,ends').eq('user_id',prof.id);if(!error)periods=(data||[]).map(p=>({subj:p.subject,s:p.starts,e:p.ends}))}
 let curSubj=SUBJS.includes(load(NK.subj,'CA'))?load(NK.subj,'CA'):SUBJS[0],nTab='notes';
 let NOTES=[],POSTS=[],nf={cat:'All',grp:'All',pri:'All',bm:false,rv:false},sb=null,prof=null,urlCache={},applied=null;
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
@@ -800,7 +830,8 @@ const hasSub=S=>untilOf(S)>Date.now();
 const anySub=()=>SUBJS.some(hasSub);
 const isSub=anySub;
 const isAdmin=()=>LIVE?!!(prof&&prof.is_admin):!!(user&&user.admin);
-const canOpen=n=>n.free||isAdmin()||(LIVE?!!n.can_open:periods.some(p=>p.subj===(n.subject||'CA')&&n.date>=p.s&&n.date<=p.e));
+const noteGrp=n=>n.grp||((n.subject||'CA')==='SMT'?grpOf('SMT',n.category):'');
+const canOpen=n=>n.free||isAdmin()||(LIVE?!!n.can_open:periods.some(p=>(p.subj===(n.subject||'CA')||(p.subj==='SMT:'+noteGrp(n)))&&n.date>=p.s&&n.date<=p.e));
 const hasPass=()=>SUBJS.every(S=>untilOf(S)>=parseD(CFG.pass.until).getTime());
 const signedIn=()=>LIVE?!!prof:!!user;
 const covers=p=>p==='combo'?SUBJS.slice():[p.toUpperCase()];
@@ -843,7 +874,7 @@ async function imgUrl(n){if(!LIVE)return n.img;if(urlCache[n.id])return urlCache
 
 /* ---------- plans ---------- */
 function planCard(p,best){const P=CFG.plans[p],pr=priceFor(p),off=Math.round((1-pr/P.mrp)*100);
-  return `<div class="plan${best?' best':''}">${best?`<span class="ribbon">Best value · save ${inr(CFG.plans.ca.price+CFG.plans.smt.price-CFG.plans.combo.price)}</span>`:''}
+  return `<div class="plan${best?' best':''}">
     <div class="pl">${esc(P.label)}${off>0?` <span class="off">${off}% OFF</span>`:''}</div>
     <div class="pp"><b>${inr(pr)}</b><span>/mo</span><s>${inr(P.mrp)}</s></div>
     ${applied&&applied.scope===p?`<div class="cpok">Coupon ${esc(applied.code)} applied</div>`:''}
@@ -854,11 +885,17 @@ function passCard(){const P=CFG.pass,off=Math.round((1-P.price/P.mrp)*100);
     <div class="pp"><b>${inr(P.price)}</b><span>once</span><s>${inr(P.mrp)}</s></div>
     <div class="psub">All notes, past and new, till ${sdY(P.until)}</div>
     ${CFG.prelaunch?`<button class="btn" disabled aria-disabled="true" style="opacity:.75">Opens ${esc(CFG.launchLabel)}</button>`:`<button class="btn red" data-plan="pass" aria-label="Buy the full course for ${inr(P.price)}">Buy</button>`}</div>`}
-function planPicker(focus){const out=[],has=SUBJS.filter(hasSub);if(CFG.pass&&!hasPass())out.push(passCard());
-  const order=[lc(focus),...SUBJS.map(lc).filter(x=>x!==lc(focus))];
-  if(!has.length&&CFG.plans.combo)out.push(planCard('combo',false));
-  order.forEach(p=>{if(CFG.plans[p]&&!hasSub(p.toUpperCase()))out.push(planCard(p,false))});
-  return `<div class="plans">${out.join('')}</div><p class="muted plnote">Monthly plans unlock the notes of each month you pay for. The full course unlocks everything.</p>`}
+function onceCard(p,best){const P=CFG.once[p],off=P.mrp?Math.round((1-P.price/P.mrp)*100):0;
+  return `<div class="plan${best?' best':''}">${best&&P.mrp?`<span class="ribbon">Save ${inr(P.mrp-P.price)} on all three</span>`:''}
+    <div class="pl">${esc(P.label)}${off>0?` <span class="off">${off}% OFF</span>`:''}</div>
+    <div class="pp"><b>${inr(P.price)}</b><span>once</span>${P.mrp?`<s>${inr(P.mrp)}</s>`:''}</div>
+    <div class="psub">Till ${sdY(CFG.pass.until)}, all ${P.grp?esc(P.grp)+' ':''}notes</div>
+    ${CFG.prelaunch?`<button class="btn" disabled aria-disabled="true" style="opacity:.75">Opens ${esc(CFG.launchLabel)}</button>`:`<button class="btn ${best?'red':'pri'}" data-plan="${p}" aria-label="Buy ${esc(P.label)} for ${inr(P.price)}">Buy</button>`}</div>`}
+function planPicker(focus){const out=[],ca=[],smt=[];if(CFG.pass&&!hasPass())out.push(passCard());
+  if(!caOn())ca.push(planCard('ca',false));
+  if(!smtAll()){smt.push(onceCard('smtall',true));['smt1','smt2','smt3'].forEach(p=>{if(CFG.once[p]&&!precisOwned(CFG.once[p].grp))smt.push(onceCard(p,false))})}
+  out.push(...(focus==='SMT'?[...smt,...ca]:[...ca,...smt]));
+  return `<div class="plans">${out.join('')}</div><p class="muted plnote">CA is monthly: each payment unlocks that month's notes. SMT is paid once and stays open till ${sdY(CFG.pass.until)}. The full course unlocks everything.</p>`}
 function couponBox(id){return `<div class="cpn"><input id="${id}" placeholder="Coupon code" autocapitalize="characters" aria-label="Coupon code"><button class="btn" data-cp="${id}">Apply</button></div>`}
 
 /* ---------- notes tab ---------- */
@@ -869,7 +906,7 @@ function renderHero(){const h=$('nHero');h.innerHTML='';return;const S=curSubj,c
     ${CFG.prelaunch?`<div class="prel">🚀 Subscriptions open on <b>${esc(CFG.launchLabel)}</b>. ${signedIn()?'You are signed in, so you are on the early list.':'Sign in now to get first access.'}</div>`:''}
     ${planPicker(S)}<details class="hcp"><summary>Have a coupon?</summary>${couponBox('cpHero')}</details></div>`}
 function renderNotes(){if(!$('nList'))return;
-  $('nSubj').innerHTML=SUBJS.map(S=>`<button data-s="${S}" aria-pressed="${curSubj===S}" style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${esc(CFG.subjects[S].name)}</span>${hasSub(S)?'<i>✓</i>':''}</button>`).join('');
+  $('nSubj').innerHTML=SUBJS.map(S=>`<button data-s="${S}" aria-pressed="${curSubj===S}" style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${esc(CFG.subjects[S].name)}</span>${(st=>`<i class="lk ${st}" aria-label="${st==='open'?'unlocked':st==='part'?'partly unlocked':'locked'}">${st==='open'?'🔓':st==='part'?'🔓 '+smtGroups().filter(precisOwned).length+'/'+smtGroups().length:'🔒'}</i>`)(lockState(S))}</button>`).join('');
   const u=unread(curSubj);
   $('nTabs').innerHTML=`<button data-t="notes" aria-pressed="${nTab==='notes'}">Daily notes</button><button data-t="mentor" aria-pressed="${nTab==='mentor'}">Mentor's Desk${u&&nTab!=='mentor'?` <span class="badge">${u}</span>`:''}</button>`;
   renderHero();
@@ -881,7 +918,7 @@ function renderNotes(){if(!$('nList'))return;
   const gcats=SB.groups&&nf.grp!=='All'?SB.groups.find(g=>g.name===nf.grp).cats:SB.cats;
   const cats=['All',...gcats];if(!cats.includes(nf.cat))nf.cat='All';
   $('nq').placeholder=curSubj==='CA'?'Search CA notes (e.g. AMCA, Angola)':'Search SMT notes (e.g. HEAT, NVD)';
-  $('nCats').innerHTML=SB.groups?['All',...SB.groups.map(g=>g.name)].map(g=>`<button data-g="${esc(g)}" aria-pressed="${nf.grp===g}">${esc(g)}</button>`+
+  $('nCats').innerHTML=SB.groups?['All',...SB.groups.map(g=>g.name)].map(g=>`<button data-g="${esc(g)}" aria-pressed="${nf.grp===g}">${g!=='All'&&!precisOwned(g)?'🔒 ':''}${esc(g)}</button>`+
       (g!=='All'&&nf.grp===g?`<select id="nChap" class="chap" aria-label="${esc(g)} chapter"><option value="All">All chapters ▾</option>${gcats.map(c=>`<option value="${esc(c)}" ${nf.cat===c?'selected':''}>${esc(c.length>34?c.slice(0,33)+'…':c)}</option>`).join('')}</select>`:'')).join('')+saved:
     cats.map(c=>`<button data-c="${esc(c)}" aria-pressed="${nf.cat===c}">${esc(c)}</button>`).join('')+saved;
   $('nPri').innerHTML=['All','P1','P2','P3'].map(p=>`<button data-p="${p}" aria-pressed="${nf.pri===p}" ${p!=='All'?`style="${nf.pri===p?`background:${PCOL[p]};border-color:${PCOL[p]}`:`color:${PCOL[p]}`}"`:''}>${p==='All'?'All priorities':p}</button>`).join('');
@@ -957,11 +994,12 @@ async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
     <div class="revbar" id="revBar">${revBarHtml(n)}</div></div>`)}
 function paywall(n,S){S=S||(n&&n.subject)||curSubj;
   openOv(`<div class="sheet"><div class="ovt" style="color:inherit;margin:0"><h3>🔒 ${esc(n?n.title:S+' subscribers')}</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
-    <p class="muted" style="margin-top:4px">${n?(hasSub(S)?`This ${esc(S)} note is from ${parseD(n.date).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}, a month your plan does not cover. The full course unlocks every month.`:`This is a ${esc(S)} subscriber note.`):`This is for ${esc(S)} subscribers.`} Plans and coupons are in Account.</p>
-    <div class="row"><button class="btn pri" data-goacct="1">Go to Account</button><button class="btn" data-x>Not now</button></div></div>`)}
+    <p class="muted" style="margin-top:4px">${n?(hasSub(S)?`This ${esc(S)} note is from ${parseD(n.date).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}, a month your plan does not cover. The full course unlocks every month.`:`${S==='SMT'?`This note is in ${esc(noteGrp(n)||'SMT')}.`:`This is a ${esc(S)} subscriber note.`}`):`This is for ${esc(S)} subscribers.`} Plans and coupons are in Account.</p>
+    ${S==='SMT'&&n&&!CFG.prelaunch?(g=>{const k=Object.keys(CFG.once).find(p=>CFG.once[p].grp===g);return `<p style="margin:0 0 10px">SMT is paid once and stays open till ${sdY(CFG.pass.until)}.</p><div class="row">${k?`<button class="btn pri" data-plan="${k}">${esc(g)}: ${inr(CFG.once[k].price)}</button>`:''}<button class="btn red" data-plan="smtall">All SMT: ${inr(CFG.once.smtall.price)}</button></div>`})(noteGrp(n)):''}
+    <div class="row" style="margin-top:8px"><button class="btn${S==='SMT'&&n&&!CFG.prelaunch?'':' pri'}" data-goacct="1">All plans in Account</button><button class="btn ghost" data-x>Not now</button></div></div>`)}
 
 /* ---------- subscribe ---------- */
-async function subscribe(plan){if(plan==='pass')return buyPass();if(!CFG.plans[plan])return;
+async function subscribe(plan){if(plan==='pass'||CFG.once[plan])return buyOnce(plan);if(!CFG.plans[plan])return;
   if(CFG.prelaunch){toast(`Subscriptions open on ${CFG.launchLabel}. ${signedIn()?'You are on the list.':'Sign in to be first in line.'}`);return}
   if(!signedIn()){closeOv();openLogin('Sign in first. Then the paperwork (₹'+priceFor(plan)+') takes ten seconds.');return}
   if(!profileDone()){closeOv();toast('Add your name and mobile number first');location.hash='set';show('set');return}
@@ -977,28 +1015,29 @@ async function subscribe(plan){if(plan==='pass')return buyPass();if(!CFG.plans[p
       prefill:{email:prof.email||'',contact:prof.phone||''},theme:{color:'#1F3864'},
       handler:()=>{applied=null;closeOv();toast('Payment received. Unlocking...');pollProfile(12)}});
     rz.open()}catch(e){toast('Could not start payment. Try again.')}}
-async function buyPass(){const P=CFG.pass;
+async function buyOnce(plan){const P=plan==='pass'?CFG.pass:CFG.once[plan];
   if(CFG.prelaunch){toast(`Opens on ${CFG.launchLabel}. ${signedIn()?'You are on the list.':'Sign in to be first in line.'}`);return}
   if(!signedIn()){closeOv();openLogin('Sign in first, then the full course is one payment.');return}
   if(!profileDone()){closeOv();toast('Add your name and mobile number first');location.hash='set';show('set');return}
   if(!LIVE){openOv(`<div class="sheet"><h3>Checkout: ${esc(P.label)} <span class="demo">DEMO</span></h3>
-      <p class="muted" style="margin-top:0">In the live app this is one Razorpay payment of ${inr(P.price)} (UPI, cards, netbanking), unlocking all notes till ${sdY(P.until)}. In this demo, no money moves.</p>
+      <p class="muted" style="margin-top:0">In the live app this is one Razorpay payment of ${inr(P.price)} (UPI, cards, netbanking), unlocking these notes till ${sdY(CFG.pass.until)}. In this demo, no money moves.</p>
       <div class="row"><button class="btn pri" id="demoPay">Simulate successful payment</button><button class="btn" data-x>Cancel</button></div></div>`);
-    $('demoPay').onclick=()=>{grantDemo('pass','2000-01-01',P.until);afterAccess();toast('Full course unlocked (demo)')};return}
-  try{const {data,error}=await sb.functions.invoke('create-order',{body:{}});if(error||!data||!data.order_id)throw error||new Error('no order');
+    $('demoPay').onclick=()=>{grantDemo(plan,'2000-01-01',CFG.pass.until);afterAccess();toast(`${P.label} unlocked (demo)`)};return}
+  try{const {data,error}=await sb.functions.invoke('create-order',{body:{plan}});
+    if(error){let m='';try{m=(await error.context.clone().json()).error||''}catch(x){}if(m){toast(m);return}throw error}if(!data||!data.order_id)throw new Error('no order');
     await loadScript('https://checkout.razorpay.com/v1/checkout.js');
     const rz=new window.Razorpay({key:CFG.razorpayKeyId,order_id:data.order_id,amount:data.amount,currency:data.currency||'INR',name:CFG.appName,description:`${P.label}: ${inr(P.price)} once`,
       prefill:{email:prof.email||'',contact:prof.phone||''},theme:{color:'#1F3864'},handler:()=>{closeOv();toast('Payment received. Unlocking...');pollProfile(12)}});
     rz.open()}catch(e){toast('Could not start payment. Try again.')}}
 function afterAccess(){closeOv();loadPosts();renderNotes();renderAcct();if(!$('v-stats').classList.contains('hide'))renderLB()}
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function pollProfile(n){const before=SUBJS.map(untilOf).join();await fetchProfile();if(SUBJS.map(untilOf).join()!==before){afterAccess();await loadNotes();toast('Payment confirmed. Notes unlocked.');return}if(n>0)setTimeout(()=>pollProfile(n-1),2500)}
+async function pollProfile(n){const sig=()=>SUBJS.map(untilOf).join()+'|'+periods.length,before=sig();await fetchProfile();if(sig()!==before){afterAccess();await loadNotes();toast('Payment confirmed. Notes unlocked.');return}if(n>0)setTimeout(()=>pollProfile(n-1),2500)}
 
 /* ---------- coupons ---------- */
 function demoCps(){let c=load(NK.cp,null);if(!c){c=[{code:'FRIEND30',kind:'free',scope:'combo',days:30,max_uses:5,uses:0,expires_at:null,note:'Sample: free month, both subjects'},
   {code:'CA799',kind:'discount',scope:'ca',price:799,plan_id:'',max_uses:null,uses:0,expires_at:null,note:'Sample: CA at ₹799'},
-  {code:'COMBO1299',kind:'discount',scope:'combo',price:1299,plan_id:'',max_uses:null,uses:0,expires_at:null,note:'Sample: combo at ₹1,299'}];save(NK.cp,c)}return c}
-const scopeLabel=s=>(CFG.plans[s]||{label:s}).label;
+  {code:'CA399',kind:'discount',scope:'ca',price:399,plan_id:'',max_uses:null,uses:0,expires_at:null,note:'Sample: CA at ₹399 a month'}];save(NK.cp,c)}return c}
+const scopeLabel=s=>SCOPES[s]||(CFG.plans[s]||CFG.once[s]||{label:s}).label;
 async function applyCoupon(raw){const code=(raw||'').trim().toUpperCase();if(!code){toast('Enter a coupon code');return}
   if(!signedIn()){closeOv();openLogin('Sign in first, then apply your coupon.');return}
   if(LIVE){if(!profileDone()){toast('Add your name and mobile number first');return}
@@ -1020,7 +1059,7 @@ function refreshAfterCoupon(){const inSheet=!ov.classList.contains('hide');rende
 async function fetchProfile(){if(!LIVE)return;const {data:{session}}=await sb.auth.getSession();if(!session){prof=null;return}
   const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
   if(error){console.error('profile',error);if(!fetchProfile.warned){fetchProfile.warned=1;toast('Could not load your profile: '+(error.message||'server error'))}}
-  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''};applyRef()}
+  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''};await loadPeriods();applyRef()}
 function profileCard(){return `<div class="card"><h2>Complete your profile</h2><p class="muted" style="margin-top:0">Needed before subscribing. Your name and mobile appear on notes you open.</p>
   <label for="pName">Name</label><input id="pName" autocomplete="name" value="${esc(prof.name||'')}">
   <label for="pPhone">Mobile number</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(prof.phone||'')}">
@@ -1033,10 +1072,10 @@ function renderAcct(){const a=$('acct');if(!a)return;let h='';
   const prel=CFG.prelaunch?`<div class="prel2">🚀 Subscriptions open on <b>${esc(CFG.launchLabel)}</b>.${signedIn()?' You are signed in, so you are on the early list.':' Sign in now to get first access.'}</div>`:'';
   if(!signedIn()){h=`<div class="card"><h2>Sign in</h2><p class="muted" style="margin-top:0">Sign in to subscribe, use coupons and join the leaderboard.</p><button class="btn pri" id="aOpenLogin">Sign in</button></div>
     <div class="card"><h2>Plans</h2>${prel}${planPicker(curSubj)}</div>`}
-  else{h=`<div class="card"><h2>Your account ${LIVE?'':'<span class="demo">DEMO</span>'}</h2><p style="margin:0 0 8px"><b>${esc(myName())}</b> ${esc(contact())}</p>
+  else{h=`<div class="card"><h2>Your account ${LIVE?'':'<span class="demo">DEMO</span>'}</h2><p style="margin:0 0 8px;line-height:1.45"><b style="font-size:17px">${esc(myName()||'Your name')}</b>${LIVE&&prof&&prof.email?`<br><span class="muted">${esc(prof.email)}</span>`:''}</p>
       ${myCode()?`<p class="muted" style="margin:0 0 10px">Your ID: <b>${esc(myCode())}</b> (printed on notes you open)</p>`:''}
-      <div class="substat">${SUBJS.map(S=>`<div style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${hasSub(S)?'Active till '+fmtD(untilOf(S)):'Not subscribed'}</span></div>`).join('')}</div>
-      ${SUBJS.every(hasSub)?'':prel+planPicker(curSubj)}
+      <div class="substat">${SUBJS.map(S=>`<div style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${S==='SMT'?(smtAll()?'All precis till '+sdY(CFG.pass.until):smtGroups().filter(precisOwned).join(', ')||'Not bought'):(caOn()?(hasSub(S)?'Active till '+fmtD(untilOf(S)):'Active'):'Not subscribed')}</span></div>`).join('')}</div>
+      ${caOn()&&smtAll()?'':prel+planPicker(curSubj)}
       ${!LIVE&&anySub()?'<div class="row" style="margin-top:12px"><button class="btn" id="aCancel">End subscriptions (demo)</button></div>':''}
       ${!LIVE?`<label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px"><input type="checkbox" id="aAdm" style="width:22px;min-height:22px" ${user.admin?'checked':''}> Show the admin screens (demo)</label>`:''}</div>`;
     h+=`<div class="card"><h2>Have a coupon?</h2>${couponBox('cpAcct')}${applied?`<p class="muted" style="margin:6px 0 0">Coupon <b>${esc(applied.code)}</b>: ${esc(scopeLabel(applied.scope))} at ${inr(applied.price)} / month at checkout.</p>`:''}</div>`;
@@ -1047,6 +1086,7 @@ function renderAcct(){const a=$('acct');if(!a)return;let h='';
     h+=`<div class="card"><h2>Feedback and requests</h2><p class="muted" style="margin-top:0">Suggest a change, report a mistake in a note, or ask for a coupon if paying is hard right now.</p>
       <div class="row"><button class="btn pri" id="fbBtn">Send feedback</button><button class="btn" id="rqBtn">Request a coupon</button></div><div id="myReqs"></div></div>`;
     if(isAdmin())h+=`<div class="card"><h2>Admin</h2><p class="muted" style="margin-top:0">Uploads, Mentor's Desk, coupons and numbers are in the Admin tab.</p><button class="btn pri" data-goadmin="1">Open Admin</button></div>`;
+    h+=`<button class="btn" id="aTour" style="width:100%;margin-bottom:8px">🧭 Take the app tour</button>`;
     if(LIVE)h+=`<button class="btn" id="aPw" style="width:100%;margin-bottom:8px">Set or change password</button>`;
     h+=`<button class="signout" id="aOut">Sign out</button>`}
   if(CFG.supportEmail)h+=`<p class="muted" style="text-align:center">Help: ${esc(CFG.supportEmail)}</p>`;
@@ -1110,7 +1150,7 @@ async function publishNote(){const f=$('uImg').files[0],title=$('uTitle').value.
     if(LIVE){const ip=`${id}.jpg`,tp=`${id}.jpg`;
       step('Uploading image...');let r=await withTimeout(sb.storage.from('notes').upload(ip,full,{contentType:'image/jpeg'}),60,'uploading the image');if(r.error)throw r.error;
       step('Uploading thumbnail...');r=await withTimeout(sb.storage.from('thumbs').upload(tp,th,{contentType:'image/jpeg'}),45,'uploading the thumbnail');if(r.error)throw r.error;
-      step('Saving details...');r=await withTimeout(sb.from('notes').insert({...meta,img_path:ip,thumb_path:tp}),30,'saving the note details');if(r.error)throw r.error}
+      step('Saving details...');r=await withTimeout(sb.from('notes').insert({...meta,grp:meta.subject==='SMT'?(grpOf('SMT',meta.category)||null):null,img_path:ip,thumb_path:tp}),30,'saving the note details');if(r.error)throw r.error}
     else{const loc=load(NK.local,[]);loc.unshift({...meta,img:await blobUrl(full),thumb:await blobUrl(th)});localStorage.setItem(NK.local,JSON.stringify(loc))}
     if($('uNotify')&&$('uNotify').checked)sendPush({title:`New ${meta.subject} note${meta.priority==='P1'?' · P1':''}`,body:meta.title,url:'./#notes',tag:'note-'+meta.subject},true);
     curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');await loadNotes();renderAdmin()}
@@ -1136,7 +1176,7 @@ function editNote(id){setTimeout(()=>enhanceDates($('ov')),0);const n=NOTES.find
 async function saveNoteEdit(id){const title=$('eTitle').value.trim();if(!title){toast('Title cannot be empty');return}
   const patch={title,subject:$('eSubj').value,category:$('eCat').value,date:$('eDate').value,priority:$('ePri').value,free:$('eFree').checked,
     questions:$('eQ').value.split('\n').map(x=>x.trim()).filter(Boolean),structure:$('eS').value.trim(),tags:$('eTags').value.split(',').map(x=>x.trim()).filter(Boolean)};
-  if(LIVE){const {error}=await sb.from('notes').update(patch).eq('id',id);if(error){toast('Could not save');return}}
+  if(LIVE){patch.grp=patch.subject==='SMT'?(grpOf('SMT',patch.category)||null):null;const {error}=await sb.from('notes').update(patch).eq('id',id);if(error){toast('Could not save');return}}
   else{const loc=load(NK.local,[]),i=loc.findIndex(x=>x.id===id);
     if(i>=0){loc[i]={...loc[i],...patch};localStorage.setItem(NK.local,JSON.stringify(loc))}else{const o=load(NK.ovr,{});o[id]=patch;save(NK.ovr,o)}}
   closeOv();toast('Note updated');await loadNotes()}
@@ -1152,10 +1192,10 @@ async function renderStatsCard(){const el=$('stOut');if(!el)return;let d;
   if(LIVE){const {data,error}=await sb.rpc('admin_stats');if(error){el.innerHTML='<p class="muted">Could not load numbers.</p>';return}d=data}
   else{const now=Date.now(),ca=(subs.ca||0)>now,smt=(subs.smt||0)>now,soon=x=>x>now&&x<now+7*864e5;
     d={users:user?1:0,ca:ca?1:0,smt:smt?1:0,both:ca&&smt?1:0,ending7:(soon(subs.ca||0)||soon(subs.smt||0))?1:0,new7:0,paid:{ca:0,smt:0,combo:0},lb:load(NK.lb,{}).on?1:0}}
-  const paid=d.paid||{},mrr=Object.keys(CFG.plans).reduce((a,p)=>a+(paid[p]||0)*CFG.plans[p].price,0);
+  const paid=d.paid||{},mrr=(paid.ca||0)*CFG.plans.ca.price,once=(paid.pass||0)*CFG.pass.price+Object.keys(CFG.once).reduce((a,p)=>a+(paid[p]||0)*CFG.once[p].price,0);
   el.innerHTML=`<div class="stg"><div><b>${d.ca}</b><span>CA active</span></div><div><b>${d.smt}</b><span>SMT active</span></div><div><b>${d.both}</b><span>Both</span></div>
     <div><b>${d.users}</b><span>Signed up</span></div><div><b>${d.new7}</b><span>New paid, 7 days</span></div><div><b>${d.ending7}</b><span>Access ends in 7 days</span></div></div>
-    <p style="margin:10px 0 0;font-size:14px">Paying now: CA ${paid.ca||0} · SMT ${paid.smt||0} · Combo ${paid.combo||0} · about <b>${inr(mrr)}</b> a month at full price${d.lb!=null?` · ${d.lb} on the leaderboard`:''}.</p>
+    <p style="margin:10px 0 0;font-size:14px">CA monthly: ${paid.ca||0} (about <b>${inr(mrr)}</b> a month) · Full course: ${paid.pass||0} · All SMT: ${paid.smtall||0} · Precis I/II/III: ${paid.smt1||0}/${paid.smt2||0}/${paid.smt3||0} (one-time total about <b>${inr(once)}</b>)${d.lb!=null?` · ${d.lb} on the leaderboard`:''}.</p>
     <p class="muted" style="margin:6px 0 0">${LIVE?'Counts include free-coupon access. Exact money and renewals are in the Razorpay dashboard.':'Demo: counts only this phone.'}</p>`}
 
 /* admin: switch a coupon off or on */
@@ -1284,6 +1324,37 @@ async function shareNote(id){const n=NOTES.find(x=>x.id===id);if(!n||!n.free)ret
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='competitive-note.jpg';document.body.appendChild(a);a.click();a.remove();toast('Image saved. Share it from your gallery.')}
   catch(e){console.error('share',e);toast('Could not make the image')}}
 
+/* ---------- guided tour ---------- */
+const TOUR=[
+  {v:'notes',el:'#nSubj',t:'Your subjects',x:'CA is monthly. SMT is bought per precis or all three at once. 🔓 means open for you, 🔒 means locked.'},
+  {v:'notes',el:'#nTabs [data-t="mentor"]',t:"Mentor's Desk",x:'Messages from your mentor: P1 lists, corrections and strategy. A red number means something new.'},
+  {v:'notes',el:'#nPri',t:'Filters',x:'Filter by topic and priority. P1 is must-know, P2 should-know, P3 good-to-know. ★ Saved keeps your favourites.'},
+  {v:'notes',el:'#nList .nc',t:'Open a note',x:'Inside: Mark as read, and it comes back for revision after 3, 10 and 30 days. Download gives a copy with your name on it.'},
+  {v:'notes',el:'#pushNudge .nudge',t:'Notifications',x:'Turn these on to get an alert the moment a new note is up. Also in Account.'},
+  {v:'notes',el:'nav [data-v="today"]',t:'Today',x:'Start the study timer for a subject, pause it, and see which notes are due for revision.'},
+  {v:'notes',el:'nav [data-v="plan"]',t:'Plan',x:'Enter your exam dates and weekly hours; the app builds your study calendar.'},
+  {v:'notes',el:'nav [data-v="stats"]',t:'Analysis and leaderboard',x:'Your hours by subject and day, and the leaderboard: pick an alias to join.'},
+  {v:'notes',el:'#cd',t:'Days to the exam',x:'Your countdown. Tap it to open your plan.'},
+  {v:'notes',el:'#hAcct',t:'Account',x:'Plans, 🔔 notifications, invite friends, feedback and coupons. You can replay this tour from Account.'}];
+let tourI=0;
+function startTour(){tourI=0;let o=$('tour');if(!o){o=document.createElement('div');o.id='tour';o.innerHTML='<div class="thole"></div><div class="ttip" role="dialog" aria-live="polite"></div>';document.body.appendChild(o);
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;const a=b.dataset.tour;if(a==='skip'||a==='done')return endTour();tourI+=a==='next'?1:-1;tourStep(a==='next'?1:-1)})}
+  o.classList.remove('hide');if(location.hash!=='#notes'){location.hash='notes';show('notes')}setTimeout(()=>tourStep(1),250)}
+function endTour(){const o=$('tour');if(o)o.classList.add('hide');save('ca.tour.v1',1)}
+function tourStep(dir){const o=$('tour');if(!o||o.classList.contains('hide'))return;
+  while(tourI>=0&&tourI<TOUR.length){const el=document.querySelector(TOUR[tourI].el);if(el&&el.offsetParent!==null)break;tourI+=dir||1}
+  if(tourI<0)tourI=0;if(tourI>=TOUR.length)return endTour();
+  const st=TOUR[tourI],el=document.querySelector(st.el);el.scrollIntoView({block:'center',behavior:'instant'});
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),h=o.querySelector('.thole'),tp=o.querySelector('.ttip'),pad=6;
+    Object.assign(h.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+    const last=tourI===TOUR.length-1||!TOUR.slice(tourI+1).some(x=>{const e=document.querySelector(x.el);return e&&e.offsetParent!==null});
+    tp.innerHTML=`<b>${esc(st.t)}</b><p>${esc(st.x)}</p><div class="tnav"><button data-tour="skip" class="tsk">Skip</button><span>${tourI+1}/${TOUR.length}</span>
+      ${tourI>0?'<button data-tour="back" class="btn">Back</button>':''}<button data-tour="${last?'done':'next'}" class="btn pri">${last?'Done':'Next'}</button></div>`;
+    const below=r.bottom+12+170<innerHeight;tp.style.top=(below?r.bottom+14:Math.max(10,r.top-14-tp.offsetHeight))+'px';
+    tp.style.left=Math.min(Math.max(10,r.left+r.width/2-150),innerWidth-310)+'px'})}
+addEventListener('resize',()=>tourStep(0));
+function maybeTour(){if(load('ca.tour.v1',0)||!signedIn())return;setTimeout(()=>{if($('login').classList.contains('hide')&&$('ov').classList.contains('hide')&&!load('ca.tour.v1',0))startTour()},1200)}
+
 /* feedback (by email) */
 function feedbackSheet(){openOv(`<div class="sheet"><div class="ovt" style="color:inherit;margin:0"><h3>Send feedback</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
   <label for="fbType">About</label><select id="fbType"><option>Suggestion or change request</option><option>Mistake in a note</option><option>Problem with the app</option><option>Payment or subscription</option><option>Other</option></select>
@@ -1296,7 +1367,7 @@ function feedbackSheet(){openOv(`<div class="sheet"><div class="ovt" style="colo
 function requestSheet(){if(!signedIn()){openLogin('Sign in first, then send your request.');return}if(LIVE&&!profileDone()){toast('Add your name and mobile number first');return}
   openOv(`<div class="sheet"><div class="ovt" style="color:inherit;margin:0"><h3>Request a coupon</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
   <p class="muted" style="margin-top:0">Tell us briefly why. Each request is read personally; if approved, the code appears here in Account.</p>
-  <label for="rqScope">For</label><select id="rqScope">${Object.keys(CFG.plans).map(p=>`<option value="${p}" ${p==='combo'?'selected':''}>${esc(CFG.plans[p].label)}</option>`).join('')}</select>
+  <label for="rqScope">For</label><select id="rqScope">${Object.keys(SCOPES).map(p=>`<option value="${p}">${esc(SCOPES[p])}</option>`).join('')}</select>
   <label for="rqWhy">Reason</label><textarea id="rqWhy" style="min-height:110px" maxlength="1000" placeholder="At least a sentence or two"></textarea>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="rqSend">Send request</button></div></div>`);
   $('rqSend').onclick=async()=>{const reason=$('rqWhy').value.trim(),scope=$('rqScope').value;if(reason.length<10){toast('Please write at least a sentence');return}
@@ -1323,6 +1394,7 @@ async function decideRequest(id,what){
   if(what==='decline'){if(LIVE){const {error}=await sb.from('coupon_requests').update({status:'declined',decided_at:new Date().toISOString()}).eq('id',id);if(error){toast('Could not update');return}}
     else{r.status='declined';save('ca.reqs.v1',list)}toast('Request declined');renderReqList();updateReqBadge();return}
   const kind=$('rqKind').value,code='REQ-'+rcode(6),c={code,kind,scope:r.scope,max_uses:1,note:'Request from '+(r.name||r.phone||'user')};
+  if(kind==='discount'&&r.scope!=='ca'){toast('Discounts work only on the CA monthly plan. Approve as free access.');return}
   if(kind==='free'){c.days=+$('rqDays').value||30}else{c.price=+$('rqPrice').value;if(!(c.price>0&&c.price<CFG.plans[r.scope].price)){toast(`Enter a price below ${inr(CFG.plans[r.scope].price)}`);return}
     if(LIVE){c.plan_id=($('rqPlan').value||'').trim();if(!/^plan_/.test(c.plan_id)){toast('Paste the Razorpay plan ID for that price');return}}}
   if(LIVE){let q=await sb.from('coupons').insert(c);if(q.error){toast('Could not create the coupon');return}
@@ -1335,7 +1407,7 @@ async function listCps(){if(!LIVE)return demoCps();const {data}=await sb.from('c
 function cpAdminCard(){return `<div class="card adm"><h2>Coupons</h2>
   <div class="row"><div style="flex:1 1 150px"><label for="cCode">Code</label><input id="cCode" autocapitalize="characters" placeholder="e.g. RAVI-FREE"></div><button class="btn" id="cGen" style="align-self:flex-end">Generate</button></div>
   <div class="row"><div style="flex:1 1 140px"><label for="cKind">Type</label><select id="cKind"><option value="free">Free access</option><option value="discount">Discount</option></select></div>
-  <div style="flex:1 1 140px"><label for="cScope">Applies to</label><select id="cScope">${Object.keys(CFG.plans).map(p=>`<option value="${p}" ${p==='combo'?'selected':''}>${esc(CFG.plans[p].label)}</option>`).join('')}</select></div></div>
+  <div style="flex:1 1 140px"><label for="cScope">Applies to</label><select id="cScope">${Object.keys(SCOPES).map(p=>`<option value="${p}">${esc(SCOPES[p])}</option>`).join('')}</select></div></div>
   <div class="row"><div style="flex:1 1 110px" id="cDaysW"><label for="cDays">Free days</label><input id="cDays" type="number" min="1" value="30" inputmode="numeric"></div>
   <div style="flex:1 1 110px" class="hide" id="cPriceW"><label for="cPrice">Price / month (₹)</label><input id="cPrice" type="number" min="1" value="799" inputmode="numeric"></div>
   <div style="flex:1 1 110px"><label for="cMax">Max uses (blank = no limit)</label><input id="cMax" type="number" min="1" value="1" inputmode="numeric"></div></div>
@@ -1350,6 +1422,7 @@ async function addCoupon(){const code=$('cCode').value.trim().toUpperCase().repl
   if(!/^[A-Z0-9-]{4,20}$/.test(code)){toast('Code: 4 to 20 letters, digits or dashes');return}
   const c={code,kind,scope,days:kind==='free'?+$('cDays').value||30:null,price:kind==='discount'?+$('cPrice').value:null,
     max_uses:$('cMax').value?+$('cMax').value:null,expires_at:$('cExp').value||null,note:$('cNote').value.trim()};
+  if(kind==='discount'&&scope!=='ca'){toast('Discounts work only on the CA monthly plan. Use free access for SMT.');return}
   if(kind==='discount'&&!(c.price>0&&c.price<CFG.plans[scope].price)){toast(`Discount price must be below ${inr(CFG.plans[scope].price)}`);return}
   if(LIVE){c.plan_id=kind==='discount'?$('cPlan').value.trim():null;if(kind==='discount'&&!/^plan_/.test(c.plan_id)){toast('Paste the Razorpay plan ID for this price');return}
     const {error}=await sb.from('coupons').insert(c);if(error){toast(/duplicate/.test(error.message)?'That code already exists':'Could not create');return}}
@@ -1370,6 +1443,7 @@ async function doTrace(){const code=$('tCode').value.trim().toUpperCase().replac
 const acctClick=async e=>{const t=e.target;
   const ad=t.closest('[data-adm]');if(ad){admTab=ad.dataset.adm;renderAdmin();return}
   if(t.closest('#fbBtn')){feedbackSheet();return}
+  if(t.closest('#aTour')){startTour();return}
   if(t.closest('#pbOn')){pushOn();return}
   if(t.closest('#pbOff')){pushOff();return}
   if(t.closest('#pbTest')){pushTestLocal();return}
@@ -1523,7 +1597,7 @@ function openLogin(msg){const L=$('login');
   L.classList.remove('hide');document.body.style.overflow='hidden';
   clearInterval(qT);if(!msg)qT=setInterval(()=>{const q=$('lgq');if(!q){clearInterval(qT);return}q.classList.add('fade');setTimeout(()=>{qi++;q.textContent=QUIPS[qi%QUIPS.length];q.classList.remove('fade')},350)},4200);
   setTimeout(()=>{const f=$(LIVE?'lgEmail':'lgName');if(f&&matchMedia('(min-width:700px)').matches)f.focus()},50)}
-function closeLogin(){$('login').classList.add('hide');$('login').innerHTML='';clearInterval(qT);if(ov.classList.contains('hide'))document.body.style.overflow=''}
+function closeLogin(){setTimeout(maybeTour,300);$('login').classList.add('hide');$('login').innerHTML='';clearInterval(qT);if(ov.classList.contains('hide'))document.body.style.overflow=''}
 $('login').addEventListener('click',async e=>{
   if(e.target.closest('#lgSkip')){save(NK.skip,true);closeLogin();return}
   const lm=e.target.closest('[data-lm]');if(lm){const pw=lm.dataset.lm==='pw';lgMode('in');document.querySelectorAll('.lgtabs button').forEach(b=>b.setAttribute('aria-pressed',b===lm));
@@ -1542,7 +1616,7 @@ $('login').addEventListener('click',async e=>{
         if(error){lgErr(/registered|exists/i.test(error.message)?'This email already has an account. Sign in, or tap Forgot password.':'Could not create the account: '+error.message);return}
         if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){lgErr('This email already has an account. Tap "Have an account? Sign in", or use Forgot password to set a password.');return}
         if(data&&data.session){closeLogin();toast('Account created. Welcome!');return}
-        $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Confirm your email: we sent a link to <b>${esc(m)}</b>.<br>Open it once on this phone. After that, sign in with your password. (Check spam too.)</p>`;return}
+        waitConfirm(m,pw);return}
       if(usePw){const pw=$('lgPw').value;if(!pw){lgErr('Enter your password.');return}const b=$('lgGo');b.disabled=true;b.textContent='Signing in...';
         const {error}=await sb.auth.signInWithPassword({email:m,password:pw});b.disabled=false;b.textContent='Sign In';
         if(error){lgErr(/confirm/i.test(error.message)?'Confirm your email first: open the link we sent you.':/invalid/i.test(error.message)?'Wrong email or password. New here? Tap Create account. Signed up with an email link before? Tap Forgot password to set one.':'Could not sign in: '+error.message);return}
@@ -1554,7 +1628,21 @@ $('login').addEventListener('click',async e=>{
     user={name,phone:phone.slice(-10)};save(NK.user,user);closeLogin();renderAcct();loadPosts();renderNotes();toast(`Welcome aboard, ${name.split(' ').slice(-1)[0]}. First note awaits.`)}});
 $('login').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('lgGo').click()}});
 
-let lgSignup=false;
+let lgSignup=false,wcT=null;
+function waitConfirm(m,pw){const f=$('login').querySelector('.lgf');
+  f.innerHTML=`<p class="lgsent">📬 We sent a confirmation link to <b>${esc(m)}</b>. Open it (check spam too).</p>
+    <p class="lgsm" style="margin:6px 0 12px">On iPhone the link may open in Safari or Chrome instead of this app. That's fine: come back here afterwards and this screen continues by itself.</p>
+    <button class="lgbtn" id="wcGo">I've confirmed, continue</button><p class="lgerr hide" id="lgErr" role="alert"></p>
+    <button class="lglink" id="wcBack" style="margin-top:10px">Use a different email</button>`;
+  let tries=0,busy=false;
+  const attempt=async manual=>{if(busy||!$('wcGo'))return;busy=true;const {error}=await sb.auth.signInWithPassword({email:m,password:pw});busy=false;
+    if(!error){clearInterval(wcT);document.removeEventListener('visibilitychange',vis);closeLogin();toast('Email confirmed. Welcome!');return}
+    if(!/confirm/i.test(error.message)){clearInterval(wcT);lgErr('Could not sign in: '+error.message);return}
+    if(manual)lgErr('Not confirmed yet. Open the link in the email first, then tap again.')};
+  const vis=()=>{if(document.visibilityState==='visible')attempt(false)};
+  clearInterval(wcT);wcT=setInterval(()=>{if(++tries>120||!$('wcGo')){clearInterval(wcT);return}attempt(false)},5000);
+  document.addEventListener('visibilitychange',vis);
+  $('wcGo').onclick=()=>attempt(true);$('wcBack').onclick=()=>{clearInterval(wcT);document.removeEventListener('visibilitychange',vis);openLogin()}}
 function lgErr(m){const x=$('lgErr');if(!x)return;x.textContent=m||'';x.classList.toggle('hide',!m)}
 function lgMode(m){lgSignup=m==='up';if(!$('lgPw2Box'))return;$('lgPw2Box').classList.toggle('hide',!lgSignup);lgErr('');
   $('lgGo').textContent=lgSignup?'Create account':'Sign In';$('lgNew').textContent=lgSignup?'Have an account? Sign in':'Create account';$('lgForgot').classList.toggle('hide',lgSignup);
@@ -1571,12 +1659,17 @@ function setPasswordSheet(){openOv(`<div class="sheet"><h3 style="margin-top:0">
   <div class="row" style="margin-top:12px"><button class="btn pri" id="npwGo">Save password</button><button class="btn" data-x>Cancel</button></div></div>`);
   $('npwGo').onclick=async()=>{const pw=$('npw').value;if(pw.length<8){toast('At least 8 characters');return}if(pw!==$('npw2').value){toast('The two passwords do not match');return}
     const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Could not save: '+error.message);return}closeOv();toast('Password set')}}
+function eyeify(root){(root||document).querySelectorAll('input[type=password]:not([data-eye])').forEach(i=>{i.dataset.eye=1;
+  const w=document.createElement('span');w.className='pwwrap';i.parentNode.insertBefore(w,i);w.appendChild(i);
+  const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Show password');b.textContent='👁';
+  b.onclick=()=>{const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'🙈':'👁';b.setAttribute('aria-label',show?'Hide password':'Show password');i.focus()};w.appendChild(b)})}
+new MutationObserver(()=>eyeify()).observe(document.body,{childList:true,subtree:true});
 async function caBoot(){
   if(LIVE){try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
       sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);await fetchProfile();
       sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(openPwReset,0);return}if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();renderAcct();loadNotes();loadPosts()},0)});queueSync()}catch(e){toast('Could not reach the server')}}
   renderAcct();loadNotes();loadPosts();
-  if(!signedIn()&&!load(NK.skip,false))openLogin()}
+  if(!signedIn()&&!load(NK.skip,false))openLogin();else maybeTour()}
 
 /* ---------- boot ---------- */
 renderCd();caBoot();show(location.hash.slice(1)||'notes');
