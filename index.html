@@ -92,7 +92,7 @@ nav button[aria-current=page]{color:var(--navy);font-weight:700}
 .wm{position:relative;border-radius:10px;overflow:hidden;background:#fff;-webkit-user-select:none;user-select:none}
 .wm img{display:block;width:100%;height:auto;-webkit-touch-callout:none;pointer-events:none}
 .wm .wl{position:absolute;inset:-20%;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-24deg);pointer-events:none}
-.wm .wl span{color:rgba(20,26,38,.13);font-weight:800;font-size:15px;padding:26px 18px;white-space:nowrap}
+.wm .wl span{color:rgba(20,26,38,.07);font-weight:700;font-size:13px;padding:60px 40px;white-space:nowrap;letter-spacing:.06em}
 .angle{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:12px;border-left:6px solid #C00000}
 .angle h4{margin:0 0 8px;color:var(--red);font-size:15px}
 .angle ol{margin:0 0 10px;padding-left:20px}.angle li{margin-bottom:6px}
@@ -195,11 +195,18 @@ ol.steps{padding-left:20px;margin:6px 0 12px;font-size:14.5px}ol.steps li{margin
 html{touch-action:manipulation}
 .pwwrap{position:relative;display:block}.pwwrap input{padding-right:48px}.pwwrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;width:40px;height:40px;cursor:pointer;color:inherit}
 .tpchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tpchips .chip{border:1px solid var(--line);background:var(--tint);border-radius:99px;padding:6px 12px;font-size:13.5px;color:var(--ink)}
-#tour{position:fixed;inset:0;z-index:90}#tour.hide{display:none}#tour .thole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,15,30,.72);transition:all .25s;pointer-events:none}
-#tour .ttip{position:fixed;width:300px;max-width:calc(100vw - 20px);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#tour{position:fixed;inset:0;z-index:90}#tour.hide{display:none}#tour .thole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(238,242,248,.84);outline:3px solid #F4B400;outline-offset:2px;transition:all .25s;pointer-events:none}
+#tour .ttip{position:fixed;width:300px;max-width:calc(100vw - 20px);background:#fff;color:#141A26;border:1px solid #D5DCE8;border-radius:14px;padding:14px 14px 10px;box-shadow:0 12px 32px rgba(31,56,100,.28)}
+#tour .ttip b{color:#1F3864}#tour .tnav span,#tour .tsk{color:#5B6478}
 #tour .ttip b{font-size:16px}#tour .ttip p{margin:6px 0 10px;font-size:14.5px;line-height:1.45}
 #tour .tnav{display:flex;align-items:center;gap:8px}#tour .tnav span{flex:1;text-align:right;font-size:12.5px;color:var(--mut)}#tour .tnav .btn{min-height:38px;padding:0 14px}
 #tour .tsk{border:0;background:none;color:var(--mut);font-size:14px;padding:6px 2px}
+.morebtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;border:1px solid var(--line);background:var(--tint);border-radius:12px;padding:12px;color:var(--ink)}
+.morebtn span{font-size:22px}.morebtn div{flex:1}.morebtn small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.morebtn i{font-style:normal;font-size:22px;color:var(--mut)}
+.back{border:0;background:none;color:var(--navy);font-weight:700;font-size:16px;padding:6px 0;margin-bottom:4px}.pgh{margin:0 0 12px;font-size:20px}
+#lgTargets summary{cursor:pointer;min-height:32px}.sub1{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.sub1 h3{margin:0 0 6px;font-size:16px}
+#updBar{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:10px;align-items:center;background:#1F3864;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#updBar.hide{display:none}#updBar p{margin:0;flex:1;font-size:14px}#updBar .btn{min-height:36px;padding:0 14px;background:#F4B400;color:#141A26;border:0}#updBar .nx{border:0;background:none;color:#fff;font-size:16px}
 .myreq{margin-top:10px;display:grid;gap:8px;font-size:14px}.myreq>div{background:var(--tint);border-radius:10px;padding:8px 10px}.myreq .btn{min-height:34px;padding:0 12px;margin-left:6px}
 .rq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.rq p{margin:8px 0;font-size:14.5px}.rq.declined,.rq.approved{opacity:.7}
 .admgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -358,6 +365,17 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 .del{border:0;background:none;min-width:44px;min-height:44px;color:var(--mut);font-size:20px}
 </style>
 <section id="v-log" class="hide">
+  <details class="card" id="lgTargets"><summary><h2 style="display:inline">🎯 Your exam and targets</h2> <span class="muted">(tap to open)</span></summary>
+  <div class="sub1"><h3>Your exam</h3>
+    <label for="xDate">Exam date (first paper)</label><input id="xDate" type="date">
+    <label for="xDaily">Daily study target (hours)</label><input id="xDaily" type="number" min="1" max="18" step="0.5" inputmode="decimal"></div>
+  <div class="sub1"><h3>Daily hours per subject</h3>
+    <p class="muted" style="margin-top:0">Hours for a normal study day. The timer counts down against them.</p>
+    <div id="dTg"></div><p class="muted" id="dTgInfo" style="margin:8px 0 0"></p>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="dTgSave">Save daily hours</button><button class="btn hide" id="dTgOff">Stop repeating</button></div></div>
+  <div class="sub1"><h3>Weekly target per subject (hours)</h3><div id="tgts"></div>
+    <p class="muted">Defaults split 66 hours a week: 11 a day, six days, Sunday off. Used for the Analysis bars.</p></div>
+  </details>
   <div class="card"><h2>Add time manually</h2>
     <div class="row"><div style="flex:1 1 140px"><label for="mSub">Subject</label><select id="mSub"></select></div>
     <div style="flex:1 1 140px"><label for="mDate">Date</label><input id="mDate" type="date"></div>
@@ -365,6 +383,10 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
     <label for="mNote">Note (optional)</label><input id="mNote" maxlength="120">
     <div class="row" style="margin-top:12px"><button class="btn pri" id="mAdd">Add to log</button></div></div>
   <div id="logList"></div>
+  <div class="card"><h2>Backup</h2>
+    <p class="muted" style="margin-top:0">Your log lives only on this device. Export it at least once a month, and import it on a new phone.</p>
+    <div class="row"><button class="btn pri" id="exp">Export CSV</button><label class="btn" style="margin:0;display:inline-flex;align-items:center;color:inherit;font-size:16px">Import CSV<input id="imp" type="file" accept=".csv,text/csv" class="hide"></label></div>
+    <div class="row" style="margin-top:14px"><button class="btn red" id="wipe">Delete all data</button></div></div>
 </section>
 
 <!-- STATS -->
@@ -395,19 +417,6 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 </section>
 <section id="v-set" class="hide">
   <div id="acct"></div>
-  <div class="card"><h2>Your exam</h2>
-    <label for="xDate">Exam date (first paper)</label><input id="xDate" type="date">
-    <label for="xDaily">Daily study target (hours)</label><input id="xDaily" type="number" min="1" max="18" step="0.5" inputmode="decimal"></div>
-  <div class="card"><h2>Daily hours per subject</h2>
-    <p class="muted" style="margin-top:0">Hours for a normal study day. The timer counts down against them.</p>
-    <div id="dTg"></div><p class="muted" id="dTgInfo" style="margin:8px 0 0"></p>
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="dTgSave">Save daily hours</button><button class="btn hide" id="dTgOff">Stop repeating</button></div></div>
-  <div class="card"><h2>Weekly target per subject (hours)</h2><div id="tgts"></div>
-    <p class="muted">Defaults split 66 hours a week: 11 a day, six days, Sunday off. Used for the Analysis bars.</p></div>
-  <div class="card"><h2>Backup</h2>
-    <p class="muted" style="margin-top:0">Your log lives only on this device. Export it at least once a month, and import it on a new phone.</p>
-    <div class="row"><button class="btn pri" id="exp">Export CSV</button><label class="btn" style="margin:0;display:inline-flex;align-items:center;color:inherit;font-size:16px">Import CSV<input id="imp" type="file" accept=".csv,text/csv" class="hide"></label></div>
-    <div class="row" style="margin-top:14px"><button class="btn red" id="wipe">Delete all data</button></div></div>
   <p class="muted" style="text-align:center">Competitive: 2027 Batch · <span id="appVer"></span> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></p>
 </section>
 </main>
@@ -504,7 +513,7 @@ function show(v){if(!VIEWS.includes(v))v='notes';if(v==='admin'&&!(typeof isAdmi
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   setTimeout(renderHeader,0);
-  ({notes:renderNotes,today:renderToday,plan:renderPlan,log:renderLog,stats:()=>{renderStats();renderLB()},admin:renderAdmin,set:()=>{renderSet();renderAcct()}})[v]();enhanceDates($('v-'+v));window.scrollTo(0,0)}
+  ({notes:renderNotes,today:renderToday,plan:renderPlan,log:()=>{renderSet();renderLog()},stats:()=>{renderStats();renderLB()},admin:renderAdmin,set:()=>{renderSet();renderAcct()}})[v]();enhanceDates($('v-'+v));window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v==='notes'?'':b.dataset.v;show(b.dataset.v)}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'notes'));
 
@@ -512,7 +521,7 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'notes'));
 function renderCd(){const e=$('cd');if(!settings.exam){e.textContent='Set date';return}
   const n=Math.round((parseD(settings.exam)-today())/864e5);e.textContent=n>0?`D-${n}`:n===0?'D-Day!':'Exam done'}
 $('cd').addEventListener('click',()=>{location.hash='plan';show('plan')});
-$('hAcct').addEventListener('click',()=>{location.hash='set';show('set')});
+$('hAcct').addEventListener('click',()=>{acctMore=false;location.hash='set';show('set')});
 function renderHeader(){$('hDate').textContent=today().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   const nm=(typeof myName==='function'&&signedIn())?(myName()||contact()||'').trim():'';const ini=nm?nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join(''):'';
   $('hIni').innerHTML=ini?esc(ini):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
@@ -785,7 +794,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v6';
+const APP_VERSION='v7';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -891,10 +900,10 @@ function onceCard(p,best){const P=CFG.once[p],off=P.mrp?Math.round((1-P.price/P.
     <div class="pp"><b>${inr(P.price)}</b><span>once</span>${P.mrp?`<s>${inr(P.mrp)}</s>`:''}</div>
     <div class="psub">Till ${sdY(CFG.pass.until)}, all ${P.grp?esc(P.grp)+' ':''}notes</div>
     ${CFG.prelaunch?`<button class="btn" disabled aria-disabled="true" style="opacity:.75">Opens ${esc(CFG.launchLabel)}</button>`:`<button class="btn ${best?'red':'pri'}" data-plan="${p}" aria-label="Buy ${esc(P.label)} for ${inr(P.price)}">Buy</button>`}</div>`}
-function planPicker(focus){const out=[],ca=[],smt=[];if(CFG.pass&&!hasPass())out.push(passCard());
-  if(!caOn())ca.push(planCard('ca',false));
-  if(!smtAll()){smt.push(onceCard('smtall',true));['smt1','smt2','smt3'].forEach(p=>{if(CFG.once[p]&&!precisOwned(CFG.once[p].grp))smt.push(onceCard(p,false))})}
-  out.push(...(focus==='SMT'?[...smt,...ca]:[...ca,...smt]));
+function planPicker(focus){const out=[];
+  if(!caOn())out.push(planCard('ca',false));
+  if(!smtAll()){['smt1','smt2','smt3'].forEach(p=>{if(CFG.once[p]&&!precisOwned(CFG.once[p].grp))out.push(onceCard(p,false))});out.push(onceCard('smtall',true))}
+  if(CFG.pass&&!hasPass())out.push(passCard());
   return `<div class="plans">${out.join('')}</div><p class="muted plnote">CA is monthly: each payment unlocks that month's notes. SMT is paid once and stays open till ${sdY(CFG.pass.until)}. The full course unlocks everything.</p>`}
 function couponBox(id){return `<div class="cpn"><input id="${id}" placeholder="Coupon code" autocapitalize="characters" aria-label="Coupon code"><button class="btn" data-cp="${id}">Apply</button></div>`}
 
@@ -973,7 +982,7 @@ function openOv(html){ov.innerHTML=html;ov.classList.remove('hide');document.bod
 ov.addEventListener('click',e=>{const cp=e.target.closest('[data-cp]');if(cp){applyCoupon($(cp.dataset.cp).value);return}
   const dl=e.target.closest('[data-dl]');if(dl){downloadNote(dl.dataset.dl);return}
   const pl=e.target.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
-  if(e.target.closest('[data-goacct]')){closeOv();location.hash='set';show('set');return}
+  if(e.target.closest('[data-goacct]')){closeOv();acctMore=true;location.hash='set';show('set');return}
   const ed=e.target.closest('[data-editnote]');if(ed){editNote(ed.dataset.editnote);return}
   const dn=e.target.closest('[data-delnote]');if(dn){delNote(dn.dataset.delnote);return}
   if(e.target.closest('#eSave')){saveNoteEdit(e.target.closest('#eSave').dataset.id);return}
@@ -984,10 +993,10 @@ ov.addEventListener('contextmenu',e=>{if(e.target.closest('.wm'))e.preventDefaul
 async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
   if(!canOpen(n)){paywall(n);return}
   let src;try{src=await imgUrl(n)}catch(e){toast('Could not open this note');return}
-  const mark=esc((who()||CFG.appName)+' · '+CFG.appName);
+  const mark=esc(myCode()?'ID '+myCode():CFG.appName);
   openOv(`<div class="ovb"><div class="ovt"><h3>${esc(n.title)}</h3>${n.free?`<button class="dl" data-share="${esc(n.id)}" aria-label="Share this free note">↗ Share</button>`:''}<button id="dlBtn" data-dl="${esc(n.id)}" class="dl" aria-label="Download a watermarked copy">⬇ Download</button><button data-x aria-label="Close">✕</button></div>
     ${isAdmin()?`<div class="admbar"><span>Admin</span><button class="btn" data-editnote="${esc(n.id)}">Edit details</button><button class="btn" data-delnote="${esc(n.id)}">Delete note</button></div>`:''}
-    <div class="wm"><img src="${esc(src)}" alt="${esc(n.title)}" draggable="false"><div class="wl">${Array(60).fill(`<span>${mark}</span>`).join('')}</div></div>
+    <div class="wm"><img src="${esc(src)}" alt="${esc(n.title)}" draggable="false"><div class="wl">${Array(24).fill(`<span>${mark}</span>`).join('')}</div></div>
     <div class="angle"><h4>Exam angle · <span style="color:${PCOL[n.priority]}">${esc(n.priority)}</span> · ${esc(n.subject||'CA')} · ${esc(n.category)} · ${esc(fmtDay(n.date))}</h4>
       ${(n.questions||[]).length?`<b>Likely questions</b><ol>${n.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
       ${n.structure?`<b>Answer structure</b><p style="margin:4px 0 0">${esc(n.structure)}</p>`:''}</div>
@@ -1068,29 +1077,32 @@ async function saveProfile(){const name=$('pName').value.trim(),phone=$('pPhone'
   if(!name||phone.length<10){toast('Enter your name and a 10-digit mobile number');return}
   const {error}=await sb.from('profiles').update({name,phone}).eq('id',prof.id);if(error){console.error('save profile',error);toast('Could not save: '+(error.message||'server error'));return}
   await fetchProfile();renderAcct();renderNotes();toast('Profile saved')}
-function renderAcct(){const a=$('acct');if(!a)return;let h='';
+let acctMore=false;
+function renderAcct(){const a=$('acct');if(!a)return;let h='';if(!signedIn())acctMore=false;
   const prel=CFG.prelaunch?`<div class="prel2">🚀 Subscriptions open on <b>${esc(CFG.launchLabel)}</b>.${signedIn()?' You are signed in, so you are on the early list.':' Sign in now to get first access.'}</div>`:'';
   if(!signedIn()){h=`<div class="card"><h2>Sign in</h2><p class="muted" style="margin-top:0">Sign in to subscribe, use coupons and join the leaderboard.</p><button class="btn pri" id="aOpenLogin">Sign in</button></div>
     <div class="card"><h2>Plans</h2>${prel}${planPicker(curSubj)}</div>`}
+  else if(acctMore){h=`<button class="back" id="aBack">‹ Account</button><h2 class="pgh">⭐ Plans, coupons and more</h2>
+      <div class="card"><h2>Plans ${LIVE?'':'<span class="demo">DEMO</span>'}</h2>${caOn()&&smtAll()?'<p class="muted" style="margin:0">You have everything unlocked. 🎉</p>':prel+planPicker(curSubj)}
+      ${!LIVE&&anySub()?'<div class="row" style="margin-top:12px"><button class="btn" id="aCancel">End subscriptions (demo)</button></div>':''}</div>
+      <div class="card"><h2>Have a coupon?</h2>${couponBox('cpAcct')}${applied?`<p class="muted" style="margin:6px 0 0">Coupon <b>${esc(applied.code)}</b>: ${esc(scopeLabel(applied.scope))} at ${inr(applied.price)} / month at checkout.</p>`:''}</div>
+      <div class="card"><h2>🎁 Invite friends</h2><p class="muted" style="margin-top:0">When a friend joins with your link and subscribes, you get one month free (up to 6 months).</p>
+      <div class="invite"><code id="refLink">${esc(refLink())}</code></div><div class="row"><button class="btn pri" id="refShare">Share link</button><button class="btn" id="refCopy">Copy</button></div><p class="muted" id="refStats" style="margin:8px 0 0"></p></div>
+      <div class="card"><h2>Feedback and requests</h2><p class="muted" style="margin-top:0">Suggest a change, report a mistake in a note, or ask for a coupon if paying is hard right now.</p>
+      <div class="row"><button class="btn pri" id="fbBtn">Send feedback</button><button class="btn" id="rqBtn">Request a coupon</button></div><div id="myReqs"></div></div>
+      <button class="btn" id="aTour" style="width:100%;margin-bottom:8px">🧭 Take the app tour</button>`}
   else{h=`<div class="card"><h2>Your account ${LIVE?'':'<span class="demo">DEMO</span>'}</h2><p style="margin:0 0 8px;line-height:1.45"><b style="font-size:17px">${esc(myName()||'Your name')}</b>${LIVE&&prof&&prof.email?`<br><span class="muted">${esc(prof.email)}</span>`:''}</p>
-      ${myCode()?`<p class="muted" style="margin:0 0 10px">Your ID: <b>${esc(myCode())}</b> (printed on notes you open)</p>`:''}
+      ${myCode()?`<p class="muted" style="margin:0 0 10px">Your ID: <b>${esc(myCode())}</b> (shown on notes you open)</p>`:''}
       <div class="substat">${SUBJS.map(S=>`<div style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${S==='SMT'?(smtAll()?'All precis till '+sdY(CFG.pass.until):smtGroups().filter(precisOwned).join(', ')||'Not bought'):(caOn()?(hasSub(S)?'Active till '+fmtD(untilOf(S)):'Active'):'Not subscribed')}</span></div>`).join('')}</div>
-      ${caOn()&&smtAll()?'':prel+planPicker(curSubj)}
-      ${!LIVE&&anySub()?'<div class="row" style="margin-top:12px"><button class="btn" id="aCancel">End subscriptions (demo)</button></div>':''}
+      <button class="morebtn" id="aMore"><span>⭐</span><div><b>Plans, coupons and more</b><small>Subscribe, apply a coupon, invite friends, feedback, app tour</small></div><i>›</i></button>
       ${!LIVE?`<label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px"><input type="checkbox" id="aAdm" style="width:22px;min-height:22px" ${user.admin?'checked':''}> Show the admin screens (demo)</label>`:''}</div>`;
-    h+=`<div class="card"><h2>Have a coupon?</h2>${couponBox('cpAcct')}${applied?`<p class="muted" style="margin:6px 0 0">Coupon <b>${esc(applied.code)}</b>: ${esc(scopeLabel(applied.scope))} at ${inr(applied.price)} / month at checkout.</p>`:''}</div>`;
     if(LIVE&&!profileDone())h=profileCard()+h;
     h+=`<div class="card"><h2>🔔 Notifications</h2><div id="pushBox"><p class="muted">Checking...</p></div></div>`;
-    if(signedIn())h+=`<div class="card"><h2>🎁 Invite friends</h2><p class="muted" style="margin-top:0">When a friend joins with your link and subscribes, you get one month free (up to 6 months).</p>
-      <div class="invite"><code id="refLink">${esc(refLink())}</code></div><div class="row"><button class="btn pri" id="refShare">Share link</button><button class="btn" id="refCopy">Copy</button></div><p class="muted" id="refStats" style="margin:8px 0 0"></p></div>`;
-    h+=`<div class="card"><h2>Feedback and requests</h2><p class="muted" style="margin-top:0">Suggest a change, report a mistake in a note, or ask for a coupon if paying is hard right now.</p>
-      <div class="row"><button class="btn pri" id="fbBtn">Send feedback</button><button class="btn" id="rqBtn">Request a coupon</button></div><div id="myReqs"></div></div>`;
-    if(isAdmin())h+=`<div class="card"><h2>Admin</h2><p class="muted" style="margin-top:0">Uploads, Mentor's Desk, coupons and numbers are in the Admin tab.</p><button class="btn pri" data-goadmin="1">Open Admin</button></div>`;
-    h+=`<button class="btn" id="aTour" style="width:100%;margin-bottom:8px">🧭 Take the app tour</button>`;
-    if(LIVE)h+=`<button class="btn" id="aPw" style="width:100%;margin-bottom:8px">Set or change password</button>`;
+    h+=`<div class="card"><h2>📱 App</h2><p style="margin:0 0 10px">Version <b>${esc(APP_VERSION)}</b> <span class="muted" id="updInfo"></span></p><button class="btn" id="aUpd">Check for updates</button></div>`;
+    if(LIVE)h+=`<button class="btn" id="aPw" style="width:100%;margin-bottom:8px">Change password</button>`;
     h+=`<button class="signout" id="aOut">Sign out</button>`}
   if(CFG.supportEmail)h+=`<p class="muted" style="text-align:center">Help: ${esc(CFG.supportEmail)}</p>`;
-  a.innerHTML=h;updateNav();if(signedIn()){renderMyReqs();renderRefStats()}renderPushBox();if(isAdmin()&&!$('v-admin').classList.contains('hide'))renderAdmin()}
+  a.innerHTML=h;updateNav();if(signedIn()&&acctMore){renderMyReqs();renderRefStats()}renderPushBox();if(isAdmin()&&!$('v-admin').classList.contains('hide'))renderAdmin()}
 function updateNav(){const b=document.querySelector('nav [data-v="admin"]');if(!b)return;const on=isAdmin();b.classList.toggle('hide',!on);$('nav').style.gridTemplateColumns=`repeat(${on?6:5},1fr)`;renderHeader();
   const v=$('appVer');if(v)v.textContent='Version '+APP_VERSION;if(!on&&!$('v-admin').classList.contains('hide')){location.hash='set';show('set')}}
 let admTab='stats';
@@ -1324,25 +1336,44 @@ async function shareNote(id){const n=NOTES.find(x=>x.id===id);if(!n||!n.free)ret
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='competitive-note.jpg';document.body.appendChild(a);a.click();a.remove();toast('Image saved. Share it from your gallery.')}
   catch(e){console.error('share',e);toast('Could not make the image')}}
 
+/* ---------- app updates ---------- */
+const WHATSNEW='Tidier Account, targets moved to Log, lighter watermark, and a clearer tour.';
+(function(){const last=load('ca.ver.v1','');if(last&&last!==APP_VERSION)setTimeout(()=>showUpdBar(`✨ Updated to ${APP_VERSION}. ${WHATSNEW}`,false),1500);save('ca.ver.v1',APP_VERSION)})();
+function showUpdBar(msg,reload){let b=$('updBar');if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
+  b.innerHTML=`<p>${esc(msg)}</p>${reload?'<button class="btn pri" id="updNow">Update now</button>':''}<button class="nx" id="updX" aria-label="Dismiss">✕</button>`;b.classList.remove('hide');
+  $('updX').onclick=()=>b.classList.add('hide');if(reload)$('updNow').onclick=()=>applyUpdate()}
+async function applyUpdate(){try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}
+async function checkUpdate(manual){const info=$('updInfo');if(manual&&info)info.textContent='checking...';
+  try{const t=await (await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_VERSION='([^']+)'/),latest=m&&m[1];
+    if(latest&&latest!==APP_VERSION){if(info)info.textContent=`· ${latest} is available`;showUpdBar(`A new version (${latest}) is ready.`,true);return true}
+    if(manual){if(info)info.textContent='· up to date';toast('You have the latest version')}}
+  catch(e){if(manual){if(info)info.textContent='';toast('Could not check. Are you online?')}}return false}
+setTimeout(()=>checkUpdate(false),4000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(checkUpdate.t||0)>30*6e4){checkUpdate.t=Date.now();checkUpdate(false)}});
+
 /* ---------- guided tour ---------- */
 const TOUR=[
   {v:'notes',el:'#nSubj',t:'Your subjects',x:'CA is monthly. SMT is bought per precis or all three at once. 🔓 means open for you, 🔒 means locked.'},
   {v:'notes',el:'#nTabs [data-t="mentor"]',t:"Mentor's Desk",x:'Messages from your mentor: P1 lists, corrections and strategy. A red number means something new.'},
   {v:'notes',el:'#nPri',t:'Filters',x:'Filter by topic and priority. P1 is must-know, P2 should-know, P3 good-to-know. ★ Saved keeps your favourites.'},
-  {v:'notes',el:'#nList .nc',t:'Open a note',x:'Inside: Mark as read, and it comes back for revision after 3, 10 and 30 days. Download gives a copy with your name on it.'},
+  {v:'notes',el:'#nList .nc',t:'Open a note',x:'Inside: Mark as read, and it comes back for revision after 3, 10 and 30 days. Download gives a personal copy.'},
   {v:'notes',el:'#pushNudge .nudge',t:'Notifications',x:'Turn these on to get an alert the moment a new note is up. Also in Account.'},
-  {v:'notes',el:'nav [data-v="today"]',t:'Today',x:'Start the study timer for a subject, pause it, and see which notes are due for revision.'},
-  {v:'notes',el:'nav [data-v="plan"]',t:'Plan',x:'Enter your exam dates and weekly hours; the app builds your study calendar.'},
-  {v:'notes',el:'nav [data-v="stats"]',t:'Analysis and leaderboard',x:'Your hours by subject and day, and the leaderboard: pick an alias to join.'},
+  {v:'today',el:'#subs',t:'Study timer: free',x:'Free for everyone. Tap a subject to start, pause any time, and stop to save it with the topic you studied.'},
+  {v:'plan',el:'#pDates',t:'Study plan: free',x:'Also free. Enter your exam dates and hours; the app builds your day-by-day plan.'},
+  {v:'log',el:'#lgTargets',t:'Log and targets',x:'Every session lands here. Your exam date and daily and weekly targets are at the top.'},
+  {v:'stats',el:'#lb',t:'Leaderboard',x:'Join with an alias to compare study hours with other aspirants. Your hours by subject are below it.'},
   {v:'notes',el:'#cd',t:'Days to the exam',x:'Your countdown. Tap it to open your plan.'},
-  {v:'notes',el:'#hAcct',t:'Account',x:'Plans, 🔔 notifications, invite friends, feedback and coupons. You can replay this tour from Account.'}];
+  {v:'notes',el:'#hAcct',t:'Account',x:'Notifications, app version and password. Plans, coupons and invites are under "Plans, coupons and more".'}];
 let tourI=0;
 function startTour(){tourI=0;let o=$('tour');if(!o){o=document.createElement('div');o.id='tour';o.innerHTML='<div class="thole"></div><div class="ttip" role="dialog" aria-live="polite"></div>';document.body.appendChild(o);
   o.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;const a=b.dataset.tour;if(a==='skip'||a==='done')return endTour();tourI+=a==='next'?1:-1;tourStep(a==='next'?1:-1)})}
   o.classList.remove('hide');if(location.hash!=='#notes'){location.hash='notes';show('notes')}setTimeout(()=>tourStep(1),250)}
-function endTour(){const o=$('tour');if(o)o.classList.add('hide');save('ca.tour.v1',1)}
+function endTour(){const o=$('tour');if(o)o.classList.add('hide');save('ca.tour.v1',1);if(location.hash!=='#notes'){location.hash='notes';show('notes')}}
+const curView=()=>{const v=document.querySelector('main>section:not(.hide)');return v?v.id.slice(2):''};
 function tourStep(dir){const o=$('tour');if(!o||o.classList.contains('hide'))return;
-  while(tourI>=0&&tourI<TOUR.length){const el=document.querySelector(TOUR[tourI].el);if(el&&el.offsetParent!==null)break;tourI+=dir||1}
+  const go=v=>{if(curView()!==v){location.hash=v;show(v)}};
+  while(tourI>=0&&tourI<TOUR.length){go(TOUR[tourI].v);const el=document.querySelector(TOUR[tourI].el);if(el&&el.offsetParent!==null)break;tourI+=dir||1}
   if(tourI<0)tourI=0;if(tourI>=TOUR.length)return endTour();
   const st=TOUR[tourI],el=document.querySelector(st.el);el.scrollIntoView({block:'center',behavior:'instant'});
   requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),h=o.querySelector('.thole'),tp=o.querySelector('.ttip'),pad=6;
@@ -1444,6 +1475,9 @@ const acctClick=async e=>{const t=e.target;
   const ad=t.closest('[data-adm]');if(ad){admTab=ad.dataset.adm;renderAdmin();return}
   if(t.closest('#fbBtn')){feedbackSheet();return}
   if(t.closest('#aTour')){startTour();return}
+  if(t.closest('#aMore')){acctMore=true;renderAcct();scrollTo(0,0);return}
+  if(t.closest('#aBack')){acctMore=false;renderAcct();scrollTo(0,0);return}
+  if(t.closest('#aUpd')){checkUpdate(true);return}
   if(t.closest('#pbOn')){pushOn();return}
   if(t.closest('#pbOff')){pushOff();return}
   if(t.closest('#pbTest')){pushTestLocal();return}
@@ -1484,13 +1518,13 @@ async function stampNote(n){let blob;
   const u=URL.createObjectURL(blob),img=await loadImg(u);URL.revokeObjectURL(u);
   const W=img.naturalWidth,H=img.naturalHeight,foot=Math.max(44,Math.round(W*.055)),c=document.createElement('canvas');c.width=W;c.height=H+foot;
   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H+foot);g.drawImage(img,0,0);
-  const code=myCode(),line=`${myName()} · ${contact()} · ID ${code}`,fs=Math.max(14,Math.round(W*.024));
+  const code=myCode(),line=`ID ${code}`,fs=Math.max(14,Math.round(W*.022));
   g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.translate(W/2,H/2);g.rotate(-24*Math.PI/180);
-  g.font=`800 ${fs}px Inter,system-ui,sans-serif`;g.fillStyle='rgba(20,26,38,.13)';
-  const tw=g.measureText(line).width+fs*3,D=Math.hypot(W,H);let r=0;
-  for(let y=-D/2;y<D/2;y+=fs*4.2,r++)for(let x=-D/2-(r%2)*tw/2;x<D/2;x+=tw)g.fillText(line,x,y);g.restore();
+  g.font=`700 ${fs}px Inter,system-ui,sans-serif`;g.fillStyle='rgba(20,26,38,.08)';
+  const tw=g.measureText(line).width+fs*8,D=Math.hypot(W,H);let r=0;
+  for(let y=-D/2;y<D/2;y+=fs*7,r++)for(let x=-D/2-(r%2)*tw/2;x<D/2;x+=tw)g.fillText(line,x,y);g.restore();
   g.fillStyle='#1F3864';g.fillRect(0,H,W,foot);g.fillStyle='#fff';g.font=`600 ${Math.round(foot*.36)}px Inter,system-ui,sans-serif`;g.textBaseline='middle';
-  let t=`Licensed to ${myName()} (${contact()}) · ID ${code} · ${fmtD(Date.now())} · ${CFG.appName} · Do not share`;
+  let t=`ID ${code} · ${fmtD(Date.now())} · ${CFG.appName} · Personal copy, do not share`;
   while(g.measureText(t).width>W-24&&t.length>20)t=t.slice(0,-2);g.fillText(t,12,H+foot/2);
   return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))}
 async function downloadNote(id){const n=NOTES.find(x=>x.id===id);if(!n||!canOpen(n))return;
@@ -1557,8 +1591,8 @@ const QUIPS=['Current affairs: because the world refuses to pause for your exam.
 let qi=0,qT=null;
 function openLogin(msg){const L=$('login');
   L.innerHTML=`<div class="lgw"><div class="lgtop"><img class="lglogo" src="logo-320.png" alt="Competitive: 2027 Batch"><button class="lgskip" id="lgSkip">Browse first →</button></div>
-    <svg class="lgart" viewBox="0 0 340 150" role="img" aria-label="A study desk under a wall calendar for September 2027 with D-Day circled in red for the Staff Exam: books marked CA, SMT and History topped with a 2027 flag, a steaming chai cup, an alarm clock at 0500, a toy tank on the desk firing at the chai cup, a toy warship sailing under the desk, and a toy fighter jet and two toy drones in the sky">
-      <g transform="rotate(6 293 42)"><rect x="268" y="16" width="50" height="52" rx="5" fill="#E8ECF5"/><path d="M268 30 V21 a5 5 0 0 1 5 -5 h40 a5 5 0 0 1 5 5 V30Z" fill="#C00000"/><rect x="277" y="11" width="3.5" height="9" rx="1.5" fill="#8C96AD"/><rect x="305.5" y="11" width="3.5" height="9" rx="1.5" fill="#8C96AD"/><text x="293" y="26.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Inter,system-ui" letter-spacing=".04em">SEP 2027</text><text x="293" y="51" text-anchor="middle" font-size="11" font-weight="900" fill="#1F3864" font-family="Inter,system-ui">D-DAY</text><ellipse cx="293" cy="47" rx="22" ry="10" fill="none" stroke="#C00000" stroke-width="1.8" transform="rotate(-6 293 47)"/><text x="293" y="63" text-anchor="middle" font-size="6.5" font-weight="700" fill="#5B6478" font-family="Inter,system-ui">STAFF EXAM</text></g><path d="M0 128 Q60 112 120 124 T240 118 T340 126 V150 H0Z" fill="rgba(255,255,255,.07)"/>
+    <svg class="lgart" viewBox="0 0 340 150" role="img" aria-label="A study desk under a D-Day wall calendar with 06 Sep 27 circled in red: books marked CA, SMT and History topped with a 2027 flag, a steaming chai cup, an alarm clock at 0500, a toy tank on the desk firing at the chai cup, a toy warship sailing under the desk, and a toy fighter jet and two toy drones in the sky">
+      <g transform="rotate(6 293 42)"><rect x="268" y="16" width="50" height="52" rx="5" fill="#E8ECF5"/><path d="M268 30 V21 a5 5 0 0 1 5 -5 h40 a5 5 0 0 1 5 5 V30Z" fill="#C00000"/><rect x="277" y="11" width="3.5" height="9" rx="1.5" fill="#8C96AD"/><rect x="305.5" y="11" width="3.5" height="9" rx="1.5" fill="#8C96AD"/><text x="293" y="26.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Inter,system-ui" letter-spacing=".06em">D-DAY</text><text x="293" y="52" text-anchor="middle" font-size="17" font-weight="900" fill="#1F3864" font-family="Inter,system-ui">06</text><ellipse cx="293" cy="46.5" rx="14" ry="11.5" fill="none" stroke="#C00000" stroke-width="1.8" transform="rotate(-6 293 46.5)"/><text x="293" y="64" text-anchor="middle" font-size="7" font-weight="800" fill="#5B6478" font-family="Inter,system-ui" letter-spacing=".04em">SEP 27</text></g><path d="M0 128 Q60 112 120 124 T240 118 T340 126 V150 H0Z" fill="rgba(255,255,255,.07)"/>
       <rect x="20" y="126" width="300" height="8" rx="3" fill="#C9A36A"/><rect x="34" y="134" width="8" height="16" fill="#9C7A47"/><rect x="298" y="134" width="8" height="16" fill="#9C7A47"/>
       <rect x="92" y="106" width="96" height="20" rx="3" fill="#C00000"/><text x="140" y="120" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Inter,system-ui">CA</text>
       <rect x="98" y="86" width="86" height="20" rx="3" fill="#1E8449"/><text x="141" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Inter,system-ui">SMT</text>
