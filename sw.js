@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Bump VERSION when index.html or config.js changes.
 // Paid note images in live mode come from signed URLs and are not cached here.
-const VERSION = 'competitive-v9-3';
+const VERSION = 'competitive-v9-4';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));

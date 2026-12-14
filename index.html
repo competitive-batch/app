@@ -243,6 +243,27 @@ html{touch-action:manipulation}
 .howto li.j{display:flex;gap:8px;border-left:0;padding:3px 0;margin:2px 0}.howto li.j .jn{flex:none;font-weight:800;color:var(--navy);min-width:26px}
 .howto li.j.d1{margin-top:9px}.howto li.j.d1:first-child{margin-top:0}.howto li.j.d2{padding-left:18px}.howto li.j.d2 .jn{min-width:30px;font-weight:700}.howto li.j.d3{padding-left:40px}
 .howto li.j b{display:inline;font-size:inherit;color:var(--ink)}
+.exam{margin-top:14px;display:grid;gap:12px}
+.xb{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.xb h5{margin:0;padding:9px 14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#fff;font-weight:800}
+.xb>p,.xb>ul,.xb>div{padding:12px 14px 14px}
+.xq h5{background:#C00000}.xa h5{background:#1F3864}.xk h5{background:#B7791F}
+.jq{margin:0;text-align:justify;hyphens:auto;font-weight:600;font-size:15.5px;line-height:1.5}
+.howto li.j{display:flex;gap:8px;padding:3px 0;margin:2px 0;border:0}.howto li.j p{margin:0;flex:1;text-align:justify;hyphens:auto;line-height:1.5;font-size:15px}
+.howto li.j .jn{flex:none;font-weight:800;color:var(--navy);min-width:26px;font-size:15px;line-height:1.5}
+.howto li.j.d1{margin-top:10px}.howto li.j.d1:first-child{margin-top:0}.howto li.j.d2{padding-left:16px}.howto li.j.d2 .jn{min-width:30px;font-weight:700}.howto li.j.d3{padding-left:38px}
+.howto li.j b{color:var(--ink);font-weight:800}.howto .tb{display:inline-block;width:1.4em}
+.a4card{display:flex;align-items:center;gap:14px;margin:16px 0 6px;background:#fff;color:#141A26;border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.a4ic{position:relative;flex:none;width:52px;height:52px;border-radius:12px;background:#EEF2F8;color:#1F3864;display:flex;align-items:center;justify-content:center}.a4ic svg{width:30px;height:30px}
+.a4ic span{position:absolute;bottom:-4px;right:-6px;background:#C00000;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px}
+.a4tx{flex:1;min-width:0}.a4tx b{display:block;font-size:16px;color:#1F3864}.a4tx small{display:block;color:#5B6478;font-size:13px;margin-top:2px}
+.a4btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;background:#1F3864;color:#fff;font-weight:700;font-size:14.5px;min-height:42px;padding:0 16px}.a4btn svg{width:17px;height:17px}
+.rsw{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0;cursor:pointer;color:var(--ink)}
+.rsw input{position:absolute;opacity:0;width:1px;height:1px}.rsw .trk{flex:none;width:50px;height:30px;border-radius:99px;background:#B8C0CF;position:relative;transition:background .2s}
+.rsw .trk i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.rsw input:checked+.trk{background:#1E8449}.rsw input:checked+.trk i{left:23px}.rsw input:focus-visible+.trk{outline:3px solid #F4B400;outline-offset:2px}
+.rsw .rl b{display:block;font-size:15px}.rsw .rl small{display:block;color:var(--mut);font-size:13px;margin-top:1px}
+.revbar{flex-direction:column;align-items:stretch}
 .myreq{margin-top:10px;display:grid;gap:8px;font-size:14px}.myreq>div{background:var(--tint);border-radius:10px;padding:8px 10px}.myreq .btn{min-height:34px;padding:0 12px;margin-left:6px}
 .rq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.rq p{margin:8px 0;font-size:14.5px}.rq.declined,.rq.approved{opacity:.7}
 .admgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -830,7 +851,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v9.3';
+const APP_VERSION='v9.4';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1043,15 +1064,22 @@ async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
       <h2>${esc(n.title.replace(/\s*[-–]\s*P[123]\s*$/,''))}</h2></div>
     ${isAdmin()?`<div class="admbar"><span>Admin</span><button class="btn" data-editnote="${esc(n.id)}">Edit details</button><button class="btn" data-delnote="${esc(n.id)}">Delete note</button></div>`:''}
     ${srcs.map((src,i)=>`${srcs.length>1?`<div class="pgno">Page ${i+1} of ${srcs.length}</div>`:''}<div class="wm"><img src="${esc(src)}" alt="${esc(n.title)}${srcs.length>1?' page '+(i+1):''}" draggable="false" loading="${i?'lazy':'eager'}"><div class="wl">${Array(24).fill(`<span>${mark}</span>`).join('')}</div></div>`).join('')}
-    ${(n.questions||[]).length||n.structure||(n.tags||[]).length?`<div class="angle"><h4>Exam angle</h4>
-      ${(n.questions||[]).length?`<b class="ah">❓ Likely questions</b><ol>${n.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
-      ${n.structure?`<b class="ah">🧭 How to attempt${/^\s*1\.?\s/.test(n.structure)?' (JSSD)':''}</b><ul class="howto">${n.structure.split(/\n|\s\|\s/).map(x=>x.trim()).filter(Boolean).map(x=>{const j=x.match(/^(\d+(?:\.\d+)*)\.?\s+(.*)$/);
-        if(j){const d=j[1].split('.').length,h=j[2].match(/^([^.:]{2,40})[.:]\s*(.*)$/);return `<li class="j d${Math.min(d,3)}"><span class="jn">${esc(j[1])}${d===1?'.':''}</span><span>${h&&d===1?`<b>${esc(h[1])}.</b> ${esc(h[2])}`:esc(j[2])}</span></li>`}
-        const m=x.match(/^([^:]{2,24}):\s*(.*)$/);return `<li>${m?`<b>${esc(m[1])}</b>${esc(m[2])}`:esc(x)}</li>`}).join('')}</ul>`:''}
-      ${(n.tags||[]).length?`<b class="ah">🔑 Keywords to use</b><div class="kwc">${n.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>`:''}
+    ${examBlock(n)}
     ${psrc?`<div class="pgno">TOPIC PAGE</div><div class="wm"><img src="${esc(psrc)}" alt="${esc(n.title)}: topic page" draggable="false" loading="lazy"><div class="wl">${Array(30).fill(`<span>${mark}</span>`).join('')}</div></div>`:''}
-    ${hasPrint(n)?`<button class="a4cta" data-dl="${esc(n.id)}"><span>🖨️</span><div><b>Download the A4 page</b><small>This whole topic on one printable page</small></div><i>⬇</i></button>`:''}
+    ${hasPrint(n)?`<div class="a4card"><div class="a4ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 16.5h6"/></svg><span>A4</span></div>
+      <div class="a4tx"><b>Topic page</b><small>Printable A4 · stamped with your ID</small></div>
+      <button class="a4btn" data-dl="${esc(n.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</button></div>`:''}
     <div class="revbar" id="revBar">${revBarHtml(n)}</div></div>`)}
+function examBlock(n){const qs=n.questions||[],st=(n.structure||'').trim(),kw=n.tags||[];if(!qs.length&&!st&&!kw.length)return '';
+  const cap=t=>t?t[0].toUpperCase()+t.slice(1):t,title=t=>t.split(' ').map((w,i)=>i===0||w.length>3?cap(w):w).join(' ');
+  const line=x=>{const j=x.match(/^(\d+(?:\.\d+)*)\.?\s+(.*)$/);
+    if(j){const d=j[1].split('.').length,body=j[2],h=body.match(/^([^.:]{2,40})[.:]\s+(.+)$/);
+      return `<li class="j d${Math.min(d,3)}"><span class="jn">${esc(j[1])}${d===1?'.':''}</span><p>${h?`<b>${esc(d===1?h[1]:title(h[1]))}.</b><span class="tb"></span>${esc(cap(h[2]))}`:d===1&&/^[^.]{2,40}\.?$/.test(body)?`<b>${esc(body.replace(/\.$/,''))}.</b>`:esc(body)}</p></li>`}
+    const m=x.match(/^([^:]{2,24}):\s*(.*)$/);return `<li class="j d1"><p>${m?`<b>${esc(m[1])}.</b><span class="tb"></span>${esc(cap(m[2]))}`:esc(x)}</p></li>`};
+  return `<div class="exam">
+    ${qs.length?`<section class="xb xq"><h5>Likely question</h5>${qs.map(q=>`<p class="jq">${esc(q)}</p>`).join('')}</section>`:''}
+    ${st?`<section class="xb xa"><h5>How to attempt</h5><ul class="howto">${st.split(/\n|\s\|\s/).map(x=>x.trim()).filter(Boolean).map(line).join('')}</ul></section>`:''}
+    ${kw.length?`<section class="xb xk"><h5>Keywords to use</h5><div class="kwc">${kw.map(t=>`<span>${esc(t)}</span>`).join('')}</div></section>`:''}</div>`}
 function paywall(n,S){S=S||(n&&n.subject)||curSubj;
   openOv(`<div class="sheet"><div class="ovt" style="color:inherit;margin:0"><h3>🔒 ${esc(n?n.title:S+' subscribers')}</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
     <p class="muted" style="margin-top:4px">${n?(hasSub(S)?`This ${esc(S)} note is from ${parseD(n.date).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}, a month your plan does not cover. The full course unlocks every month.`:`${S==='SMT'?`This note is in ${esc(noteGrp(n)||'SMT')}.`:`This is a ${esc(S)} subscriber note.`}`):`This is for ${esc(S)} subscribers.`} Plans and coupons are in Account.</p>
@@ -1279,11 +1307,15 @@ const revAll=()=>load(REVK,{});
 const revIsDue=id=>{const r=revAll()[id];return !!(r&&r.due&&r.due<=dkey(today()))};
 const revDue=S=>{const R=revAll(),t=dkey(today());return Object.keys(R).filter(id=>R[id].due&&R[id].due<=t&&(!S||(R[id].subj||'CA')===S)&&NOTES.some(n=>n.id===id&&canOpen(n)))};
 function revBadge(id){const r=revAll()[id];if(!r)return'';return revIsDue(id)?'<span class="tg2 rv">↻ revise</span>':'<span class="tg2 rd">✓ read</span>'}
-function revBarHtml(n){const r=revAll()[n.id],t=dkey(today());
-  if(!r)return `<button class="btn pri" data-rev="${esc(n.id)}">✓ Mark as read</button><span class="muted">It comes back for revision in 3, 10 and 30 days.</span>`;
-  if(!r.due)return `<span class="revdone">✓ Revised ${REVGAP.length} times. This one is in long-term memory.</span>`;
-  if(r.due<=t)return `<button class="btn pri" data-rev="${esc(n.id)}">↻ Revised (${r.s+1} of ${REVGAP.length})</button><span class="muted">Read it once more, then tap.</span>`;
-  return `<span class="muted">✓ Read. Next revision on <b>${esc(fmtDay(r.due))}</b>.</span>`}
+function revBarHtml(n){const r=revAll()[n.id],t=dkey(today()),id=esc(n.id);
+  const sw=(on,act,label,sub)=>`<label class="rsw"><input type="checkbox" ${on?'checked':''} data-revsw="${act}" data-id="${id}"><span class="trk"><i></i></span><span class="rl"><b>${label}</b><small>${sub}</small></span></label>`;
+  if(!r)return sw(false,'read','Mark as read','Comes back for revision after 3, 10 and 30 days');
+  if(!r.due)return sw(true,'read','Read','Revised 3 times · in long-term memory');
+  if(r.due<=t)return sw(true,'read','Read','Due for revision today')+sw(false,'rev',`Revision ${r.s+1} of ${REVGAP.length} done`,'Switch on after reading it again');
+  return sw(true,'read','Read',`Next revision on ${fmtDay(r.due)}`)}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-revsw]');if(!c)return;const id=c.dataset.id,R=revAll();
+  if(c.dataset.revsw==='read'&&!c.checked){delete R[id];save(REVK,R);const n=NOTES.find(x=>x.id===id),b=$('revBar');if(b&&n)b.innerHTML=revBarHtml(n);toast('Removed from revision');renderNotes();renderTodayRev();return}
+  markRev(id)});
 function markRev(id){const R=revAll(),n=NOTES.find(x=>x.id===id);if(!n)return;const r=R[id];
   if(!r)R[id]={s:0,due:dkey(addD(today(),REVGAP[0])),subj:n.subject||'CA'};
   else if(r.due){const s=r.s+1;R[id]={...r,s,due:s<REVGAP.length?dkey(addD(today(),REVGAP[s])):null}}
@@ -1293,7 +1325,7 @@ function renderTodayRev(){const c=$('todayRev');if(!c)return;const d=revDue();
   const by=d.reduce((a,id)=>{const S=revAll()[id].subj||'CA';a[S]=(a[S]||0)+1;return a},{});
   c.innerHTML=`<h2>↻ Revise today</h2><p class="muted" style="margin-top:0">${d.length} note${d.length>1?'s':''} due for revision. Five minutes now saves an hour before the exam.</p>
     <div class="row">${Object.keys(by).map(S=>`<button class="btn pri" data-revgo="${esc(S)}">${esc(S)}: ${by[S]}</button>`).join('')}</div>`}
-document.addEventListener('click',e=>{const r=e.target.closest('[data-rev]');if(r){markRev(r.dataset.rev);return}
+document.addEventListener('click',e=>{
   const g=e.target.closest('[data-revgo]');if(g){curSubj=g.dataset.revgo;save(NK.subj,curSubj);nf={cat:'All',grp:'All',pri:'All',bm:false,rv:true};nTab='notes';location.hash='notes';show('notes');return}
   const sh=e.target.closest('[data-share]');if(sh){shareNote(sh.dataset.share);return}});
 
