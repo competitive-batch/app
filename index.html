@@ -232,7 +232,7 @@ html{touch-action:manipulation}
 .mkmenu div{padding:11px 14px;border-bottom:1px solid #E3E8F0;display:flex;align-items:center;gap:10px}.mkmenu div:last-child{border:0}.mkmenu .hit{font-weight:700;color:#1F3864}
 .mkdlg{padding:12px 14px}.mkdlg>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.mkdlg i{font-style:normal;color:#2E75B6}.mkdlg span{display:block;color:#5B6478;margin-top:8px}.mkdlg b.hit{color:#2E75B6;padding:4px 10px}
 .igarrow{position:fixed;font-size:54px;color:#C00000;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.2);animation:igb 1s ease-in-out infinite}
-.igarrow.tr{top:6px;right:14px}.igarrow.br{bottom:6px;right:14px}.igarrow.bc{bottom:6px;left:50%;margin-left:-20px}
+.igarrow.tr{top:6px;right:14px}.igarrow.bm{bottom:4px;left:30%;--dx:-6px;--dy:8px}.igarrow.br{bottom:6px;right:14px}.igarrow.bc{bottom:6px;left:50%;margin-left:-20px}
 @keyframes igb{50%{transform:translate(var(--dx,0),var(--dy,0))}}.igarrow.tr{--dx:6px;--dy:-8px}.igarrow.br{--dx:6px;--dy:8px}.igarrow.bc{--dy:10px}
 .pgno{color:#fff;opacity:.75;font-size:12.5px;font-weight:700;margin:14px 0 6px;letter-spacing:.03em}.tg2.pg{background:var(--tint);color:var(--ink)}
 .a4cta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:14px 0 4px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:12px 14px}
@@ -250,8 +250,8 @@ html{touch-action:manipulation}
 .xq h5{background:#C00000}.xa h5{background:#1F3864}.xk h5{background:#B7791F}
 .jq{margin:0;text-align:justify;hyphens:auto;font-weight:600;font-size:15.5px;line-height:1.5}
 .howto li.j{display:flex;gap:8px;padding:3px 0;margin:2px 0;border:0}.howto li.j p{margin:0;flex:1;text-align:justify;hyphens:auto;line-height:1.5;font-size:15px}
-.howto li.j .jn{flex:none;font-weight:800;color:var(--navy);min-width:26px;font-size:15px;line-height:1.5}
-.howto li.j.d1{margin-top:10px}.howto li.j.d1:first-child{margin-top:0}.howto li.j.d2{padding-left:16px}.howto li.j.d2 .jn{min-width:30px;font-weight:700}.howto li.j.d3{padding-left:38px}
+.howto li.j{gap:0}.howto li.j .jn{flex:none;font-weight:800;color:var(--navy);width:34px;font-size:15px;line-height:1.5}
+.howto li.j.d1{margin-top:10px}.howto li.j.d1:first-child{margin-top:0}.howto li.j.d2{padding-left:34px}.howto li.j.d2 .jn{width:42px;font-weight:700}.howto li.j.d3{padding-left:76px}.howto li.j.d3 .jn{width:54px;font-weight:700}
 .howto li.j b{color:var(--ink);font-weight:800}.howto .tb{display:inline-block;width:1.4em}
 .a4card{display:flex;align-items:center;gap:14px;margin:16px 0 6px;background:#fff;color:#141A26;border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .a4ic{position:relative;flex:none;width:52px;height:52px;border-radius:12px;background:#EEF2F8;color:#1F3864;display:flex;align-items:center;justify-content:center}.a4ic svg{width:30px;height:30px}
@@ -851,7 +851,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v9.4';
+const APP_VERSION='v9.5';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -990,7 +990,7 @@ function renderNotes(){if(!$('nList'))return;
   const cats=['All',...gcats];if(!cats.includes(nf.cat))nf.cat='All';
   $('nq').placeholder=curSubj==='CA'?'Search CA notes (e.g. AMCA, Angola)':'Search SMT notes (e.g. HEAT, NVD)';
   $('nCats').innerHTML=SB.groups?['All',...SB.groups.map(g=>g.name)].map(g=>`<button data-g="${esc(g)}" aria-pressed="${nf.grp===g}">${g!=='All'&&!precisOwned(g)?'🔒 ':''}${esc(g)}</button>`+
-      (g!=='All'&&nf.grp===g?`<select id="nChap" class="chap" aria-label="${esc(g)} chapter"><option value="All">All chapters ▾</option>${gcats.map(c=>`<option value="${esc(c)}" ${nf.cat===c?'selected':''}>${esc(c.length>34?c.slice(0,33)+'…':c)}</option>`).join('')}</select>`:'')).join('')+saved:
+      (g!=='All'&&nf.grp===g?`<select id="nChap" class="chap" aria-label="${esc(g)} chapter"><option value="All">All chapters ▾</option>${gcats.map(c=>`<option value="${esc(c)}" ${nf.cat===c?'selected':''}>${esc(catLabel(c).length>34?catLabel(c).slice(0,33)+'…':catLabel(c))}</option>`).join('')}</select>`:'')).join('')+saved:
     cats.map(c=>`<button data-c="${esc(c)}" aria-pressed="${nf.cat===c}">${esc(c)}</button>`).join('')+saved;
   $('nPri').innerHTML=['All','P1','P2','P3'].map(p=>`<button data-p="${p}" aria-pressed="${nf.pri===p}" ${p!=='All'?`style="${nf.pri===p?`background:${PCOL[p]};border-color:${PCOL[p]}`:`color:${PCOL[p]}`}"`:''}>${p==='All'?'All priorities':p}</button>`).join('');
   const q=$('nq').value.trim().toLowerCase();
@@ -1000,7 +1000,7 @@ function renderNotes(){if(!$('nList'))return;
   list.forEach(n=>{if(n.date!==cur){cur=n.date;h+=`<div class="dayh">${esc(dayLabel(n.date))}</div>`}
     const lk=!canOpen(n);
     h+=`<div class="nc" data-id="${esc(n.id)}" role="button" tabindex="0"><div class="th${lk?' lk':''}"><img src="${esc(n.thumb)}" alt="" loading="lazy">${lk?'<span class="lki">🔒</span>':''}</div>
-      <div class="bd"><b>${esc(n.title)}</b><div class="tags"><span class="tg2" style="background:${PCOL[n.priority]||'#666'}">${esc(n.priority)}</span><span class="tg2 c">${esc(n.category)}</span>${n.free?'<span class="tg2 f">FREE</span>':''}${pageCount(n)>1?`<span class="tg2 pg">📄 ${pageCount(n)}</span>`:''}${hasPrint(n)?'<span class="tg2 pg">🖨️ A4</span>':''}${revBadge(n.id)}</div></div>
+      <div class="bd"><b>${esc(n.title)}</b><div class="tags"><span class="tg2" style="background:${PCOL[n.priority]||'#666'}">${esc(n.priority)}</span><span class="tg2 c">${esc(catLabel(n.category))}</span>${n.free?'<span class="tg2 f">FREE</span>':''}${pageCount(n)>1?`<span class="tg2 pg">📄 ${pageCount(n)}</span>`:''}${hasPrint(n)?'<span class="tg2 pg">🖨️ A4</span>':''}${revBadge(n.id)}</div></div>
       <button class="bm" data-bm="${esc(n.id)}" aria-pressed="${bms.has(n.id)}" aria-label="Save note">★</button></div>`});
   const ch=$('nChap');if(ch)ch.scrollIntoView({block:'nearest',inline:'center'});
   renderPushNudge();
@@ -1060,7 +1060,7 @@ async function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
   openOv(`<div class="ovb nv"><div class="nvbar"><button data-x class="nvback" aria-label="Close note">‹ Notes</button><div class="nvact">
       ${n.free?`<button class="nvbtn" data-share="${esc(n.id)}" aria-label="Share this free note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share</button>`:''}
       <button id="dlBtn" class="nvbtn" data-dl="${esc(n.id)}" aria-label="${hasPrint(n)?'Download the printable A4 page':'Save a personal copy'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>${hasPrint(n)?'A4 page':'Save'}</button></div></div>
-    <div class="nvhead"><div class="nvmeta"><span class="nvp" style="--pc:${PCOL[n.priority]}">${esc(n.priority)}</span><span>${esc(n.subject||'CA')}</span><span>·</span><span>${esc(n.category)}</span><span>·</span><span>${esc(fmtDay(n.date))}</span></div>
+    <div class="nvhead"><div class="nvmeta"><span class="nvp" style="--pc:${PCOL[n.priority]}">${esc(n.priority)}</span><span>${esc(n.subject||'CA')}</span><span>·</span><span>${esc(catLabel(n.category))}</span><span>·</span><span>${esc(fmtDay(n.date))}</span></div>
       <h2>${esc(n.title.replace(/\s*[-–]\s*P[123]\s*$/,''))}</h2></div>
     ${isAdmin()?`<div class="admbar"><span>Admin</span><button class="btn" data-editnote="${esc(n.id)}">Edit details</button><button class="btn" data-delnote="${esc(n.id)}">Delete note</button></div>`:''}
     ${srcs.map((src,i)=>`${srcs.length>1?`<div class="pgno">Page ${i+1} of ${srcs.length}</div>`:''}<div class="wm"><img src="${esc(src)}" alt="${esc(n.title)}${srcs.length>1?' page '+(i+1):''}" draggable="false" loading="${i?'lazy':'eager'}"><div class="wl">${Array(24).fill(`<span>${mark}</span>`).join('')}</div></div>`).join('')}
@@ -1074,7 +1074,7 @@ function examBlock(n){const qs=n.questions||[],st=(n.structure||'').trim(),kw=n.
   const cap=t=>t?t[0].toUpperCase()+t.slice(1):t,title=t=>t.split(' ').map((w,i)=>i===0||w.length>3?cap(w):w).join(' ');
   const line=x=>{const j=x.match(/^(\d+(?:\.\d+)*)\.?\s+(.*)$/);
     if(j){const d=j[1].split('.').length,body=j[2],h=body.match(/^([^.:]{2,40})[.:]\s+(.+)$/);
-      return `<li class="j d${Math.min(d,3)}"><span class="jn">${esc(j[1])}${d===1?'.':''}</span><p>${h?`<b>${esc(d===1?h[1]:title(h[1]))}.</b><span class="tb"></span>${esc(cap(h[2]))}`:d===1&&/^[^.]{2,40}\.?$/.test(body)?`<b>${esc(body.replace(/\.$/,''))}.</b>`:esc(body)}</p></li>`}
+      return `<li class="j d${Math.min(d,3)}"><span class="jn">${esc(j[1])}.</span><p>${h?`<b>${esc(d===1?h[1]:title(h[1]))}.</b><span class="tb"></span>${esc(cap(h[2]))}`:d===1&&/^[^.]{2,40}\.?$/.test(body)?`<b>${esc(body.replace(/\.$/,''))}.</b>`:esc(body)}</p></li>`}
     const m=x.match(/^([^:]{2,24}):\s*(.*)$/);return `<li class="j d1"><p>${m?`<b>${esc(m[1])}.</b><span class="tb"></span>${esc(cap(m[2]))}`:esc(x)}</p></li>`};
   return `<div class="exam">
     ${qs.length?`<section class="xb xq"><h5>Likely question</h5>${qs.map(q=>`<p class="jq">${esc(q)}</p>`).join('')}</section>`:''}
@@ -1193,7 +1193,9 @@ async function renderAdmin(){const a=$('adminArea');if(!a)return;if(!isAdmin()){
   if(admTab==='stats')renderStatsCard();if(admTab==='coupons')renderCpList();if(admTab==='requests')renderReqList();if(admTab==='push')renderPushAdmin();enhanceDates(a);updateReqBadge()}
 async function updateReqBadge(){const b=$('reqBadge');if(!b)return;let n=0;if(LIVE){const {data}=await sb.rpc('admin_stats');n=data&&data.requests||0}else n=load('ca.reqs.v1',[]).filter(r=>r.status==='pending').length;
   b.textContent=n;b.classList.toggle('hide',!n)}
-const catOpts=(S,sel)=>{const SB=CFG.subjects[S],o=c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`;
+const ROM={I:1,V:5,X:10,L:50,C:100};const rom2n=r=>{let t=0;for(let i=0;i<r.length;i++){const a=ROM[r[i]],b=ROM[r[i+1]]||0;t+=a<b?-a:a}return t};
+const catLabel=c=>{const m=String(c||'').match(/^([IVXLC]+)\.\s+(.*)$/);return m?`Ch-${rom2n(m[1])}: ${m[2]}`:c};
+const catOpts=(S,sel)=>{const SB=CFG.subjects[S],o=c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>${esc(catLabel(c))}</option>`;
   return SB.groups?SB.groups.map(g=>`<optgroup label="${esc(g.name)}">${g.cats.map(o).join('')}</optgroup>`).join(''):SB.cats.map(o).join('')};
 function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
   <label for="uImg">Reading cards for the app (optional, up to 5, in order)</label><input id="uImg" type="file" accept="image/*" multiple><p class="muted" id="uPages" style="margin:4px 0 0;font-size:13px">Phone-shaped cards (1080 × 1920) read best. Ordered by file name.</p>
@@ -1261,7 +1263,7 @@ function editNote(id){setTimeout(()=>enhanceDates($('ov')),0);const n=NOTES.find
   openOv(`<div class="sheet adm" style="max-width:560px;margin-top:4vh"><div class="ovt" style="color:inherit;margin:0"><h3>Edit note</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
     <label for="eTitle">Title</label><input id="eTitle" maxlength="120" value="${esc(n.title)}">
     <div class="row"><div style="flex:1 1 90px"><label for="eSubj">Subject</label><select id="eSubj">${SUBJS.map(x=>`<option ${x===S?'selected':''}>${x}</option>`).join('')}</select></div>
-    <div style="flex:1 1 140px"><label for="eCat">Category</label><select id="eCat">${CFG.subjects[S].cats.includes(n.category)?'':`<option selected>${esc(n.category)}</option>`}${catOpts(S,n.category)}</select></div></div>
+    <div style="flex:1 1 140px"><label for="eCat">Category</label><select id="eCat">${CFG.subjects[S].cats.includes(n.category)?'':`<option value="${esc(n.category)}" selected>${esc(catLabel(n.category))}</option>`}${catOpts(S,n.category)}</select></div></div>
     <div class="row"><div style="flex:1 1 140px"><label for="eDate">Date</label><input id="eDate" type="date" value="${esc(n.date)}"></div>
     <div style="flex:1 1 90px"><label for="ePri">Priority</label><select id="ePri">${['P1','P2','P3'].map(p=>`<option ${p===n.priority?'selected':''}>${p}</option>`).join('')}</select></div></div>
     <label for="eQ">Likely questions (one per line)</label><textarea id="eQ">${esc((n.questions||[]).join('\n'))}</textarea>
@@ -1438,14 +1440,14 @@ function instSteps(os){const ua=navigator.userAgent;
       {t:'Tap Install',x:'Confirm with <b>Install</b>. The Competitive icon appears on your home screen.',ui:'<div class="mk mkdlg"><b>Install app?</b><span>Competitive</span><div><i>Cancel</i><b class="hit">Install</b></div></div>',arrow:''}]}
   if(/CriOS/.test(ua))return [{t:'Tap Share',x:'In Chrome on iPhone, tap the <b>Share</b> icon at the top right, in the address bar.',ui:`<div class="mk mkbar"><span>competitivebatch.in</span><b class="hit">${ICO.share}</b></div>`,arrow:'tr'},
       {t:'Add to Home Screen',x:'Scroll down and tap <b>Add to Home Screen</b>.',ui:`<div class="mk mkmenu"><div>Copy</div><div>Add to Reading List</div><div class="hit">${ICO.plus} Add to Home Screen</div></div>`,arrow:''},
-      {t:'Tap Add',x:'Tap <b>Add</b> at the top right.',ui:'<div class="mk mkdlg"><div><i>Cancel</i><b>Add to Home Screen</b><b class="hit">Add</b></div><span>Competitive</span></div>',arrow:'tr'}];
+      {t:'Tap Add',x:'Tap <b>Add</b> at the top right of the panel that opens.',ui:'<div class="mk mkdlg"><div><i>Cancel</i><b>Add to Home Screen</b><b class="hit">Add</b></div><span>Competitive</span></div>',arrow:''}];
   if(!/Safari/.test(ua)||/FBAN|FBAV|Instagram|Line\//.test(ua))return [{t:'Open in Safari first',x:'This page is open inside another app. Copy the link, open <b>Safari</b>, paste it and go. Then open this guide again.',ui:'<button class="btn pri" id="instCopy" style="width:100%">Copy link</button>',arrow:''}];
   const v26=iosMajor()>=26||/Version\/(2[6-9])/.test(ua);
-  const first=v26?{t:'Tap the ••• button',x:'At the bottom of Safari, tap the <b>•••</b> button next to the address bar.',ui:`<div class="mk mkbar bot"><span>competitivebatch.in</span><b class="hit">${ICO.dots}</b></div>`,arrow:'br'}
+  const first=v26?{t:'Tap the ☰ button',x:'At the bottom of Safari, tap the <b>☰</b> button on the <b>left inside the address bar</b>. (On some iPhones it shows as <b>•••</b>.)',ui:`<div class="mk mkbar bot"><b class="hit"><span class="ib">☰</span></b><span>competitivebatch.in</span><i style="font-style:normal;color:#8C96AD">↻</i></div>`,arrow:'bm'}
     :{t:'Tap Share',x:'At the bottom of Safari, tap the <b>Share</b> button (square with an arrow).',ui:`<div class="mk mktool"><i>‹</i><i>›</i><b class="hit">${ICO.share}</b><i>📖</i><i>⧉</i></div>`,arrow:'bc'};
   const st=[first];if(v26)st.push({t:'Tap Share',x:'In the menu that opens, tap <b>Share</b>.',ui:`<div class="mk mkmenu"><div class="hit">${ICO.share} Share</div><div>Add Bookmark</div><div>New Tab</div></div>`,arrow:''});
   st.push({t:'Add to Home Screen',x:'Scroll down the list and tap <b>Add to Home Screen</b>. (Not there? Tap <b>Edit Actions</b> at the bottom and add it.)',ui:`<div class="mk mkmenu"><div>Copy</div><div>Add to Favourites</div><div class="hit">${ICO.plus} Add to Home Screen</div></div>`,arrow:''});
-  st.push({t:'Tap Add',x:`${v26?'Keep <b>Open as Web App</b> switched on, then tap':'Tap'} <b>Add</b> at the top right.`,ui:'<div class="mk mkdlg"><div><i>Cancel</i><b>Add to Home Screen</b><b class="hit">Add</b></div><span>Competitive</span></div>',arrow:'tr'});
+  st.push({t:'Tap Add',x:`${v26?'Keep <b>Open as Web App</b> switched on, then tap':'Tap'} <b>Add</b> at the top right of the panel that opens.`,ui:'<div class="mk mkdlg"><div><i>Cancel</i><b>Add to Home Screen</b><b class="hit">Add</b></div><span>Competitive</span></div>',arrow:''});
   return st}
 let IG={os:'',i:0,steps:[]};
 function instTour(){const o=document.createElement('div');o.id='itour';document.body.appendChild(o);IG={os:'',i:0,steps:[]};
@@ -1463,7 +1465,7 @@ function drawInst(){const o=$('itour');if(!o)return;
     <div class="row"><button class="btn pri" data-ig="android">🤖 Android</button><button class="btn pri" data-ig="ios"> iPhone</button></div>
     <button class="iglnk" data-ig="later">Later</button></div>`;return}
   const st=IG.steps[IG.i],last=IG.i===IG.steps.length-1;
-  o.innerHTML=`${st.arrow?`<div class="igarrow ${st.arrow}" aria-hidden="true">${st.arrow==='tr'?'⬈':st.arrow==='br'?'⬊':'⬇'}</div>`:''}
+  o.innerHTML=`${st.arrow?`<div class="igarrow ${st.arrow}" aria-hidden="true">${st.arrow==='tr'?'⬈':st.arrow==='br'?'⬊':st.arrow==='bm'?'⬋':'⬇'}</div>`:''}
     <div class="igc"><div class="igstep">Step ${IG.i+1} of ${IG.steps.length} · ${IG.os==='ios'?'iPhone':'Android'}</div><h3>${st.t}</h3><p>${st.x}</p><div class="igui">${st.ui}</div>
     <div class="ignav"><button class="btn" data-ig="back">Back</button>${last?'<button class="btn pri" data-ig="done">Done</button>':'<button class="btn pri" data-ig="next">Next</button>'}</div>
     ${last?'<p class="muted" style="margin:10px 0 0;font-size:13px">Then open Competitive from the new icon on your home screen and sign in once.</p>':''}
@@ -1473,7 +1475,7 @@ function drawInst(){const o=$('itour');if(!o)return;
 function maybeInstall(){if(isStandalone()||!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))return false;const v=load('ca.inst.v1',0);
   if(v===-1||(v&&Date.now()-v<864e5))return false;if($('itour'))return true;instTour();return true}
 /* ---------- app updates ---------- */
-const WHATSNEW='Each topic shows the full topic page, the likely question, a model answer outline and keywords.';
+const WHATSNEW='SMT chapters now read Ch-1, Ch-2..., and answer outlines line up like a service paper.';
 (function(){const last=load('ca.ver.v1','');if(last&&last!==APP_VERSION)setTimeout(()=>showUpdBar(`✨ Updated to ${APP_VERSION}. ${WHATSNEW}`,false),1500);save('ca.ver.v1',APP_VERSION)})();
 function showUpdBar(msg,reload){let b=$('updBar');if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
   b.innerHTML=`<p>${esc(msg)}</p>${reload?'<button class="btn pri" id="updNow">Update now</button>':''}<button class="nx" id="updX" aria-label="Dismiss">✕</button>`;b.classList.remove('hide');
