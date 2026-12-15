@@ -30,9 +30,9 @@ Everything below is done in the business owner's name and accounts.
 1. Sign up at razorpay.com and complete business verification (KYC) in the owner's name. Razorpay will also ask for a website with terms, privacy and refund pages; the app's address can host these.
 2. Stay in **Test Mode** for now.
 3. **Subscriptions > Plans > Create plan**, three times, each monthly (every 1 month):
-   - **CA**: ₹999. Copy its Plan ID (`plan_...`).
-   - **SMT**: ₹999. Copy its Plan ID.
-   - **CA + SMT combo**: ₹1,499. Copy its Plan ID.
+   - **CA**: ₹499. Copy its Plan ID (`plan_...`).
+   - **SMT**: ₹499. Copy its Plan ID.
+   - **CA + SMT combo**: ₹899. Copy its Plan ID.
    If you change a price, change it in `config.js` too (the `plans` section), so the app shows what Razorpay charges.
 4. **Account & Settings > API Keys**: generate a key. Copy the **Key ID** and the **Key Secret**.
 
@@ -43,8 +43,9 @@ On a computer with the Supabase CLI installed:
 ```
 supabase login
 supabase link --project-ref <your-project-ref>
-supabase secrets set RAZORPAY_KEY_ID=rzp_test_xxx RAZORPAY_KEY_SECRET=xxx RAZORPAY_PLAN_CA=plan_aaa RAZORPAY_PLAN_SMT=plan_bbb RAZORPAY_PLAN_COMBO=plan_ccc RAZORPAY_WEBHOOK_SECRET=<make-up-a-long-random-text>
+supabase secrets set RAZORPAY_KEY_ID=rzp_test_xxx RAZORPAY_KEY_SECRET=xxx RAZORPAY_PLAN_CA=plan_aaa RAZORPAY_PLAN_SMT=plan_bbb RAZORPAY_PLAN_COMBO=plan_ccc RAZORPAY_WEBHOOK_SECRET=<make-up-a-long-random-text> PASS_PRICE=5500 PASS_UNTIL=2027-09-11
 supabase functions deploy create-subscription
+supabase functions deploy create-order
 supabase functions deploy razorpay-webhook --no-verify-jwt
 ```
 
@@ -53,7 +54,7 @@ Copy the two folders in `backend/functions/` into `supabase/functions/` of the l
 Then in Razorpay: **Account & Settings > Webhooks > Add new webhook**
 - URL: `https://<your-project-ref>.supabase.co/functions/v1/razorpay-webhook`
 - Secret: the same text used for `RAZORPAY_WEBHOOK_SECRET`
-- Events: `subscription.activated`, `subscription.charged`, `subscription.resumed`, `subscription.cancelled`, `subscription.halted`
+- Events: `subscription.activated`, `subscription.charged`, `subscription.resumed`, `subscription.cancelled`, `subscription.halted`, `order.paid` (for the full-course pass)
 
 ## 5. Switch the app to live
 
@@ -86,9 +87,13 @@ Also change `VERSION` in `sw.js` (e.g. `ca2027-v2`) so installed phones load the
 
 ## Plans and who can buy what
 
-- **CA** ₹999 / month, **SMT** ₹999 / month, **CA + SMT** ₹1,499 / month (prices set in `config.js`).
-- The combo is offered only to someone who has neither subject. Someone who already has CA is offered SMT at ₹999 (so ₹1,998 for both). This avoids double billing and needs no plan switching. If someone on CA wants the combo price, end their CA subscription in Razorpay; once it lapses they can take the combo.
+- **CA** ₹499 / month, **SMT** ₹499 / month, **CA + SMT** ₹899 / month (prices set in `config.js`).
+- The combo is offered only to someone who has neither subject. Someone who already has CA is offered SMT at ₹499 (so ₹998 for both). This avoids double billing and needs no plan switching. If someone on CA wants the combo price, end their CA subscription in Razorpay; once it lapses they can take the combo.
 - Notes and Mentor's Desk posts unlock per subject. A post marked "All subjects" opens for anyone subscribed to either.
+
+## Sign-in options
+
+Users choose **Password** (default) or **Email link** on the sign-in screen. A new password account confirms its email once, then signs in with the password; "Forgot password?" emails a reset link. Users who first signed in by email link can set a password under Account, "Set or change password". Both need the Brevo email sender, and Supabase's Email provider with passwords enabled (on by default).
 
 ## Admin screens
 
@@ -108,6 +113,42 @@ In the coupon list, **Switch off** stops a leaked code at once; **Switch on** br
 
 Start a line with `-` to make a bullet. Users see a red badge on the Notes tab when there is a new post. Non-subscribers see the title only, with a "See plans" button.
 
+## Plans (from v6)
+
+- **CA**: ₹499 a month (Razorpay subscription plan). Each payment unlocks that calendar month's CA notes.
+- **SMT**: one-time, valid till 11 Sep 2027 (`PASS_UNTIL`): **Precis I, II or III ₹999 each**, or **all SMT ₹2,499**. Each SMT note is tagged with its precis automatically from its chapter.
+- **Full course**: ₹5,500 once, CA + all SMT.
+- The CA + SMT monthly combo and the SMT monthly plan are no longer sold (existing ones keep working).
+- One-time prices can be changed with secrets `SMT_PRECIS_PRICE`, `SMT_ALL_PRICE`, `PASS_PRICE` (rupees). Keep `config.js` (`once`, `pass`) showing the same numbers.
+- Discount coupons apply only to CA monthly; free-access coupons work for CA, all SMT or both.
+
+## Paid months and the full-course pass
+
+- A monthly payment unlocks the notes of every calendar month its billing period covers, from the month it starts in. Example: paying on 13 December unlocks all December notes (including 1–12 December), and January's once it renews. Earlier months stay locked.
+- Free coupons work the same way: this month up to the end of the free days.
+- The **full-course pass** (₹5,500 once, MRP ₹8,500) unlocks all notes, past and new, for both subjects until 11 September 2027. Price and date live in `config.js` (`pass`) and in the `PASS_PRICE` / `PASS_UNTIL` secrets: keep them the same.
+- The Mentor's Desk follows whether a subscription is active now.
+
+## Coupon requests and feedback
+
+- **Request a coupon** (Account): a signed-in user writes a reason (one open request at a time). Admin, Requests: **Approve** creates a one-time coupon (free days, or a discount with its Razorpay plan ID) that appears in the user's Account with an Apply button; **Decline** tells them it was not approved.
+- **Send feedback** (Account) opens the user's email app addressed to the support email, with their name, ID and app version filled in.
+
+## Notifications (new notes and mentor posts)
+
+1. Supabase **SQL Editor**: run `backend/v5.sql`, then `backend/v5b.sql` (both are also inside `schema.sql`).
+2. Supabase **Edge Functions → Deploy a new function → Via Editor**: name `notify`, paste `backend/functions/notify/index.ts`, Deploy. Leave JWT verification on.
+3. App, **Admin → Notifications → Set up notifications**. The server makes the keys and keeps them in the database (the private key is readable only by the server). Nothing to copy; no secrets or config.js changes.
+4. Students turn notifications on in **Account** (a reminder also shows in Notes). Every note and mentor post sends one automatically unless "Notify students" is unticked; Admin → Notifications can send a one-off message.
+- "Reset notification keys" in the same screen makes a new pair; every student then has to turn notifications on again.
+- Android (Chrome) works directly. iPhone needs iOS 16.4 or later and the app added to the home screen (Share → Add to Home Screen).
+
+## Invite links and revision
+
+- Each user has an invite link in Account (`competitivebatch.in/?ref=R…`). A new user who signs up through it is linked; when they first pay, the inviter gets 30 days of the same plan (CA + SMT for the full course), up to 6 times. Redeploy `razorpay-webhook` after v5 so rewards are given.
+- Free notes have a **Share** button that makes a branded image with the user's invite link, ready for WhatsApp.
+- **Mark as read** on a note schedules revisions after 3, 10 and 30 days. Due notes show in Today ("Revise today") and under "↻ Revise" in Notes. This is kept on the phone.
+
 ## Coupons
 
 Create them in the app: **Account > Coupons** (admin only).
@@ -120,7 +161,7 @@ Every coupon **applies to** CA, SMT or the CA + SMT combo.
 
 ## Leaderboard
 
-Subscribers can choose to join from the **Analysis** tab with a nickname. Only hours recorded live on the timer count (not typed into the Log or imported from CSV), capped at 18 h a day. Saved daily totals never go down, so a new phone cannot wipe them. Their hours are compared with other subscribers who joined: rank, hours, top 10, and the hours needed to pass the next person, for this week, 30 days and all time. Only nicknames are shown, never names or numbers. Hours come from each user's own timer, so they rest on trust: treat the board as motivation, not proof.
+Anyone signed in can choose to join from the **Analysis** tab with an alias (shown instead of their name). Only hours recorded live on the timer count (not typed into the Log or imported from CSV), capped at 18 h a day. Saved daily totals never go down, so a new phone cannot wipe them. Their hours are compared with other subscribers who joined: rank, hours, top 10, and the hours needed to pass the next person, for this week, 30 days and all time. Only nicknames are shown, never names or numbers. Hours come from each user's own timer, so they rest on trust: treat the board as motivation, not proof.
 
 ## Watermarks and tracing a leak
 
