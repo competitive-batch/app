@@ -1,0 +1,893 @@
+[
+{
+"code": "US",
+"name": "USA",
+"free": true,
+"capital": "Washington, D.C.",
+"leaders": [
+[
+"President",
+"Donald Trump"
+],
+[
+"Secretary of State",
+"Marco Rubio"
+]
+],
+"groups": [
+"G7",
+"G20",
+"QUAD",
+"NATO",
+"UNSC (P5)",
+"I2U2",
+"IPEF"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 140.8 bn",
+"exp": "US$ 87.3 bn",
+"imp": "US$ 53.5 bn",
+"note": "India's largest export destination; India runs a surplus of about US$ 34 bn. China overtook the US as India's largest trading partner in FY 2025-26."
+},
+"exercises": [
+[
+"Yudh Abhyas",
+"Army"
+],
+[
+"Vajra Prahar",
+"Special Forces"
+],
+[
+"Cope India",
+"Air Force"
+],
+[
+"Tiger Triumph",
+"Tri-service, disaster relief"
+],
+[
+"Malabar",
+"Naval, with Japan and Australia"
+]
+],
+"projects": [
+[
+"NISAR",
+"NASA-ISRO earth-observation satellite, launched July 2025"
+],
+[
+"GE F414 engines",
+"Planned co-production with HAL for the Tejas Mk2"
+],
+[
+"MQ-9B drones",
+"31 armed drones bought for the three Services"
+],
+[
+"TRUST initiative",
+"Critical and emerging technology cooperation (successor to iCET)"
+]
+],
+"ties": "A Comprehensive Global Strategic Partnership resting on defence, technology and the Indo-Pacific. A 10-year defence framework was renewed in 2025. Trade frictions over US tariffs and Russian oil strained ties in 2025-26, until the interim trade deal of December 2026.",
+"recent": [
+[
+"14 Dec 2026",
+"Interim Bilateral Trade Agreement signed at the G20 summit in Miami; aim to take trade to US$ 500 bn by 2030."
+],
+[
+"17 Nov 2026",
+"Quad leaders met in Manila."
+],
+[
+"Feb 2026",
+"US announced cutting tariffs on Indian goods to 18% from 50%."
+]
+],
+"angle": "Strategic convergence vs economic friction: assess how the 2026 trade deal changes the partnership, and India's strategic autonomy between the US and Russia.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026."
+},
+{
+"code": "RU",
+"name": "Russia",
+"capital": "Moscow",
+"leaders": [
+[
+"President",
+"Vladimir Putin"
+],
+[
+"Prime Minister",
+"Mikhail Mishustin"
+]
+],
+"groups": [
+"BRICS",
+"SCO",
+"G20",
+"UNSC (P5)",
+"EAEU",
+"CSTO",
+"RIC"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 59.9 bn",
+"exp": "US$ 4.5 bn",
+"imp": "US$ 55.4 bn",
+"note": "Deficit of about US$ 51 bn; crude oil is over 80% of imports. Target: US$ 100 bn trade by 2030."
+},
+"exercises": [
+[
+"INDRA",
+"Army and Navy"
+],
+[
+"Vostok / Zapad",
+"Russian multilateral exercises India has joined"
+]
+],
+"projects": [
+[
+"Kudankulam",
+"Nuclear power plant, Tamil Nadu; units 1-2 running, 3-6 under construction"
+],
+[
+"BrahMos",
+"Indo-Russian supersonic cruise missile joint venture"
+],
+[
+"AK-203",
+"Rifles made at Indo-Russian Rifles, Korwa (Amethi)"
+],
+[
+"S-400",
+"Air defence systems"
+],
+[
+"INSTC",
+"International North-South Transport Corridor via Iran"
+],
+[
+"Chennai-Vladivostok",
+"Eastern Maritime Corridor"
+]
+],
+"ties": "A Special and Privileged Strategic Partnership. Defence ties are moving from buying to joint production of spares and systems. Discounted Russian crude transformed trade after 2022 but left a large imbalance.",
+"recent": [
+[
+"Sep 2026",
+"Modi and Putin met at the 18th BRICS Summit in New Delhi."
+],
+[
+"Apr-Aug 2026",
+"Imports from Russia rose about 57% year on year."
+],
+[
+"Dec 2025",
+"23rd Annual Summit, New Delhi: Economic Cooperation Programme to 2030; 16 agreements incl. labour mobility and fertilisers."
+]
+],
+"angle": "Balancing Russia ties against US and EU pressure; the trade deficit and payment issues; reliance on Russian defence equipment.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "CN",
+"name": "China",
+"capital": "Beijing",
+"leaders": [
+[
+"President",
+"Xi Jinping"
+],
+[
+"Premier",
+"Li Qiang"
+]
+],
+"groups": [
+"BRICS",
+"SCO",
+"G20",
+"UNSC (P5)",
+"RCEP",
+"AIIB"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 151.1 bn",
+"exp": "US$ 19.5 bn",
+"imp": "US$ 131.6 bn",
+"note": "India's largest trading partner in FY 2025-26, with a record deficit of about US$ 112 bn."
+},
+"exercises": [
+[
+"Hand-in-Hand",
+"Army; last held in 2019"
+]
+],
+"projects": [
+[
+"Special Representatives talks",
+"Boundary question (NSA and Foreign Minister)"
+],
+[
+"WMCC",
+"Working Mechanism for Consultation and Coordination on border affairs"
+],
+[
+"Kailash Mansarovar Yatra",
+"Resumed in 2025"
+],
+[
+"Direct flights",
+"Resumed in late 2025"
+]
+],
+"ties": "Ties hit a decades-low after the 2020 Galwan clash. Since the October 2024 patrolling deal, both sides have rebuilt contacts while the boundary stays undefined. India wants peace on the border first; China pushes economic ties.",
+"recent": [
+[
+"Dec 2026",
+"Officials reviewed ties in Beijing (11-12 Dec)."
+],
+[
+"25 Nov 2026",
+"Senior military commanders met in the Arunachal sector on border management."
+],
+[
+"Sep 2026",
+"Modi and Xi met at the BRICS Summit in New Delhi."
+],
+[
+"Aug 2026",
+"Special Representatives agreed to add military hotlines in the eastern and middle sectors."
+]
+],
+"angle": "Managing a rival that is also the largest trading partner: border talks, the trade deficit, supply-chain dependence and de-risking.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "JP",
+"name": "Japan",
+"capital": "Tokyo",
+"leaders": [
+[
+"Emperor",
+"Naruhito"
+],
+[
+"Prime Minister",
+"Sanae Takaichi"
+]
+],
+"groups": [
+"G7",
+"G20",
+"QUAD",
+"RCEP",
+"CPTPP"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 27.4 bn",
+"exp": "US$ 6.0 bn",
+"imp": "US$ 21.4 bn",
+"note": "CEPA in force since 2011. Target of ¥10 trillion Japanese investment in India over a decade."
+},
+"exercises": [
+[
+"Dharma Guardian",
+"Army"
+],
+[
+"JIMEX",
+"Navy"
+],
+[
+"Shinyuu Maitri",
+"Air Force"
+],
+[
+"Veer Guardian",
+"Air Force"
+],
+[
+"Malabar",
+"Naval, with the US and Australia"
+]
+],
+"projects": [
+[
+"Mumbai-Ahmedabad HSR",
+"High-speed rail with Shinkansen technology"
+],
+[
+"DFC and DMIC",
+"Freight corridor and industrial corridor"
+],
+[
+"Northeast projects",
+"Connectivity under the Act East Forum"
+],
+[
+"UNICORN mast",
+"Broad agreement on transfer of the stealth antenna technology (2026)"
+]
+],
+"ties": "A Special Strategic and Global Partnership. Japan is a top investor and development partner; ties now stress economic security, semiconductors, critical minerals and defence technology.",
+"recent": [
+[
+"1-3 Jul 2026",
+"16th Annual Summit in New Delhi, PM Takaichi's first visit: declarations on economic security, AI and energy resilience."
+]
+],
+"angle": "India-Japan as a pillar of a free and open Indo-Pacific; economic security and supply-chain resilience.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "FR",
+"name": "France",
+"capital": "Paris",
+"leaders": [
+[
+"President",
+"Emmanuel Macron"
+],
+[
+"Prime Minister",
+"Sébastien Lecornu"
+]
+],
+"groups": [
+"G7",
+"G20",
+"UNSC (P5)",
+"EU",
+"NATO"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 15.8 bn",
+"exp": "US$ 7.1 bn",
+"imp": "US$ 8.7 bn",
+"note": "Large defence trade is not fully reflected in goods data."
+},
+"exercises": [
+[
+"Shakti",
+"Army"
+],
+[
+"Varuna",
+"Navy"
+],
+[
+"Garuda",
+"Air Force"
+]
+],
+"projects": [
+[
+"Rafale",
+"36 for the Air Force; 26 Rafale-M for the Navy; 114 more proposed with production in India"
+],
+[
+"Scorpène",
+"Kalvari-class submarines built at MDL (Project 75)"
+],
+[
+"Jaitapur",
+"Proposed nuclear power plant"
+],
+[
+"Hammer",
+"BEL-Safran joint venture for precision-guided bombs"
+]
+],
+"ties": "India's first Western strategic partner (1998). Guided by the Horizon 2047 Roadmap and elevated to a Special Global Strategic Partnership in 2026. Strong on defence, space, nuclear and Indo-Pacific cooperation.",
+"recent": [
+[
+"Jun 2026",
+"Modi visited France (13-18 June)."
+],
+[
+"17-19 Feb 2026",
+"Macron in India for the AI Impact Summit; ties raised to a Special Global Strategic Partnership; 2026 is the India-France Year of Innovation."
+]
+],
+"angle": "France as India's most reliable Western defence partner; co-production and technology transfer under Make in India.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "AE",
+"name": "UAE",
+"capital": "Abu Dhabi",
+"leaders": [
+[
+"President",
+"Mohamed bin Zayed Al Nahyan"
+],
+[
+"Vice President and PM",
+"Mohammed bin Rashid Al Maktoum"
+]
+],
+"groups": [
+"OPEC",
+"GCC",
+"BRICS",
+"I2U2",
+"Arab League",
+"OIC"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 101.3 bn",
+"exp": "US$ 37.4 bn",
+"imp": "US$ 63.9 bn",
+"note": "India's third-largest trading partner and second-largest export destination. CEPA since 2022; target US$ 200 bn by 2032."
+},
+"exercises": [
+[
+"Desert Cyclone",
+"Army"
+],
+[
+"Desert Eagle",
+"Air Force"
+],
+[
+"Zayed Talwar",
+"Navy"
+]
+],
+"projects": [
+[
+"IMEC",
+"India-Middle East-Europe Economic Corridor"
+],
+[
+"Trincomalee energy hub",
+"Trilateral with Sri Lanka"
+],
+[
+"Dholera SIR",
+"UAE investment in Gujarat (letter of intent, 2026)"
+],
+[
+"Strategic oil reserve",
+"ADNOC crude stored at Mangaluru"
+]
+],
+"ties": "A Comprehensive Strategic Partnership driven by trade, energy, investment and a 3.5-million-strong Indian community. Now expanding to defence, space, nuclear and AI.",
+"recent": [
+[
+"19 Jan 2026",
+"President MBZ visited New Delhi: letter of intent on a Strategic Defence Partnership; 10-year LNG deal (HPCL-ADNOC Gas, from 2028); supercomputing cluster; nuclear cooperation incl. SMRs."
+]
+],
+"angle": "The Gulf as India's extended neighbourhood: energy security, diaspora, connectivity (IMEC) and the CEPA model.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "AU",
+"name": "Australia",
+"capital": "Canberra",
+"leaders": [
+[
+"Monarch",
+"King Charles III (Governor-General Sam Mostyn)"
+],
+[
+"Prime Minister",
+"Anthony Albanese"
+]
+],
+"groups": [
+"QUAD",
+"G20",
+"AUKUS",
+"IORA",
+"Commonwealth"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 21.1 bn",
+"exp": "US$ 7.3 bn",
+"imp": "US$ 13.8 bn",
+"note": "ECTA in force since Dec 2022; a wider CECA is under negotiation."
+},
+"exercises": [
+[
+"AUSTRAHIND",
+"Army"
+],
+[
+"AUSINDEX",
+"Navy"
+],
+[
+"Malabar",
+"Naval, with the US and Japan"
+],
+[
+"Pitch Black",
+"Multilateral air exercise hosted by Australia"
+]
+],
+"projects": [
+[
+"Critical minerals",
+"Lithium and other minerals; dedicated corridor agreed 2026"
+],
+[
+"Uranium supply",
+"Agreement signed 2026"
+],
+[
+"Defence Innovation Corridor",
+"Links defence start-ups and industry"
+]
+],
+"ties": "A Comprehensive Strategic Partnership since 2020, anchored in the Quad, maritime security and economic complementarity (Australian resources, Indian services and talent).",
+"recent": [
+[
+"8-10 Jul 2026",
+"3rd Annual Summit, Melbourne: Joint Declaration on Defence and Security Cooperation; uranium and critical minerals deals; CECA talks fast-tracked."
+]
+],
+"angle": "India-Australia in the Indo-Pacific: Quad, critical minerals and supply chains.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "PK",
+"name": "Pakistan",
+"capital": "Islamabad",
+"leaders": [
+[
+"President",
+"Asif Ali Zardari"
+],
+[
+"Prime Minister",
+"Shehbaz Sharif"
+]
+],
+"groups": [
+"SCO",
+"SAARC",
+"OIC",
+"ECO"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 0.26 bn",
+"exp": "US$ 258 mn",
+"imp": "negligible",
+"note": "Trade is nearly frozen; direct trade was suspended after 2019 and again in 2025."
+},
+"exercises": [
+[
+"None",
+"No bilateral military exercises"
+]
+],
+"projects": [
+[
+"Indus Waters Treaty (1960)",
+"Held in abeyance by India since April 2025"
+]
+],
+"ties": "Relations remain hostile over cross-border terrorism and Jammu and Kashmir. After the April 2025 Pahalgam attack, India placed the Indus Waters Treaty in abeyance and carried out Operation Sindoor (May 2025).",
+"recent": [
+[
+"31 Aug 2026",
+"A Court of Arbitration ruled the Indus Waters Treaty remains in force; India rejects its jurisdiction."
+],
+[
+"2026",
+"India says the treaty stays in abeyance until Pakistan credibly ends support for terrorism."
+]
+],
+"angle": "Terrorism, deterrence and water as a strategic lever: the legal and diplomatic debate over the Indus Waters Treaty.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "BD",
+"name": "Bangladesh",
+"capital": "Dhaka",
+"leaders": [
+[
+"President",
+"Mirza Fakhrul Islam Alamgir"
+],
+[
+"Prime Minister",
+"Tarique Rahman"
+]
+],
+"groups": [
+"BIMSTEC",
+"SAARC",
+"IORA",
+"Commonwealth",
+"OIC"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 12.4 bn",
+"exp": "US$ 10.6 bn",
+"imp": "US$ 1.8 bn",
+"note": "India's largest trading partner in South Asia."
+},
+"exercises": [
+[
+"Sampriti",
+"Army"
+],
+[
+"Bongosagar",
+"Navy"
+],
+[
+"CORPAT",
+"Coordinated naval patrol"
+]
+],
+"projects": [
+[
+"Friendship Pipeline",
+"Diesel pipeline from Numaligarh refinery, Assam"
+],
+[
+"Akhaura-Agartala rail",
+"Cross-border rail link"
+],
+[
+"Maitree power plant",
+"Rampal thermal power project"
+]
+],
+"ties": "Ties fell sharply after Sheikh Hasina's ouster in 2024 and the interim government's tilt towards China and Pakistan. The BNP government elected in February 2026 has taken steps to stabilise relations.",
+"recent": [
+[
+"Dec 2026",
+"The 1996 Ganga Water Treaty (30 years) is due to expire; renewal talks are under way."
+],
+[
+"Feb 2026",
+"BNP won the election; Tarique Rahman became Prime Minister."
+]
+],
+"angle": "Neighbourhood First under strain: Ganga and Teesta waters, Hasina's extradition, border management and China's influence.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "LK",
+"name": "Sri Lanka",
+"free": true,
+"capital": "Sri Jayawardenepura Kotte (official), Colombo",
+"leaders": [
+[
+"President",
+"Anura Kumara Dissanayake"
+],
+[
+"Prime Minister",
+"Harini Amarasuriya"
+]
+],
+"groups": [
+"BIMSTEC",
+"SAARC",
+"IORA",
+"Colombo Security Conclave",
+"Commonwealth"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 7.2 bn",
+"exp": "US$ 5.5 bn",
+"imp": "US$ 1.7 bn",
+"note": "India-Sri Lanka FTA in force since 2000."
+},
+"exercises": [
+[
+"Mitra Shakti",
+"Army"
+],
+[
+"SLINEX",
+"Navy"
+]
+],
+"projects": [
+[
+"Trincomalee energy hub",
+"With the UAE: tank farms and a multi-product pipeline"
+],
+[
+"Sampur solar plant",
+"NTPC-backed project in Trincomalee"
+],
+[
+"Colombo West Container Terminal",
+"Indian-built port terminal"
+],
+[
+"Indian Housing Project",
+"Homes in the North and East"
+]
+],
+"ties": "India was Sri Lanka's biggest helper in the 2022 economic crisis (about US$ 4 bn). Under President Dissanayake, ties have deepened, including the first-ever defence cooperation pact. Fishermen and China's presence remain irritants.",
+"recent": [
+[
+"Nov-Dec 2025",
+"India led relief after Cyclone Ditwah (Operation Sagar Bandhu)."
+],
+[
+"Apr 2025",
+"First defence cooperation MoU and a trilateral pact with the UAE on Trincomalee, during Modi's visit."
+]
+],
+"angle": "Sri Lanka in India's Indian Ocean strategy: crisis support, the defence pact, energy connectivity and China.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026."
+},
+{
+"code": "NP",
+"name": "Nepal",
+"capital": "Kathmandu",
+"leaders": [
+[
+"President",
+"Ram Chandra Paudel"
+],
+[
+"Prime Minister",
+"Balendra (Balen) Shah"
+]
+],
+"groups": [
+"BIMSTEC",
+"SAARC",
+"NAM"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 9.3 bn",
+"exp": "US$ 7.4 bn",
+"imp": "US$ 1.9 bn",
+"note": "India is Nepal's largest trading partner and transit route."
+},
+"exercises": [
+[
+"Surya Kiran",
+"Army"
+]
+],
+"projects": [
+[
+"Motihari-Amlekhgunj pipeline",
+"First cross-border petroleum pipeline in South Asia"
+],
+[
+"Arun-III",
+"Hydropower project built by SJVN"
+],
+[
+"Cross-border rail",
+"Jaynagar-Kurtha; Ayodhya-Janakpur passenger service"
+],
+[
+"Power trade",
+"India buys Nepal's surplus hydropower"
+]
+],
+"ties": "An open border, the 1950 Treaty of Peace and Friendship and deep people-to-people ties. The Kalapani-Lipulekh-Limpiyadhura boundary dispute is the main irritant.",
+"recent": [
+[
+"22-23 Nov 2026",
+"PM Shah's first state visit: about US$ 1.6 bn assistance, a \"Viksit Bharat and Samunnat Nepal\" vision, two-way Bhairahawa-Lucknow air route."
+],
+[
+"27 Mar 2026",
+"Balen Shah sworn in after RSP won the 5 March election."
+]
+],
+"angle": "Nepal's balancing between India and China; hydropower, connectivity and the boundary question.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+},
+{
+"code": "MV",
+"name": "Maldives",
+"capital": "Malé",
+"leaders": [
+[
+"President",
+"Mohamed Muizzu"
+]
+],
+"groups": [
+"SAARC",
+"IORA",
+"Colombo Security Conclave",
+"Commonwealth",
+"OIC"
+],
+"trade": {
+"fy": "2025-26",
+"total": "US$ 0.77 bn",
+"exp": "US$ 459 mn",
+"imp": "US$ 313 mn",
+"note": "Free trade agreement talks launched in 2025."
+},
+"exercises": [
+[
+"Ekuverin",
+"Army"
+],
+[
+"Ekatha",
+"Navy (diving)"
+],
+[
+"Dosti",
+"Coast guards, with Sri Lanka"
+]
+],
+"projects": [
+[
+"Greater Malé Connectivity Project",
+"Largest infrastructure project in the Maldives"
+],
+[
+"Hanimaadhoo airport",
+"Built with an Indian line of credit; inaugurated"
+],
+[
+"Uthuru Thila Falhu",
+"Coast guard harbour"
+],
+[
+"Currency swap",
+"US$ 400 mn and Rs 3,000 cr (2024)"
+]
+],
+"ties": "After the \"India Out\" campaign of 2023, ties recovered as India stepped in during the Maldives' foreign-exchange crisis. 2025-26 marks 60 years of diplomatic relations.",
+"recent": [
+[
+"Oct 2026",
+"India rolled over the Rs 3,000 cr (30 bn) currency swap drawing."
+],
+[
+"Jul 2025",
+"Modi's visit: FTA talks launched; new line of credit."
+]
+],
+"angle": "Maldives in India's maritime neighbourhood: debt diplomacy, India Out to economic lifeline, and China.",
+"updated": "2026-12-19",
+"sources": "Trade: RBI Handbook of Statistics, Table 119 (FY 2025-26, provisional). Leaders, events: MEA, PMO/PIB, official statements and news reports up to Dec 2026.",
+"free": false
+}
+]
