@@ -147,12 +147,13 @@ nav button[aria-current=page]{color:var(--navy);font-weight:700}
 .lbme b{display:block;font-size:20px;color:var(--navy)}.lbme span{font-size:12px;color:var(--mut)}
 .lbl{list-style:none;margin:0;padding:0}.lbl li{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14.5px}
 .lbl li.me{background:light-dark(#FFF4CC,#3A3116);border-radius:8px;font-weight:700}.lbl .rk{width:26px;text-align:right;color:var(--mut);font-weight:700}.lbl .nm{flex:1}
+.fsel{width:auto;min-height:36px;padding:4px 30px 4px 12px;border-radius:99px;border:1.5px solid var(--line);background-color:var(--card);font-size:14px;font-weight:600;color:var(--ink)}
 .lnk{border:0;background:none;padding:0;color:var(--navy);text-decoration:underline;font-size:inherit}
 .subj{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
-.subj button{position:relative;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;min-height:58px}
+.subj{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.subj button{position:relative;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;text-align:left;display:flex;align-items:center;gap:10px;min-height:42px}
 .subj button b{font-size:18px;color:var(--sc)}.subj button span{font-size:12.5px;color:var(--mut)}
 .subj button[aria-pressed=true]{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 9%,var(--card))}
-.subj button i{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;color:#1E8449;font-size:17px;line-height:1}.subj button i.locked{opacity:.8}
+.subj button i{position:absolute;top:50%;transform:translateY(-50%);right:10px;font-style:normal;font-weight:800;color:#1E8449;font-size:17px;line-height:1}.subj button i.locked{opacity:.8}
 .ntabs{display:grid;grid-template-columns:1fr 1fr;background:var(--tint);border-radius:12px;padding:4px;margin-bottom:14px}
 .ntabs button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:600;color:var(--mut)}
 .ntabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -916,7 +917,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v12.1';
+const APP_VERSION='v12.2';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -931,7 +932,9 @@ const LIVE=CFG.mode==='live'&&CFG.supabaseUrl&&CFG.supabaseAnonKey;
 const NK={user:'ca.user.v1',sub:'ca.sub.v2',bm:'ca.bookmarks.v1',local:'ca.localnotes.v2',subj:'ca.subject.v1',mseen:'ca.mentorseen.v1',mlocal:'ca.mentorlocal.v1',skip:'ca.skiplogin.v1',
   ovr:'ca.noteedits.v1',del:'ca.notedeleted.v1',cpoff:'ca.couponoff.v1',
   cp:'ca.coupons.v2',red:'ca.redeemed.v2',dl:'ca.downloads.v1',lb:'ca.lb.v1'};
+(()=>{const c=CFG.subjects.CA&&CFG.subjects.CA.cats;if(c&&!c.includes('Space')){const i=c.indexOf('Tech');c.splice(i<0?c.length:i+1,0,'Space')}})();
 const SUBJS=Object.keys(CFG.subjects);
+const visSubjs=()=>(CFG.showSmt||isAdmin())?SUBJS:SUBJS.filter(S=>S!=='SMT');
 const PCOL={P1:'#C00000',P2:'#2E75B6',P3:'#1E8449'};
 const KINDS=['P1 list','Correction','Strategy','Update'];
 const KCOL={'P1 list':'#C00000','Correction':'#C55A11','Strategy':'#1F3864','Update':'#5B6478'};
@@ -1051,7 +1054,8 @@ const otherSubj=S=>S==='CA'?'SMT':'CA';
 /* a note seen under curSubj: its own subject, or the other subject when it is shared (alt_cat) */
 function inSubj(n,S){const own=(n.subject||'CA');if(own===S)return n;if(n.alt_cat&&otherSubj(own)===S)return {...n,subject:S,category:n.alt_cat,grp:S==='SMT'?grpOf('SMT',n.alt_cat):n.grp,_shared:own};return null}
 function renderNotes(){if(!$('nList'))return;
-  $('nSubj').innerHTML=SUBJS.map(S=>`<button data-s="${S}" aria-pressed="${curSubj===S}" style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b><span>${esc(CFG.subjects[S].name)}</span>${S==='CA'?'<i class="wgo" data-wopen role="button" tabindex="0" aria-label="Open the World map">🌍 World</i>':''}${(st=>`<i class="lk ${st}" aria-label="${st==='open'?'unlocked':st==='part'?'partly unlocked':'locked'}">${st==='open'?'🔓':st==='part'?'🔓 '+smtGroups().filter(precisOwned).length+'/'+smtGroups().length:'🔒'}</i>`)(lockState(S))}</button>`).join('');
+  if(!visSubjs().includes(curSubj))curSubj=visSubjs()[0];
+  $('nSubj').innerHTML=visSubjs().map(S=>`<button data-s="${S}" aria-pressed="${curSubj===S}" style="--sc:${CFG.subjects[S].color}"><b>${esc(S)}</b>${S==='CA'?'<i class="wgo" data-wopen role="button" tabindex="0" aria-label="Open the World map">🌍 World</i>':''}${(st=>`<i class="lk ${st}" aria-label="${st==='open'?'unlocked':st==='part'?'partly unlocked':'locked'}">${st==='open'?'🔓':st==='part'?'🔓 '+smtGroups().filter(precisOwned).length+'/'+smtGroups().length:'🔒'}</i>`)(lockState(S))}</button>`).join('');
   renderHero();
   const nDue=revDue(curSubj).length,SB=CFG.subjects[curSubj],saved=(nDue||nf.rv?`<button data-rvf="1" class="rvchip" aria-pressed="${nf.rv}">↻ Revise (${nDue})</button>`:'')+`<button data-bmf="1" aria-pressed="${nf.bm}">★ Saved</button>`;
   if(SB.groups&&nf.grp!=='All'&&!SB.groups.some(g=>g.name===nf.grp))nf.grp='All';
@@ -1060,8 +1064,10 @@ function renderNotes(){if(!$('nList'))return;
   $('nq').placeholder=curSubj==='CA'?'Search CA notes (e.g. AMCA, Angola)':'Search SMT notes (e.g. HEAT, NVD)';
   $('nCats').innerHTML=SB.groups?['All',...SB.groups.map(g=>g.name)].map(g=>`<button data-g="${esc(g)}" aria-pressed="${nf.grp===g}">${g!=='All'&&!precisOwned(g)?'🔒 ':''}${esc(g)}</button>`+
       (g!=='All'&&nf.grp===g?`<select id="nChap" class="chap" aria-label="${esc(g)} chapter"><option value="All">All chapters ▾</option>${gcats.map(c=>`<option value="${esc(c)}" ${nf.cat===c?'selected':''}>${esc(catLabel(c).length>34?catLabel(c).slice(0,33)+'…':catLabel(c))}</option>`).join('')}</select>`:'')).join('')+saved:
-    cats.map(c=>`<button data-c="${esc(c)}" aria-pressed="${nf.cat===c}">${esc(c)}</button>`).join('')+saved;
-  $('nPri').innerHTML=['All','P1','P2','P3'].map(p=>`<button data-p="${p}" aria-pressed="${nf.pri===p}" ${p!=='All'?`style="${nf.pri===p?`background:${PCOL[p]};border-color:${PCOL[p]}`:`color:${PCOL[p]}`}"`:''}>${p==='All'?'All priorities':p}</button>`).join('');
+    `<select id="nCatSel" class="fsel" aria-label="Category">${cats.map(c=>`<option value="${esc(c)}" ${nf.cat===c?'selected':''}>${c==='All'?'All topics':esc(c)}</option>`).join('')}</select>`+
+    `<select id="nPriSel" class="fsel" aria-label="Priority" style="${nf.pri!=='All'?`color:${PCOL[nf.pri]};border-color:${PCOL[nf.pri]}`:''}">${['All','P1','P2','P3'].map(p=>`<option value="${p}" ${nf.pri===p?'selected':''}>${p==='All'?'All priorities':p}</option>`).join('')}</select>`+saved;
+  $('nPri').innerHTML=SB.groups?['All','P1','P2','P3'].map(p=>`<button data-p="${p}" aria-pressed="${nf.pri===p}" ${p!=='All'?`style="${nf.pri===p?`background:${PCOL[p]};border-color:${PCOL[p]}`:`color:${PCOL[p]}`}"`:''}>${p==='All'?'All priorities':p}</button>`).join(''):'';
+  $('nPri').classList.toggle('hide',!SB.groups);
   const q=$('nq').value.trim().toLowerCase();
   const list=NOTES.map(n=>inSubj(n,curSubj)).filter(n=>n&&(!SB.groups||nf.grp==='All'||grpOf(curSubj,n.category)===nf.grp)&&(nf.cat==='All'||n.category===nf.cat)&&(nf.pri==='All'||n.priority===nf.pri)&&(!nf.bm||bms.has(n.id))&&(!nf.rv||revIsDue(n.id))&&
     (!q||[n.title,n.category,(n.tags||[]).join(' '),(n.questions||[]).join(' ')].join(' ').toLowerCase().includes(q)));
@@ -1091,7 +1097,7 @@ function renderMentor(){if(!$('mList'))return;const list=POSTS,seen=load(NK.msee
 $('nq').addEventListener('input',renderNotes);
 $('hSearch').addEventListener('click',()=>{if(curView()!=='notes'){location.hash='';show('notes')}const w=$('nqW');w.classList.remove('hide');setTimeout(()=>{w.scrollIntoView({block:'center',behavior:'smooth'});$('nq').focus()},60)});
 $('nqX').addEventListener('click',()=>{$('nq').value='';$('nqW').classList.add('hide');renderNotes()});
-$('v-notes').addEventListener('change',e=>{if(e.target.id==='nChap'){nf.cat=e.target.value;renderNotes()}});
+$('v-notes').addEventListener('change',e=>{if(e.target.id==='nChap'||e.target.id==='nCatSel'){nf.cat=e.target.value;renderNotes()}else if(e.target.id==='nPriSel'){nf.pri=e.target.value;renderNotes()}});
 $('v-notes').addEventListener('click',e=>{
   if(e.target.closest('[data-wopen]')){location.hash='world';show('world');return}
   const s=e.target.closest('[data-s]');if(s){curSubj=s.dataset.s;save(NK.subj,curSubj);nf.cat='All';nf.grp='All';renderNotes();return}
@@ -1277,10 +1283,10 @@ function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
   <label for="uTitle">Title</label><input id="uTitle" maxlength="120">
   <div class="row"><div style="flex:1 1 100px"><label for="uSubj">Subject</label><select id="uSubj">${SUBJS.map(S=>`<option ${S===curSubj?'selected':''}>${S}</option>`).join('')}</select></div>
   <div style="flex:1 1 140px"><label for="uCat">Category</label><select id="uCat">${catOpts(curSubj)}</select></div></div>
-  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="uAlt" style="width:22px;min-height:22px"> <span>Also show in <b id="uAltS">${otherSubj(curSubj)}</b> (common topic)</span></label>
-  <div id="uAltBox" class="hide"><label for="uAltCat">${'Chapter / category in the other subject'}</label><select id="uAltCat">${catOpts(otherSubj(curSubj))}</select></div>
   <div class="row"><div style="flex:1 1 140px"><label for="uDate">Date</label><input id="uDate" type="date" value="${dkey(today())}"></div>
   <div style="flex:1 1 100px"><label for="uPri">Priority</label><select id="uPri"><option>P1</option><option selected>P2</option><option>P3</option></select></div></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="uAlt" style="width:22px;min-height:22px"> <span>Also show in <b id="uAltS">${otherSubj(curSubj)}</b> (common topic)</span></label>
+  <div id="uAltBox" class="hide"><label for="uAltCat">${'Chapter / category in the other subject'}</label><select id="uAltCat">${catOpts(otherSubj(curSubj))}</select></div>
   <label for="uQ">Likely question</label><textarea id="uQ"></textarea>
   <label for="uS">How to attempt: JSSD outline, one para per line</label><textarea id="uS" style="min-height:160px" placeholder="1. Introduction. ...&#10;2. Significance.&#10;2.1 ...&#10;2.2 ...&#10;3. Challenges.&#10;3.1 ...&#10;4. Way Forward.&#10;5. Conclusion. ..."></textarea>
   <label for="uTags">Keywords to use (comma separated; shown to students, also used for search)</label><input id="uTags" placeholder="e.g. Atmanirbhar Bharat, licence production, supply-chain security">
@@ -1342,9 +1348,9 @@ function editNote(id){setTimeout(()=>enhanceDates($('ov')),0);const n=NOTES.find
     <div style="flex:1 1 140px"><label for="eCat">Category</label><select id="eCat">${CFG.subjects[S].cats.includes(n.category)?'':`<option value="${esc(n.category)}" selected>${esc(catLabel(n.category))}</option>`}${catOpts(S,n.category)}</select></div></div>
     <div class="row"><div style="flex:1 1 140px"><label for="eDate">Date</label><input id="eDate" type="date" value="${esc(n.date)}"></div>
     <div style="flex:1 1 90px"><label for="ePri">Priority</label><select id="ePri">${['P1','P2','P3'].map(p=>`<option ${p===n.priority?'selected':''}>${p}</option>`).join('')}</select></div></div>
-    <label for="eQ">Likely questions (one per line)</label><textarea id="eQ">${esc((n.questions||[]).join('\n'))}</textarea>
     <label style="display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="eAlt" style="width:22px;min-height:22px" ${n.alt_cat?'checked':''}> <span>Also show in <b id="eAltS">${otherSubj(n.subject||'CA')}</b></span></label>
     <div id="eAltBox" class="${n.alt_cat?'':'hide'}"><label for="eAltCat">Chapter / category there</label><select id="eAltCat">${catOpts(otherSubj(n.subject||'CA'),n.alt_cat)}</select></div>
+    <label for="eQ">Likely questions (one per line)</label><textarea id="eQ">${esc((n.questions||[]).join('\n'))}</textarea>
     <label for="eS">How to attempt (one point per line)</label><textarea id="eS" style="min-height:130px">${esc(n.structure||'')}</textarea>
     <label for="eTags">Keywords to use (comma separated)</label><input id="eTags" value="${esc((n.tags||[]).join(', '))}">
     <label style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-size:15px"><input type="checkbox" id="eFree" style="width:22px;min-height:22px" ${n.free?'checked':''}> Free sample</label>
@@ -1571,19 +1577,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- guided tour ---------- */
 const TOUR=[
-  {v:'notes',el:'#nSubj',t:'Your subjects',x:'CA is monthly. SMT is bought per precis or all three at once. 🔓 means open for you, 🔒 means locked.'},
-  {v:'notes',el:'#hBell',t:"Mentor's Desk",x:'The bell at the top: messages from your mentor, P1 lists, corrections and strategy. A red number means something new.'},
-  {v:'notes',el:'#nPri',t:'Filters',x:'Filter by topic and priority. P1 is must-know, P2 should-know, P3 good-to-know. ★ Saved keeps your favourites.'},
-  {v:'notes',el:'#nList .nc',t:'Open a note',x:'Inside: Mark as read, and it comes back for revision after 3, 10 and 30 days. Download gives a personal copy.'},
-  {v:'notes',el:'#pushNudge .nudge',t:'Notifications',x:'Turn these on to get an alert the moment a new note is up. Also in Account.'},
-  {v:'notes',el:'#nSubj [data-wopen]',t:'India and the World',x:'Tap 🌍 World in the CA box for the world map: leaders, groupings, trade with India, military exercises and joint projects, country by country.'},
-  {v:'notes',el:'#hSearch',t:'Search',x:'Tap the magnifier at the top to search notes by topic, place or keyword.'},
-  {v:'today',el:'#subs',t:'Study timer: free',x:'Free for everyone. Tap a subject to start, pause any time, and stop to save it with the topic you studied.'},
-  {v:'plan',el:'#pDates > summary',t:'Study plan: free',x:'Also free. Enter your exam dates and hours; the app builds your day-by-day plan.'},
-  {v:'log',el:'#lgTargets',t:'Log and targets',x:'Every session lands here. Your exam date and daily and weekly targets are at the top.'},
-  {v:'stats',el:'#lb',t:'Leaderboard',x:'Join with an alias to compare study hours with other aspirants. Your hours by subject are below it.'},
-  {v:'notes',el:'#cd',t:'Days to the exam',x:'Your countdown. Tap it to open your plan.'},
-  {v:'notes',el:'#hAcct',t:'Account',x:'Notifications, app version and password. Plans, coupons and invites are under "Plans, coupons and more".'}];
+  {v:'notes',el:'#nList .nc',t:'Your notes',x:'Daily topic notes with priority P1, P2 or P3. Open one to read it, then Mark as read: it comes back for revision after 3, 10 and 30 days. Use the two drop-downs above to filter.'},
+  {v:'notes',el:'#hBell',t:"Mentor's Desk",x:'The bell at the top: messages from your mentor, P1 lists and corrections. A red number means something new.'},
+  {v:'notes',el:'#nav [data-v="today"]',t:'Free study tools',x:'Today (study timer), Plan and Log at the bottom are free: time your study, get a day-by-day plan and track your hours.'}];
 let tourI=0;
 function startTour(){tourI=0;let o=$('tour');if(!o){o=document.createElement('div');o.id='tour';o.innerHTML='<svg class="tmask" aria-hidden="true"><defs><mask id="tmk"><rect width="100%" height="100%" fill="#fff"/><rect class="m1" rx="12" fill="#000"/><rect class="m2" rx="12" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="rgba(238,242,248,.86)" mask="url(#tmk)"/></svg><div class="thole"></div><div class="thole t2"></div><div class="ttip" role="dialog" aria-live="polite"></div>';document.body.appendChild(o);
   o.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;const a=b.dataset.tour;if(a==='skip'||a==='done')return endTour();tourI+=a==='next'?1:-1;tourStep(a==='next'?1:-1)})}
@@ -1988,7 +1984,7 @@ $('login').addEventListener('click',async e=>{
   if(e.target.closest('#lgLinkMode')){lgLink(!lgUseLink);return}
   const em=()=>{const v=($('lgEmail')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(v.trim())){lgErr('Enter a valid email address.');return null}lgErr('');return v.trim()};
   const redirect=location.origin+location.pathname;
-  if(e.target.closest('#lgForgot')){const m=em();if(!m)return;const {error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:redirect});
+  if(e.target.closest('#lgForgot')){const m=em();if(!m)return;const {error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:redirect+'?pwreset=1'});
     if(error){toast('Could not send the reset link: '+error.message);return}
     $('login').querySelector('.lgf').innerHTML=`<p class="lgsent">📬 Password reset link sent to <b>${esc(m)}</b>.<br>Open it on this phone and choose a new password.</p>`;return}
   if(e.target.closest('#lgGo')){
@@ -2037,12 +2033,12 @@ function lgMode(m){lgSignup=m==='up';if(!$('lgPw2Box'))return;if(lgSignup&&lgUse
 function lgLink(on){lgUseLink=on;$('lgPwBox').classList.toggle('hide',on);$('lgForgot').classList.toggle('hide',on);lgErr('');
   $('lgLinkMode').textContent=on?'Use my password instead':'Email me a sign-in link';$('lgGo').textContent=on?'Send sign-in link':'Sign In';
   $('lgHint').textContent=on?'We email you a one-time sign-in link.':'Signed in once, you stay signed in on this phone.'}
-function openPwReset(){closeLogin();openOv(`<div class="sheet"><h3 style="margin-top:0">Choose a new password</h3>
+function openPwReset(){closeLogin();openOv(`<div class="sheet"><h3 style="margin-top:0">Change password</h3><p class="muted">Choose a new password for your account.</p>
   <label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" placeholder="At least 8 characters">
   <label for="npw2">Confirm new password</label><input id="npw2" type="password" autocomplete="new-password" placeholder="Type it again">
   <div class="row" style="margin-top:12px"><button class="btn pri" id="npwGo">Save password</button></div></div>`);
   $('npwGo').onclick=async()=>{const pw=$('npw').value;if(pw.length<8){toast('At least 8 characters');return}if(pw!==$('npw2').value){toast('The two passwords do not match');return}
-    const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Could not save: '+error.message);return}closeOv();toast('Password saved. Use it next time you sign in.')}}
+    const {error}=await sb.auth.updateUser({password:pw});if(error){toast('Could not save: '+error.message);return}closeOv();toast('Password changed. Use it next time you sign in.');location.hash='notes';show('notes')}}
 function setPasswordSheet(){openOv(`<div class="sheet"><h3 style="margin-top:0">Set a password</h3><p class="muted">Then you can sign in with email and password on any device.</p>
   <label for="npw">Password</label><input id="npw" type="password" autocomplete="new-password" placeholder="At least 8 characters">
   <label for="npw2">Confirm password</label><input id="npw2" type="password" autocomplete="new-password" placeholder="Type it again">
@@ -2056,8 +2052,10 @@ function eyeify(root){(root||document).querySelectorAll('input[type=password]:no
 new MutationObserver(()=>eyeify()).observe(document.body,{childList:true,subtree:true});
 async function caBoot(){
   if(LIVE){try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-      sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);await fetchProfile();
-      sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(openPwReset,0);return}if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();renderAcct();loadNotes();loadPosts()},0)});queueSync()}catch(e){toast('Could not reach the server')}}
+      const RECOV=/type=recovery/.test(location.hash)||/[?&]pwreset=1/.test(location.search);let recShown=false;const goReset=()=>{if(recShown)return;recShown=true;if(/[?&]pwreset=1/.test(location.search)||/access_token/.test(location.hash))history.replaceState(null,'',location.pathname+'#notes');setTimeout(openPwReset,0)};
+      sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+      sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){goReset();return}if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;if(RECOV&&ev==='SIGNED_IN'){goReset();return}setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();if(ev==='SIGNED_IN'&&!PENDING&&!recShown){location.hash='notes';show('notes')}renderAcct();loadNotes();loadPosts()},0)});
+      await fetchProfile();if(RECOV&&signedIn())goReset();queueSync()}catch(e){toast('Could not reach the server')}}
   renderAcct();loadNotes();loadPosts();
   BOOTED=true;if(PENDING&&signedIn()){const p=PENDING;PENDING=null;location.hash=p;show(p)}
   if(!signedIn()&&!load('ca.tour.v1',0)&&!NOTE_Q)setTimeout(()=>{if(!signedIn()&&$('login').classList.contains('hide'))startTour()},900);
