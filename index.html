@@ -148,6 +148,11 @@ nav button[aria-current=page]{color:var(--navy);font-weight:700}
 .lbl{list-style:none;margin:0;padding:0}.lbl li{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14.5px}
 .lbl li.me{background:light-dark(#FFF4CC,#3A3116);border-radius:8px;font-weight:700}.lbl .rk{width:26px;text-align:right;color:var(--mut);font-weight:700}.lbl .nm{flex:1}
 .chips .fsel{flex:1 1 0;min-width:118px;max-width:190px;width:auto;min-height:38px;margin:0;padding:0 30px 0 14px;border-radius:99px;border:1px solid var(--line);-webkit-appearance:none;appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238A94A6' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;font-size:14px;font-weight:600;color:var(--ink);text-overflow:ellipsis;white-space:nowrap}
+.ppl{max-height:88vh}.pp{border-bottom:1px solid var(--line);padding:10px 2px}.pp1{display:flex;justify-content:space-between;gap:8px;font-size:15.5px}.ppm{color:#1E8449;font-weight:800}
+.pp2{font-size:13.5px;color:var(--mut);margin-top:2px;word-break:break-all}.pp2 a{color:var(--navy);font-weight:600}
+.pp3{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.pp3 .tg{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--tint)}
+.pp3 .ca{color:#C55A11}.pp3 .smt{color:#1E8449}.pp3 .cp{color:#7B2CBF}.pp3 .no{color:var(--mut)}.pp3 .jn{font-size:12px;color:var(--mut);margin-left:auto}
+.pays .pay{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 2px}.pay span{display:block;font-size:12.5px;color:var(--mut)}.pay .amt{color:#1E8449;font-size:16px;white-space:nowrap}
 .lnk{border:0;background:none;padding:0;color:var(--navy);text-decoration:underline;font-size:inherit}
 .subj{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
 .subj{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.subj button{position:relative;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;text-align:left;display:flex;align-items:center;gap:10px;min-height:42px}
@@ -214,6 +219,19 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 .lgf label{color:rgba(255,255,255,.75)}.lgf input{background:#fff;color:#141A26;border:0}
 .lgbtn{width:100%;margin-top:14px;border:0;border-radius:12px;min-height:52px;background:#F4B400;color:#141A26;font-weight:900;font-size:17px;box-shadow:0 6px 18px rgba(244,180,0,.3)}
 .lgbtn:active{transform:translateY(1px)}.lgsm{font-size:13px;opacity:.75;margin:10px 0 0;text-align:center}
+.lgfeat,.lgrh{display:none}
+@media (min-width:760px){
+ .lg{display:flex;align-items:center;padding:32px clamp(24px,4vw,48px)}
+ .lgw{max-width:1180px;width:100%;margin:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,440px);gap:clamp(40px,6vw,96px);align-items:center}
+ .lgL{padding-right:8px}.lgtop .lglogo{height:72px;width:auto}
+ .lgart{max-width:560px}
+ .lgh{font-size:clamp(38px,4.2vw,54px)}
+ .lgfeat{display:grid;gap:12px;list-style:none;margin:18px 0 0;padding:0;max-width:560px;justify-items:start;text-align:left}
+ .lgfeat li{display:flex;gap:12px;align-items:flex-start;justify-content:flex-start;text-align:left;font-size:16px;line-height:1.4;opacity:.92;background:none;border:0;border-radius:0;padding:0;margin:0;width:100%;box-shadow:none}.lgfeat b{font-size:20px;line-height:1.2}
+ .lgR{background:rgba(9,18,38,.35);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:28px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+ .lgrh{display:block;font-size:26px;font-weight:900;margin:0 0 14px}
+ .lgR .lgf{background:none;border:0;padding:0}
+}
 .lgsent{font-size:16px;margin:12px 0 4px;line-height:1.5}
 .lgfeat{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .lgfeat li{font-size:12.5px;background:rgba(255,255,255,.1);border-radius:99px;padding:5px 11px}.lgfeat b{color:#F4B400}
@@ -917,7 +935,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v12.3';
+const APP_VERSION='v12.5';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1370,7 +1388,38 @@ async function delNote(id){if(!confirmTap('delnote'+id))return;const n=NOTES.fin
   closeOv();toast('Note deleted');await loadNotes()}
 
 /* admin: subscriber numbers */
-function statsCard(){return `<div class="card adm"><h2>Subscribers</h2><div id="stOut"><p class="muted">Loading...</p></div></div>`}
+function statsCard(){return `<div class="card adm"><h2>Subscribers</h2><div class="row" style="margin-bottom:12px"><button class="btn pri" id="admPeople">👥 People</button><button class="btn pri" id="admMoney">💰 Money received</button></div><div id="stOut"><p class="muted">Loading...</p></div></div>`}
+/* admin: people and money */
+const dmy=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'}):'–';
+const csvDl=(name,rows)=>{try{const t=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Download was blocked by the browser')}};
+let PEOPLE=[],MONEY=null;
+async function admPeople(){openOv(`<div class="sheet"><h3 style="margin-top:0">People</h3><p class="muted">Loading...</p></div>`);
+  if(LIVE){const {data,error}=await sb.rpc('admin_people');if(error){openOv(`<div class="sheet"><h3 style="margin-top:0">People</h3><p class="muted">Could not load. Run the v12.3 database update first.</p><button class="btn" data-x>Close</button></div>`);return}PEOPLE=data||[]}
+  else PEOPLE=[{name:(user&&user.name)||'Arjun Rao',email:'arjun@example.in',phone:(user&&user.phone)||'9876543210',joined:new Date().toISOString(),ca_until:'2027-01-31',smt:'Precis I',plans:'ca, smt1',coupons:null,paid:1498,last_paid:new Date().toISOString()},{name:'Meera Iyer',email:'meera@example.in',phone:'9812345678',joined:new Date(Date.now()-864e6).toISOString(),ca_until:'2027-01-01',smt:null,plans:null,coupons:'LAUNCH',paid:0,last_paid:null},{name:'Kabir Singh',email:'kabir@example.in',phone:'9900011122',joined:new Date(Date.now()-2e9).toISOString(),ca_until:null,smt:null,plans:null,coupons:null,paid:0,last_paid:null}];
+  openOv(`<div class="sheet ppl"><h3 style="margin-top:0">People (${PEOPLE.length})</h3>
+    <div class="row" style="gap:8px"><input id="pplQ" type="search" placeholder="Search name, phone or email" style="flex:2 1 160px"><select id="pplF" style="flex:1 1 120px"><option value="all">Everyone</option><option value="paid">Paid</option><option value="ca">CA active</option><option value="smt">SMT active</option><option value="cp">Free via coupon</option><option value="none">No access</option></select></div>
+    <p class="muted" id="pplN" style="margin:8px 0"></p><div id="pplL"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="pplCsv">Download CSV</button><button class="btn" data-x>Close</button></div></div>`);
+  const draw=()=>{const q=$('pplQ').value.trim().toLowerCase(),f=$('pplF').value;
+    const L=PEOPLE.filter(p=>(!q||[p.name,p.email,p.phone].some(v=>String(v||'').toLowerCase().includes(q)))&&(f==='all'||(f==='paid'&&+p.paid>0)||(f==='ca'&&p.ca_until)||(f==='smt'&&p.smt)||(f==='cp'&&p.coupons&&!(+p.paid>0))||(f==='none'&&!p.ca_until&&!p.smt)));
+    $('pplN').textContent=L.length+' shown';
+    $('pplL').innerHTML=L.slice(0,400).map(p=>`<div class="pp"><div class="pp1"><b>${esc(p.name||'(no name)')}</b>${+p.paid>0?`<span class="ppm">${inr(+p.paid)}</span>`:''}</div>
+      <div class="pp2">${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a> · `:''}${esc(p.email||'')}</div>
+      <div class="pp3">${p.ca_until?`<span class="tg ca">CA till ${dmy(p.ca_until)}</span>`:''}${p.smt?`<span class="tg smt">SMT: ${esc(p.smt)}</span>`:''}${p.coupons?`<span class="tg cp">Coupon ${esc(p.coupons)}</span>`:''}${!p.ca_until&&!p.smt?'<span class="tg no">No access</span>':''}<span class="jn">Joined ${dmy(p.joined)}</span></div></div>`).join('')||'<p class="muted">Nobody matches.</p>'};
+  $('pplQ').oninput=draw;$('pplF').onchange=draw;draw();
+  $('pplCsv').onclick=()=>csvDl(`people-${dkey(today())}.csv`,[['Name','Phone','Email','Joined','CA access till','SMT access','Plans','Coupons','Paid (Rs)','Last paid'],...PEOPLE.map(p=>[p.name,p.phone,p.email,dmy(p.joined),p.ca_until?dmy(p.ca_until):'',p.smt||'',p.plans||'',p.coupons||'',p.paid,p.last_paid?dmy(p.last_paid):''])])}
+const PLN={ca:'CA monthly',smt:'SMT monthly',combo:'Combo',pass:'Full course',smtall:'All SMT',smt1:'SMT Precis I',smt2:'SMT Precis II',smt3:'SMT Precis III'};
+async function admMoney(){openOv(`<div class="sheet"><h3 style="margin-top:0">Money received</h3><p class="muted">Loading...</p></div>`);
+  if(LIVE){const {data,error}=await sb.rpc('admin_money');if(error){openOv(`<div class="sheet"><h3 style="margin-top:0">Money received</h3><p class="muted">Could not load. Run the v12.3 database update first.</p><button class="btn" data-x>Close</button></div>`);return}MONEY=data}
+  else MONEY={today:499,month:499,total:1498,fees:35.36,count:2,list:[{paid_at:new Date().toISOString(),amount:499,plan:'ca',method:'upi',id:'pay_demo1',name:'Arjun Rao',email:'arjun@example.in'},{paid_at:new Date(Date.now()-3456e6).toISOString(),amount:999,plan:'smt1',method:'card',id:'pay_demo2',name:'Arjun Rao',email:'arjun@example.in'}]};
+  const M=MONEY,L=M.list||[];
+  openOv(`<div class="sheet"><h3 style="margin-top:0">Money received</h3>
+    <div class="stg"><div><b>${inr(+M.today)}</b><span>Today</span></div><div><b>${inr(+M.month)}</b><span>This month</span></div><div><b>${inr(+M.total)}</b><span>All time (${M.count} payments)</span></div></div>
+    <p class="muted" style="margin:8px 0 12px">Amounts paid by students. Razorpay keeps its fee (about 2% + GST${+M.fees?`; ${inr(+M.fees)} so far`:''}); what reaches your bank is under <b>Razorpay Dashboard → Settlements</b>.</p>
+    <div class="pays">${L.map(m=>`<div class="pay"><div><b>${esc(m.name||m.email||'Unknown')}</b><span>${esc(PLN[m.plan]||m.plan||'')} · ${esc((m.method||'').toUpperCase())} · ${dmy(m.paid_at)}</span></div><b class="amt">${inr(+m.amount)}</b></div>`).join('')||'<p class="muted">No payments yet. Payments are recorded from the day the v12.3 update goes live.</p>'}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="monCsv">Download CSV</button><button class="btn" data-x>Close</button></div></div>`);
+  $('monCsv').onclick=()=>csvDl(`payments-${dkey(today())}.csv`,[['Date','Name','Email','Plan','Method','Amount (Rs)','Razorpay payment id'],...L.map(m=>[dmy(m.paid_at),m.name,m.email,PLN[m.plan]||m.plan,m.method,m.amount,m.id])])}
+document.addEventListener('click',e=>{if(e.target.closest('#admPeople'))admPeople();else if(e.target.closest('#admMoney'))admMoney()});
 async function renderStatsCard(){const el=$('stOut');if(!el)return;let d;
   if(LIVE){const {data,error}=await sb.rpc('admin_stats');if(error){el.innerHTML='<p class="muted">Could not load numbers.</p>';return}d=data}
   else{const now=Date.now(),ca=(subs.ca||0)>now,smt=(subs.smt||0)>now,soon=x=>x>now&&x<now+7*864e5;
@@ -1379,7 +1428,7 @@ async function renderStatsCard(){const el=$('stOut');if(!el)return;let d;
   el.innerHTML=`<div class="stg"><div><b>${d.ca}</b><span>CA active</span></div><div><b>${d.smt}</b><span>SMT active</span></div><div><b>${d.both}</b><span>Both</span></div>
     <div><b>${d.users}</b><span>Signed up</span></div><div><b>${d.new7}</b><span>New paid, 7 days</span></div><div><b>${d.ending7}</b><span>Access ends in 7 days</span></div></div>
     <p style="margin:10px 0 0;font-size:14px">CA monthly: ${paid.ca||0} (about <b>${inr(mrr)}</b> a month) · Full course: ${paid.pass||0} · All SMT: ${paid.smtall||0} · Precis I/II/III: ${paid.smt1||0}/${paid.smt2||0}/${paid.smt3||0} (one-time total about <b>${inr(once)}</b>)${d.lb!=null?` · ${d.lb} on the leaderboard`:''}.</p>
-    <p class="muted" style="margin:6px 0 0">${LIVE?'Counts include free-coupon access. Exact money and renewals are in the Razorpay dashboard.':'Demo: counts only this phone.'}</p>`}
+    <p class="muted" style="margin:6px 0 0">${LIVE?'Counts include free-coupon access. Tap People for names and contact details, or Money received for payments.':'Demo: counts only this phone.'}</p>`}
 
 /* admin: switch a coupon off or on */
 async function toggleCoupon(code,on){
@@ -1934,7 +1983,7 @@ const QUIPS=['Current affairs: because the world refuses to pause for your exam.
   'The plan: one note a day, before the chai goes cold.'];
 let qi=0,qT=null;
 function openLogin(msg){const L=$('login');lgSignup=false;lgUseLink=false;
-  L.innerHTML=`<div class="lgw"><div class="lgtop"><img class="lglogo" src="logo-320.png" alt="Competitive: 2027 Batch"><button class="lgskip" id="lgSkip">Browse first →</button></div>
+  L.innerHTML=`<div class="lgw"><div class="lgL"><div class="lgtop"><img class="lglogo" src="logo-320.png" alt="Competitive: 2027 Batch"><button class="lgskip" id="lgSkip">Browse first →</button></div>
     <svg class="lgart" viewBox="0 0 340 150" role="img" aria-label="A study desk under a D-Day wall calendar with 06 Sep 27 circled in red: books marked CA, SMT and History topped with a 2027 flag, a steaming chai cup, an alarm clock at 0500, a toy tank on the desk firing at the chai cup, a toy warship sailing under the desk, and a toy fighter jet and two toy drones in the sky">
       <g transform="rotate(6 293 42)"><rect x="268" y="16" width="50" height="52" rx="5" fill="#E8ECF5"/><path d="M268 30 V21 a5 5 0 0 1 5 -5 h40 a5 5 0 0 1 5 5 V30Z" fill="#C00000"/><rect x="277" y="11" width="3.5" height="9" rx="1.5" fill="#8C96AD"/><rect x="305.5" y="11" width="3.5" height="9" rx="1.5" fill="#8C96AD"/><text x="293" y="26.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Inter,system-ui" letter-spacing=".06em">D-DAY</text><text x="293" y="52" text-anchor="middle" font-size="17" font-weight="900" fill="#1F3864" font-family="Inter,system-ui">06</text><ellipse cx="293" cy="46.5" rx="14" ry="11.5" fill="none" stroke="#C00000" stroke-width="1.8" transform="rotate(-6 293 46.5)"/><text x="293" y="64" text-anchor="middle" font-size="7" font-weight="800" fill="#5B6478" font-family="Inter,system-ui" letter-spacing=".04em">SEP 27</text></g><path d="M0 128 Q60 112 120 124 T240 118 T340 126 V150 H0Z" fill="rgba(255,255,255,.07)"/>
       <rect x="20" y="126" width="300" height="8" rx="3" fill="#C9A36A"/><rect x="34" y="134" width="8" height="16" fill="#9C7A47"/><rect x="298" y="134" width="8" height="16" fill="#9C7A47"/>
@@ -1960,6 +2009,8 @@ function openLogin(msg){const L=$('login');lgSignup=false;lgUseLink=false;
     <h1 class="lgh">1,800 aspirants.<br>About 260 seats.<br><span>Zero excuses.</span></h1>
     ${CFG.prelaunch&&!msg?`<p class="lgmsg">🚀 Opening on ${esc(CFG.launchLabel)}. Sign in now to be first in line.</p>`:''}
     ${msg?`<p class="lgmsg">${esc(msg)}</p>`:`<p class="lgq" id="lgq" aria-live="polite">${esc(QUIPS[qi%QUIPS.length])}</p>`}
+    <ul class="lgfeat"><li><b>📰</b>Daily current affairs, topic by topic, with priority P1 to P3</li><li><b>✍️</b>One likely question per topic, with a ready answer outline and keywords</li><li><b>🌍</b>World map: India's ties, trade and exercises, country by country</li><li><b>⏱️</b>Free study timer, day-by-day planner and study log</li></ul></div>
+    <div class="lgR"><p class="lgrh">Welcome</p>
     <div class="lgf">${LIVE?`<div class="lgmode" role="tablist"><button data-mode="in" aria-pressed="true">Sign in</button><button data-mode="up" aria-pressed="false">Create account</button></div>
       <p class="lgsm" id="lgModeHint" style="margin:2px 0 4px">Already have an account? Sign in. New here? Tap <b>Create account</b>.</p>
       <label for="lgEmail">Email</label><input id="lgEmail" type="email" autocomplete="email" placeholder="you@example.com">
@@ -1973,7 +2024,7 @@ function openLogin(msg){const L=$('login');lgSignup=false;lgUseLink=false;
       <label for="lgPhone">Mobile number</label><input id="lgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxxxxxxx">
       <button class="lgbtn" id="lgGo">Sign In</button><p class="lgsm">Demo: no password, nothing leaves this phone.</p>`}</div>
     ${!isStandalone()&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)?'<button class="lglink" id="lgInst" style="display:block;margin:10px auto 0">📲 How to install this app</button>':''}
-    <p class="lglegal"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></p></div>`;
+    <p class="lglegal"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></p></div></div>`;
   L.classList.remove('hide');document.body.style.overflow='hidden';
   clearInterval(qT);if(!msg)qT=setInterval(()=>{const q=$('lgq');if(!q){clearInterval(qT);return}q.classList.add('fade');setTimeout(()=>{qi++;q.textContent=QUIPS[qi%QUIPS.length];q.classList.remove('fade')},350)},4200);
   setTimeout(()=>{const f=$(LIVE?'lgEmail':'lgName');if(f&&matchMedia('(min-width:700px)').matches)f.focus()},50)}
