@@ -935,7 +935,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v12.5';
+const APP_VERSION='v12.6';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -2009,7 +2009,7 @@ function openLogin(msg){const L=$('login');lgSignup=false;lgUseLink=false;
     <h1 class="lgh">1,800 aspirants.<br>About 260 seats.<br><span>Zero excuses.</span></h1>
     ${CFG.prelaunch&&!msg?`<p class="lgmsg">🚀 Opening on ${esc(CFG.launchLabel)}. Sign in now to be first in line.</p>`:''}
     ${msg?`<p class="lgmsg">${esc(msg)}</p>`:`<p class="lgq" id="lgq" aria-live="polite">${esc(QUIPS[qi%QUIPS.length])}</p>`}
-    <ul class="lgfeat"><li><b>📰</b>Daily current affairs, topic by topic, with priority P1 to P3</li><li><b>✍️</b>One likely question per topic, with a ready answer outline and keywords</li><li><b>🌍</b>World map: India's ties, trade and exercises, country by country</li><li><b>⏱️</b>Free study timer, day-by-day planner and study log</li></ul></div>
+    </div>
     <div class="lgR"><p class="lgrh">Welcome</p>
     <div class="lgf">${LIVE?`<div class="lgmode" role="tablist"><button data-mode="in" aria-pressed="true">Sign in</button><button data-mode="up" aria-pressed="false">Create account</button></div>
       <p class="lgsm" id="lgModeHint" style="margin:2px 0 4px">Already have an account? Sign in. New here? Tap <b>Create account</b>.</p>
