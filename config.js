@@ -3,7 +3,7 @@
 // Never put the Razorpay KEY SECRET or the Supabase SERVICE ROLE key in this file: it is public.
 window.CA_CONFIG = {
   mode: 'live',                 // 'demo' or 'live'
-  prelaunch: false,              // true until payments open: sign-in works, Subscribe shows the opening date
+  prelaunch: true,              // true until payments open: sign-in works, Subscribe shows the opening date
   launchLabel: '1 January',     // shown as "Opens 1 January"
   appName: 'Competitive: 2027 Batch',
   // Monthly plans. 'price' must match the Razorpay plan; 'mrp' is shown struck through.
