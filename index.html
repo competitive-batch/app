@@ -65,7 +65,15 @@ header .hl,header .hr{display:flex;flex-direction:column;gap:3px}header .hl{alig
 .wstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.wstat div{background:#E7F4EC;border-radius:10px;padding:8px;text-align:center}.wstat b{display:block;font-size:17px;color:#1E8449}.wstat span{font-size:11.5px;color:var(--mut);font-weight:600}
 .wli{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.4}.wli:last-child{border:0}.wli b{display:block}.wli span{color:var(--ink)}
 .wp{font-size:14.2px;line-height:1.5;margin:6px 0 0;text-align:justify}
-.wangle{margin-top:14px;background:#FFF6DA;border:1.5px solid #F4B400;border-radius:12px;padding:10px 12px}.wangle b{color:#8A5A00}.wangle p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.tg{position:fixed;inset:0;z-index:80;background:rgba(10,16,30,.72);display:grid;place-items:center;padding:16px}
+.tg .tgc{background:#fff;color:#141A26;border-radius:18px;max-width:460px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:20px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.tg h2{margin:0 0 4px;font-size:20px;color:#1F3864}.tg .sub{margin:0 0 12px;color:#5B6478;font-size:14px}
+.tg ul{margin:0 0 12px;padding-left:20px}.tg li{margin:7px 0;font-size:14.5px;line-height:1.45}.tg li b{color:#8A1C1C}
+.tg .chk{display:flex;gap:10px;align-items:flex-start;background:#FFF6DA;border:1.5px solid #F4B400;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.4;margin:4px 0 12px}
+.tg .chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#1F3864}
+.tg .btn{width:100%}.tg .btn[disabled]{opacity:.45}.tg .tgo{display:block;margin:10px auto 0;border:0;background:none;color:#5B6478;font-size:14px;text-decoration:underline}
+.tg a{color:#1F3864;font-weight:600}
+.wangle{margin-top:14px;background:#FFF6DA;border:1.5px solid #F4B400;border-radius:12px;padding:10px 12px}.wangle b{color:#8A5A00}.wangle p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#3D2E00}
 .wsrc{font-size:11.5px;color:var(--mut);margin-top:12px}
 
 .bell{position:relative;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
@@ -554,6 +562,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 </section>
 </main>
 
+<div id="tg" class="tg hide" role="dialog" aria-modal="true" aria-labelledby="tgH"></div>
 <nav id="nav">
   <button data-v="notes" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12l4 4v12H4z"/><path d="M16 4v4h4M8 12h8M8 16h6"/></svg>Notes</button>
   <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Today</button>
@@ -602,7 +611,7 @@ const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const fmtDay=s=>parseD(s).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
 const hm=m=>m>=60?`${Math.floor(m/60)}h ${pad(Math.round(m%60))}m`:`${Math.round(m)}m`;
-const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),2400)};
+const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),ms||2400)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- calendar picker ---------- */
@@ -655,6 +664,14 @@ function show(v){if(v&&v.startsWith('note=')){NOTE_Q=decodeURIComponent(v.slice(
   ({notes:renderNotes,world:renderWorld,today:renderToday,plan:renderPlan,log:()=>{renderSet();renderLog()},stats:()=>{renderStats();renderLB()},admin:renderAdmin,set:()=>{renderSet();renderAcct()}})[v]();enhanceDates($('v-'+v));window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v==='notes'?'':b.dataset.v;show(b.dataset.v)}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'notes'));
+/* iPhone: after the keyboard closes, the phone is rotated (World map) or the app comes back from the background,
+   iOS can leave the fixed bottom bar where the keyboard top was. Nudge the layout so it drops back to the bottom. */
+const navFix=()=>{const n=$('nav');if(!n)return;n.style.bottom='1px';requestAnimationFrame(()=>{n.style.bottom='';window.scrollTo(window.scrollX,window.scrollY)})};
+const navFixSoon=()=>{setTimeout(navFix,120);setTimeout(navFix,450)};
+document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))navFixSoon()});
+window.addEventListener('orientationchange',navFixSoon);window.addEventListener('pageshow',navFixSoon);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)navFixSoon()});
+if(window.visualViewport)visualViewport.addEventListener('resize',navFixSoon);
 
 /* ---------- countdown ---------- */
 function renderCd(){const e=$('cd');if(!settings.exam){e.textContent='Set date';return}
@@ -935,7 +952,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v12.6';
+const APP_VERSION='v12.7';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1245,7 +1262,7 @@ function refreshAfterCoupon(){const inSheet=!ov.classList.contains('hide');rende
 async function fetchProfile(){if(!LIVE)return;const {data:{session}}=await sb.auth.getSession();if(!session){prof=null;return}
   const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
   if(error){console.error('profile',error);if(!fetchProfile.warned){fetchProfile.warned=1;toast('Could not load your profile: '+(error.message||'server error'))}}
-  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''};await loadPeriods();applyRef()}
+  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''};await loadPeriods();applyRef();setTimeout(termsGate,0);if(!fetchProfile.lb){fetchProfile.lb=1;setTimeout(()=>lbCheck(true),5000)}}
 function profileCard(){return `<div class="card"><h2>Complete your profile</h2><p class="muted" style="margin-top:0">Needed before subscribing. Your name and mobile appear on notes you open.</p>
   <label for="pName">Name</label><input id="pName" autocomplete="name" value="${esc(prof.name||'')}">
   <label for="pPhone">Mobile number</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(prof.phone||'')}">
@@ -1653,7 +1670,7 @@ function tourStep(dir){const o=$('tour');if(!o||o.classList.contains('hide'))ret
     const below=r.bottom+12+tp.offsetHeight<innerHeight-(nb?90:10);tp.style.top=(below?r.bottom+14:Math.max(10,r.top-14-tp.offsetHeight))+'px';
     tp.style.left=Math.min(Math.max(10,r.left+r.width/2-150),innerWidth-310)+'px'})},moved?350:0)}
 addEventListener('resize',()=>tourStep(0));
-function maybeTour(){if(!signedIn())return;if(maybeInstall())return;if(load('ca.tour.v1',0))return;setTimeout(()=>{if($('login').classList.contains('hide')&&$('ov').classList.contains('hide')&&!load('ca.tour.v1',0))startTour()},1200)}
+function maybeTour(){if(!signedIn())return;if(!$('tg').classList.contains('hide'))return;if(maybeInstall())return;if(load('ca.tour.v1',0))return;setTimeout(()=>{if($('login').classList.contains('hide')&&$('ov').classList.contains('hide')&&!load('ca.tour.v1',0))startTour()},1200)}
 
 /* ---------- World: India's relations, country by country ---------- */
 // [code, name, col, row, region]. A tile map: positions are roughly geographic, with no borders drawn.
@@ -1953,7 +1970,7 @@ async function renderLB(){const el=$('lb');if(!el)return;
   if(!joinedLB()){el.innerHTML=head+`<p class="muted" style="margin-top:0">Your timer hours are compared with everyone on the app. Only your alias is shown, never your name or number.</p>
     <label for="lbNick">Alias (shown instead of your name)</label><input id="lbNick" maxlength="20" placeholder="e.g. Night Owl"><div class="row" style="margin-top:12px"><button class="btn pri" id="lbJoin">Join leaderboard</button></div>`;return}
   el.innerHTML=head+`<div class="seg" id="lbSeg" style="grid-template-columns:repeat(3,1fr);margin-top:4px">${[['week','This week'],['30','30 days'],['all','All time']].map(([k,l])=>`<button data-lp="${k}" aria-pressed="${lbPeriod===k}">${l}</button>`).join('')}</div><div id="lbBody"><p class="muted">Loading...</p></div>`;
-  let d;if(LIVE){if(lbBusy)return;lbBusy=true;await syncStudy();const r=await sb.rpc('leaderboard',{period:lbPeriod});lbBusy=false;if(r.error){$('lbBody').innerHTML='<p class="muted">Could not load the leaderboard.</p>';return}d=r.data}else d=demoBoard(lbPeriod);
+  let d;if(LIVE){if(lbBusy)return;lbBusy=true;await syncStudy();const r=await sb.rpc('leaderboard',{period:lbPeriod});lbBusy=false;if(r.error){$('lbBody').innerHTML='<p class="muted">Could not load the leaderboard.</p>';return}d=r.data;if(lbPeriod==='week')lbLeaderPing(d)}else d=demoBoard(lbPeriod);
   const hh=m=>(m/60).toFixed(1);let s='';
   if(d.me){const pct=Math.max(1,Math.round(d.me.rk/d.n*100));
     s+=`<div class="lbme"><div><b>#${d.me.rk}</b><span>of ${d.n}</span></div><div><b>${hh(d.me.mins)}</b><span>hours</span></div>${d.me.rk===1?'<div><b>🏆 #1</b><span>leading the pack</span></div>':d.me.rk<=10?`<div><b>Top 10</b><span>${hh(d.ahead-d.me.mins)} h to pass #${d.me.rk-1}</span></div>`:pct<=50?`<div><b>Top ${pct}%</b><span>${hh(d.ahead-d.me.mins)} h to pass #${d.me.rk-1}</span></div>`:`<div><b>${hh(d.ahead-d.me.mins)} h</b><span>to pass #${d.me.rk-1}</span></div>`}</div>`}
@@ -1966,12 +1983,47 @@ async function joinLB(){const nick=$('lbNick').value.trim().slice(0,20);if(nick.
   else if(/^aspirant\s*\d+$/i.test(nick)){toast('That alias is taken. Try another.');return}
   else save(NK.lb,{on:true,nick});toast('Joined the leaderboard');renderLB()}
 async function leaveLB(){if(LIVE){await sb.from('profiles').update({lb_opt_in:false}).eq('id',prof.id);await fetchProfile()}else save(NK.lb,{});toast('You left the leaderboard');renderLB()}
+/* First sign-in (and after the terms change): the user must accept the no-sharing rule before using the app. */
+const TERMS_VER='2026-12';
+function termsGate(){const g=$('tg');if(!g)return;
+  const ok=LIVE?(!prof||prof.terms_ver===TERMS_VER):(!signedIn()||load('termsOk',null)===TERMS_VER);
+  if(ok){if(!g.classList.contains('hide')){g.classList.add('hide');g.innerHTML='';if(ov.classList.contains('hide'))document.body.style.overflow=''}return}
+  if(!g.classList.contains('hide'))return;
+  g.innerHTML=`<div class="tgc"><h2 id="tgH">Before you start</h2><p class="sub">Please read and accept these rules. They protect the notes you pay for.</p>
+  <ul><li>All notes are for <b>your personal study only</b>.</li>
+  <li><b>Do not share, forward, screenshot for others, print for others or upload</b> any note, in full or in part, including in WhatsApp or Telegram groups.</li>
+  <li>Every note carries <b>your name, mobile number and a hidden code</b>, so a leaked copy can be traced to your account.</li>
+  <li>If your notes are found circulating, <b>your subscription will be cancelled without refund</b> and your account may be closed.</li></ul>
+  <label class="chk"><input type="checkbox" id="tgChk"><span>I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of use</a>, including the no-sharing rule.</span></label>
+  <button class="btn pri" id="tgOk" disabled>I agree, continue</button><button class="tgo" id="tgOut">Not now, sign out</button></div>`;
+  g.classList.remove('hide');document.body.style.overflow='hidden'}
+$('tg').addEventListener('change',e=>{if(e.target.id==='tgChk')$('tgOk').disabled=!e.target.checked});
+$('tg').addEventListener('click',async e=>{
+  if(e.target.closest('#tgOk')){if(!$('tgChk').checked)return;const b=$('tgOk');b.disabled=true;b.textContent='Saving...';
+    if(LIVE){const {error}=await sb.rpc('accept_terms',{p_ver:TERMS_VER});if(error){b.disabled=false;b.textContent='I agree, continue';toast('Could not save. Check your internet and try again.');return}prof.terms_ver=TERMS_VER}
+    else save('termsOk',TERMS_VER);
+    termsGate();toast('Thank you. Happy studying!');setTimeout(maybeTour,400);return}
+  if(e.target.closest('#tgOut')){if(LIVE){await sb.auth.signOut();prof=null}user=null;save(NK.user,null);termsGate();renderAcct();renderNotes();toast('Signed out')}});
+
+/* Leaderboard nudges: once a day a reminder of your weekly rank; and when you take #1, the server tells everyone else. */
+const hh1=m=>(m/60).toFixed(1);
+async function lbCheck(nudge){if(!LIVE||!prof||!prof.lb_opt_in)return;
+  let d;try{const r=await sb.rpc('leaderboard',{period:'week'});if(r.error)return;d=r.data}catch(e){return}
+  lbLeaderPing(d);if(!nudge||!d||!d.me||!d.me.mins)return;
+  const k=dkey(today());if(load('lbNudge',null)===k)return;save('lbNudge',k);
+  const me=d.me;const msg=me.rk===1?`🏆 You are #1 of ${d.n} on this week's leaderboard. Keep it up!`
+    :`📊 You are #${me.rk} of ${d.n} this week, ${hh1(Math.max(0,(d.ahead||me.mins)-me.mins))} h behind #${me.rk-1}. Time to pull up your socks!`;
+  toast(msg,7000)}
+function lbLeaderPing(d){if(!LIVE||!d||!d.me||d.me.rk!==1||d.me.mins<120)return;
+  const last=load('lbPing',0);if(Date.now()-last<30*60e3)return;save('lbPing',Date.now());
+  sb.functions.invoke('notify',{body:{action:'lb_leader'}}).catch(()=>{})}
 let syncT=null;
-function queueSync(){if(!LIVE||!prof||!prof.lb_opt_in)return;clearTimeout(syncT);syncT=setTimeout(syncStudy,5000)}
+function queueSync(){if(!LIVE||!prof||!prof.lb_opt_in)return;clearTimeout(syncT);syncT=setTimeout(queueSyncDone,5000)}
 async function syncStudy(){if(!LIVE||!prof||!prof.lb_opt_in)return;const m={};for(let i=0;i<35;i++)m[dkey(addD(today(),-i))]=0;
   for(const x of sessions){const d=sesDay(x);if(x.t&&d in m)m[d]+=x.min}
   const days=Object.entries(m).filter(([,min])=>min>0).map(([day,min])=>({day,minutes:Math.min(1080,Math.round(min))}));
   if(days.length)try{await sb.rpc('sync_study',{p_days:days})}catch(e){}}
+function queueSyncDone(){syncStudy().then(()=>lbCheck(false))}
 $('lb').addEventListener('click',e=>{if(e.target.closest('#lbJoin')){joinLB();return}if(e.target.closest('#lbLeave')){leaveLB();return}
   const b=e.target.closest('[data-lp]');if(b){lbPeriod=b.dataset.lp;renderLB()}});
 
@@ -2028,7 +2080,7 @@ function openLogin(msg){const L=$('login');lgSignup=false;lgUseLink=false;
   L.classList.remove('hide');document.body.style.overflow='hidden';
   clearInterval(qT);if(!msg)qT=setInterval(()=>{const q=$('lgq');if(!q){clearInterval(qT);return}q.classList.add('fade');setTimeout(()=>{qi++;q.textContent=QUIPS[qi%QUIPS.length];q.classList.remove('fade')},350)},4200);
   setTimeout(()=>{const f=$(LIVE?'lgEmail':'lgName');if(f&&matchMedia('(min-width:700px)').matches)f.focus()},50)}
-function closeLogin(){setTimeout(maybeTour,300);$('login').classList.add('hide');$('login').innerHTML='';clearInterval(qT);if(ov.classList.contains('hide'))document.body.style.overflow=''}
+function closeLogin(){setTimeout(termsGate,60);setTimeout(maybeTour,300);$('login').classList.add('hide');$('login').innerHTML='';clearInterval(qT);if(ov.classList.contains('hide'))document.body.style.overflow=''}
 $('login').addEventListener('click',async e=>{
   if(e.target.closest('#lgSkip')){save(NK.skip,true);closeLogin();return}
   const md=e.target.closest('[data-mode]');if(md){lgMode(md.dataset.mode);return}
@@ -2108,7 +2160,7 @@ async function caBoot(){
       sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){goReset();return}if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;if(RECOV&&ev==='SIGNED_IN'){goReset();return}setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();if(ev==='SIGNED_IN'&&!PENDING&&!recShown){location.hash='notes';show('notes')}renderAcct();loadNotes();loadPosts()},0)});
       await fetchProfile();if(RECOV&&signedIn())goReset();queueSync()}catch(e){toast('Could not reach the server')}}
   renderAcct();loadNotes();loadPosts();
-  BOOTED=true;if(PENDING&&signedIn()){const p=PENDING;PENDING=null;location.hash=p;show(p)}
+  BOOTED=true;setTimeout(termsGate,0);if(PENDING&&signedIn()){const p=PENDING;PENDING=null;location.hash=p;show(p)}
   if(!signedIn()&&!load('ca.tour.v1',0)&&!NOTE_Q)setTimeout(()=>{if(!signedIn()&&$('login').classList.contains('hide'))startTour()},900);
   else if(!signedIn()&&!load(NK.skip,false))openLogin();else maybeTour()}
 
