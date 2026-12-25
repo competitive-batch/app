@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Bump VERSION when index.html or config.js changes.
 // Paid note images in live mode come from signed URLs and are not cached here.
-const VERSION='competitive-v12-7';
+const VERSION='competitive-v12-8';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== IMG).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -23,6 +23,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method === 'GET' && isNoteImg(u)) { e.respondWith(noteImg(e.request).catch(() => fetch(e.request))); return; }
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (/\.(mp4|webm)$/i.test(u.pathname)) return; // video: straight from the network, never cached
   e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; })
     .catch(() => caches.match(e.request).then(m => m || caches.match('index.html'))));
 });

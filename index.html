@@ -65,6 +65,15 @@ header .hl,header .hr{display:flex;flex-direction:column;gap:3px}header .hl{alig
 .wstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.wstat div{background:#E7F4EC;border-radius:10px;padding:8px;text-align:center}.wstat b{display:block;font-size:17px;color:#1E8449}.wstat span{font-size:11.5px;color:var(--mut);font-weight:600}
 .wli{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.4}.wli:last-child{border:0}.wli b{display:block}.wli span{color:var(--ink)}
 .wp{font-size:14.2px;line-height:1.5;margin:6px 0 0;text-align:justify}
+.vid{position:fixed;inset:0;z-index:70;background:rgba(5,9,18,.94);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.vid video{max-width:100%;max-height:100%;aspect-ratio:9/16;border-radius:18px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.vid .vx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;z-index:2}
+.vid .vend{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;z-index:2}
+.vid .vend .btn{min-width:150px}
+.lgvid{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:10px 16px 10px 10px;border-radius:999px;border:1.5px solid rgba(244,180,0,.7);background:rgba(244,180,0,.12);color:#fff;font-size:16px;font-weight:700}
+.lgvid i{width:34px;height:34px;border-radius:50%;background:#F4B400;color:#1A1300;display:grid;place-items:center;font-style:normal;font-size:14px}.lgvid small{font-weight:500;opacity:.75}
+.howvid{display:flex;align-items:center;gap:10px;margin:10px 0 2px;border:1px solid var(--line);background:var(--tint);border-radius:12px;padding:10px 12px;color:var(--ink);font-weight:700;width:100%;text-align:left}
+.howvid i{width:30px;height:30px;border-radius:50%;background:#F4B400;color:#1A1300;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
 .tg{position:fixed;inset:0;z-index:80;background:rgba(10,16,30,.72);display:grid;place-items:center;padding:16px}
 .tg .tgc{background:#fff;color:#141A26;border-radius:18px;max-width:460px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:20px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .tg h2{margin:0 0 4px;font-size:20px;color:#1F3864}.tg .sub{margin:0 0 12px;color:#5B6478;font-size:14px}
@@ -380,6 +389,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
   <div id="pushNudge"></div>
   <div id="nList"></div>
   <details class="card howto" id="nHow"><summary>How to use these notes</summary>
+    <button class="howvid" data-intro><i>▶</i>Watch the 1-minute app intro</button>
     <ol class="pts" style="margin-top:10px">
       <li><b>P1</b> topics: read the day they come out, and revise them in every cycle. Most likely to be asked.</li>
       <li><b>P2</b> topics: read within the week; revise once a month.</li>
@@ -952,7 +962,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v12.7';
+const APP_VERSION='v12.8';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1284,6 +1294,7 @@ function renderAcct(){const a=$('acct');if(!a)return;let h='';if(!signedIn())acc
       <div class="invite"><code id="refLink">${esc(refLink())}</code></div><div class="row"><button class="btn pri" id="refShare">Share link</button><button class="btn" id="refCopy">Copy</button></div><p class="muted" id="refStats" style="margin:8px 0 0"></p></div>
       <div class="card"><h2>Feedback and requests</h2><p class="muted" style="margin-top:0">Suggest a change, report a mistake in a note, or ask for a coupon if paying is hard right now.</p>
       <div class="row"><button class="btn pri" id="fbBtn">Send feedback</button><button class="btn" id="rqBtn">Request a coupon</button></div><div id="myReqs"></div></div>
+      <button class="btn" data-intro style="width:100%;margin-bottom:8px">▶ Watch the 1-minute intro</button>
       <button class="btn" id="aTour" style="width:100%;margin-bottom:8px">🧭 Take the app tour</button>`}
   else{h=`<div class="card"><h2>Your account ${LIVE?'':'<span class="demo">DEMO</span>'}</h2><p style="margin:0 0 8px;line-height:1.45"><b style="font-size:17px">${esc(myName()||'Your name')}</b>${LIVE&&prof&&prof.email?`<br><span class="muted">${esc(prof.email)}</span>`:''}</p>
       ${myCode()?`<p class="muted" style="margin:0 0 10px">Your ID: <b>${esc(myCode())}</b> (shown on notes you open)</p>`:''}
@@ -2017,6 +2028,18 @@ async function lbCheck(nudge){if(!LIVE||!prof||!prof.lb_opt_in)return;
 function lbLeaderPing(d){if(!LIVE||!d||!d.me||d.me.rk!==1||d.me.mins<120)return;
   const last=load('lbPing',0);if(Date.now()-last<30*60e3)return;save('lbPing',Date.now());
   sb.functions.invoke('notify',{body:{action:'lb_leader'}}).catch(()=>{})}
+/* App intro video: opened from the sign-in page, "How to use these notes" and Account. Not cached offline (4 MB). */
+function openIntro(){if(document.getElementById('vidOv'))return;const o=document.createElement('div');o.className='vid';o.id='vidOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','App intro video');
+  o.innerHTML=`<button class="vx" aria-label="Close">✕</button><video src="intro.mp4" poster="intro.jpg" controls playsinline autoplay preload="auto"></video>`;
+  document.body.appendChild(o);const v=o.querySelector('video');const lock=document.body.style.overflow;document.body.style.overflow='hidden';
+  const close=()=>{try{v.pause()}catch(e){}o.remove();document.body.style.overflow=lock;document.removeEventListener('keydown',esc_)};
+  const esc_=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc_);
+  o.addEventListener('click',e=>{if(e.target.closest('.vx')||e.target===o)close();const b=e.target.closest('[data-vend]');if(!b)return;close();
+    if(b.dataset.vend==='in'&&!signedIn()&&$('login').classList.contains('hide'))openLogin('Sign in (free) to start.');if(b.dataset.vend==='tour')setTimeout(startTour,250)});
+  v.addEventListener('ended',()=>{const d=document.createElement('div');d.className='vend';
+    d.innerHTML=signedIn()?`<button class="btn" data-vend="x">Close</button><button class="btn pri" data-vend="tour">Take the tour</button>`:`<button class="btn" data-vend="x">Close</button><button class="btn pri" data-vend="in">Sign in free</button>`;o.appendChild(d)});
+  const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-intro]')){e.preventDefault();openIntro()}});
 let syncT=null;
 function queueSync(){if(!LIVE||!prof||!prof.lb_opt_in)return;clearTimeout(syncT);syncT=setTimeout(queueSyncDone,5000)}
 async function syncStudy(){if(!LIVE||!prof||!prof.lb_opt_in)return;const m={};for(let i=0;i<35;i++)m[dkey(addD(today(),-i))]=0;
@@ -2061,6 +2084,7 @@ function openLogin(msg){const L=$('login');lgSignup=false;lgUseLink=false;
     <h1 class="lgh">1,800 aspirants.<br>About 260 seats.<br><span>Zero excuses.</span></h1>
     ${CFG.prelaunch&&!msg?`<p class="lgmsg">🚀 Opening on ${esc(CFG.launchLabel)}. Sign in now to be first in line.</p>`:''}
     ${msg?`<p class="lgmsg">${esc(msg)}</p>`:`<p class="lgq" id="lgq" aria-live="polite">${esc(QUIPS[qi%QUIPS.length])}</p>`}
+    <button class="lgvid" data-intro><i>▶</i><span>See how the app works <small>· 1 min</small></span></button>
     </div>
     <div class="lgR"><p class="lgrh">Welcome</p>
     <div class="lgf">${LIVE?`<div class="lgmode" role="tablist"><button data-mode="in" aria-pressed="true">Sign in</button><button data-mode="up" aria-pressed="false">Create account</button></div>
