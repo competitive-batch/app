@@ -7,6 +7,8 @@
 <meta name="description" content="Daily current affairs and SMT notes with likely questions, a study timer, planner and Mentor's Desk.">
 <meta name="theme-color" content="#1F3864">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon-64.png">
 <style>
@@ -585,6 +587,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 <script src="config.js"></script>
 <script>
 {
+try{if(window.CA_CONFIG&&CA_CONFIG.supabaseUrl){const l=document.createElement('link');l.rel='preconnect';l.href=CA_CONFIG.supabaseUrl;l.crossOrigin='';document.head.appendChild(l)}}catch(e){}
 /* ---------- subjects for the timer ---------- */
 const SUBJ=[
  {id:'taca',n:'Tac A',c:'#1F3864',w:15},{id:'smt',n:'SMT',c:'#1E8449',w:11},{id:'ca',n:'CA',c:'#C55A11',w:10},
@@ -957,7 +960,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v12.9';
+const APP_VERSION='v13.0';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1030,15 +1033,30 @@ const DEMO_POSTS=[
   body:'Start with the topics examiners keep coming back to:\n- Tank ammunition: KE vs CE, HEAT vs HESH, smart munitions\n- Night vision generations and imaging systems\n- Terahertz communication: applications and limits\n(Sample post: replace with your own.)'}];
 
 /* ---------- data ---------- */
+/* Speed: the last notes list is kept on the phone and shown at once on the next launch, then refreshed.
+   Secure links for the newest notes are made in one request in the background, and the first page starts
+   downloading the moment a finger touches a card, so a note opens almost at once. */
+const FEED_K='ca.feedcache.v1',POSTS_K='ca.postcache.v1';
+function showCachedFeed(){if(!LIVE)return;const f=load(FEED_K,null);if(f&&f.rows&&f.rows.length&&!NOTES.length){NOTES=f.rows;renderNotes()}
+  const ps=load(POSTS_K,null);if(ps&&ps.length&&!POSTS.length){POSTS=ps;renderNotes()}}
+function clearFeedCache(){try{localStorage.removeItem(FEED_K);localStorage.removeItem(POSTS_K)}catch(e){}urlCache={}}
+async function preSign(){if(!LIVE||!sb)return;const todo=NOTES.filter(n=>canOpen(n)&&n.img_path&&!urlCache[n.id]).slice(0,30);if(!todo.length)return;
+  try{const {data,error}=await sb.storage.from('notes').createSignedUrls(todo.map(n=>n.img_path),3600);if(error||!data)return;
+    data.forEach((x,i)=>{if(x&&x.signedUrl)urlCache[todo[i].id]=x.signedUrl});setTimeout(()=>{const k=Object.keys(urlCache);for(const id of k)delete urlCache[id]},55*60e3)}catch(e){}
+  const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+  todo.slice(0,2).forEach(n=>{const u=urlCache[n.id];if(u){const im=new Image();im.decoding='async';im.src=u}})}
+const warmed=new Set();
+function warmNote(id){if(warmed.has(id))return;const n=NOTES.find(x=>x.id===id);if(!n||!canOpen(n))return;warmed.add(id);
+  pageUrls(n).then(srcs=>{srcs.slice(0,2).forEach(u=>{const im=new Image();im.decoding='async';im.src=u})}).catch(()=>{warmed.delete(id)})}
 async function loadNotes(){
   if(LIVE){const {data,error}=await sb.rpc('notes_feed');
-    if(error){toast('Could not load notes');NOTES=[]}else NOTES=(data||[]).map(n=>({...n,thumb:sb.storage.from('thumbs').getPublicUrl(n.thumb_path).data.publicUrl}))}
+    if(error){if(!NOTES.length)toast('Could not load notes')}else{NOTES=(data||[]).map(n=>({...n,thumb:sb.storage.from('thumbs').getPublicUrl(n.thumb_path).data.publicUrl}));save(FEED_K,{t:Date.now(),rows:NOTES});setTimeout(preSign,800)}}
   else{let seed=[];try{seed=await (await fetch('notes/seed.json')).json()}catch(e){}
     const ovr=load(NK.ovr,{}),del=new Set(load(NK.del,[]));
     NOTES=[...load(NK.local,[]),...seed].filter(n=>!del.has(n.id)).map(n=>ovr[n.id]?{...n,...ovr[n.id]}:n).sort((a,b)=>b.date.localeCompare(a.date))}
   renderNotes();wantNote();loadWorld()}
 async function loadPosts(){
-  if(LIVE){const {data,error}=await sb.rpc('mentor_feed');POSTS=error?[]:(data||[])}
+  if(LIVE){const {data,error}=await sb.rpc('mentor_feed');if(!error){POSTS=data||[];save(POSTS_K,POSTS)}else if(!POSTS.length)POSTS=[]}
   else POSTS=[...load(NK.mlocal,[]),...DEMO_POSTS].map(p=>({...p,locked:!postOpen(p)}));
   POSTS.sort((a,b)=>(b.pinned-a.pinned)||b.created_at.localeCompare(a.created_at));renderNotes();markNav()}
 const postOpen=p=>p.free||isAdmin()||(p.subject==='ALL'?anySub():hasSub(p.subject));
@@ -1155,6 +1173,8 @@ $('v-notes').addEventListener('click',e=>{
   const gp=e.target.closest('[data-goplan]');if(gp){location.hash='set';show('set');return}
   const dp=e.target.closest('[data-delpost]');if(dp){delPost(dp.dataset.delpost);return}
   const n=e.target.closest('.nc');if(n)openNote(n.dataset.id)});
+$('v-notes').addEventListener('pointerdown',e=>{const n=e.target.closest&&e.target.closest('.nc');if(n)warmNote(n.dataset.id)},{passive:true});
+$('v-notes').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const n=e.target.closest&&e.target.closest('.nc');if(n)warmNote(n.dataset.id)},{passive:true});
 $('v-notes').addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.nc');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openNote(n.dataset.id)}});
 
 /* overlay */
@@ -1907,7 +1927,7 @@ const acctClick=async e=>{const t=e.target;
   if(t.closest('[data-goadmin]')){location.hash='admin';show('admin');return}
   if(t.closest('#aPw')){setPasswordSheet();return}
   if(t.closest('#aOpenLogin')){openLogin();return}
-  if(t.closest('#aOut,[data-out]')){if(LIVE){await sb.auth.signOut();prof=null}user=null;save(NK.user,null);applied=null;renderAcct();loadPosts();renderNotes();toast('Signed out');return}
+  if(t.closest('#aOut,[data-out]')){if(LIVE){await sb.auth.signOut();prof=null;clearFeedCache()}user=null;save(NK.user,null);applied=null;renderAcct();loadPosts();renderNotes();toast('Signed out');return}
   const pl=t.closest('[data-plan]');if(pl){subscribe(pl.dataset.plan);return}
   if(t.closest('#aCancel')){subs={};save(NK.sub,subs);periods=[];save('ca.periods.v1',periods);afterAccess();toast('Subscriptions ended (demo)');return}
   if(t.closest('#uGo')){publishNote();return}
@@ -2009,7 +2029,7 @@ $('tg').addEventListener('click',async e=>{
     if(LIVE){const {error}=await sb.rpc('accept_terms',{p_ver:TERMS_VER});if(error){b.disabled=false;b.textContent='I agree, continue';toast('Could not save. Check your internet and try again.');return}prof.terms_ver=TERMS_VER}
     else save('termsOk',TERMS_VER);
     termsGate();toast('Thank you. Happy studying!');setTimeout(maybeTour,400);return}
-  if(e.target.closest('#tgOut')){if(LIVE){await sb.auth.signOut();prof=null}user=null;save(NK.user,null);termsGate();renderAcct();renderNotes();toast('Signed out')}});
+  if(e.target.closest('#tgOut')){if(LIVE){await sb.auth.signOut();prof=null;clearFeedCache()}user=null;save(NK.user,null);termsGate();renderAcct();renderNotes();toast('Signed out')}});
 
 /* Leaderboard nudges: once a day a reminder of your weekly rank; and when you take #1, the server tells everyone else. */
 const hh1=m=>(m/60).toFixed(1);
@@ -2173,12 +2193,14 @@ function eyeify(root){(root||document).querySelectorAll('input[type=password]:no
   b.onclick=()=>{const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'🙈':'👁';b.setAttribute('aria-label',show?'Hide password':'Show password');i.focus()};w.appendChild(b)})}
 new MutationObserver(()=>eyeify()).observe(document.body,{childList:true,subtree:true});
 async function caBoot(){
+  showCachedFeed();let started=false;
   if(LIVE){try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
       const RECOV=/type=recovery/.test(location.hash)||/[?&]pwreset=1/.test(location.search);let recShown=false;const goReset=()=>{if(recShown)return;recShown=true;if(/[?&]pwreset=1/.test(location.search)||/access_token/.test(location.hash))history.replaceState(null,'',location.pathname+'#notes');setTimeout(openPwReset,0)};
       sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
       sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){goReset();return}if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;if(RECOV&&ev==='SIGNED_IN'){goReset();return}setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();if(ev==='SIGNED_IN'&&!PENDING&&!recShown){location.hash='notes';show('notes')}renderAcct();loadNotes();loadPosts()},0)});
-      await fetchProfile();if(RECOV&&signedIn())goReset();queueSync()}catch(e){toast('Could not reach the server')}}
-  renderAcct();loadNotes();loadPosts();
+      started=true;const pN=loadNotes(),pP=loadPosts();
+      await fetchProfile();if(RECOV&&signedIn())goReset();queueSync();renderNotes()}catch(e){toast('Could not reach the server')}}
+  renderAcct();if(!started){loadNotes();loadPosts()}
   BOOTED=true;setTimeout(termsGate,0);if(PENDING&&signedIn()){const p=PENDING;PENDING=null;location.hash=p;show(p)}
   if(!signedIn()&&!load('ca.tour.v1',0)&&!NOTE_Q)setTimeout(()=>{if(!signedIn()&&$('login').classList.contains('hide'))startTour()},900);
   else if(!signedIn()&&!load(NK.skip,false))openLogin();else maybeTour()}
