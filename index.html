@@ -4,17 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Competitive: 2027 Batch</title>
-<meta name="claude:search" content="A paid daily notes app for competitive exam aspirants, covering Current Affairs and SMT, with a Mentor's Desk. Browse dated one-page infographic notes by priority and category, read likely questions and answer structures, subscribe monthly, and time study sessions with a built-in planner. Mobile app style with a bottom tab bar.">
+<meta name="description" content="Daily current affairs and SMT notes with likely questions, a study timer, planner and Mentor's Desk.">
 <meta name="theme-color" content="#1F3864">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon-64.png">
 <style>
-/* VOICE: brisk, friendly field notebook for an officer mid-prep; a little humour, no fluff
-   IDEA: a pocket study log card: subject tabs like coloured file dividers
-   PICTURE: the live timer: big running clock in the subject's colour on the Today tab
-   COLOUR and TYPE: navy #1F3864 dominant, red #C00000 accent, phase blue/amber/red; Inter
-   LAYOUT: single column app, sticky top bar, bottom tab bar, cards stack */
 :root{color-scheme:light dark;--bg:light-dark(#F4F6FA,#0E1422);--card:light-dark(#FFFFFF,#18213A);--ink:light-dark(#141A26,#E8ECF5);--mut:light-dark(#5B6478,#9AA3B8);--line:light-dark(#DDE2EC,#2A3552);--navy:light-dark(#1F3864,#8FB0EC);--bar:#1F3864;--red:light-dark(#C00000,#FF6B6B);--bp:light-dark(#2E75B6,#6FB0F0);--dp:light-dark(#C55A11,#F2A15F);--pp:light-dark(#C00000,#FF7B7B);--tint:light-dark(#EEF2F9,#202B47)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -962,7 +957,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v12.8';
+const APP_VERSION='v12.9';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -2190,7 +2185,7 @@ async function caBoot(){
 
 /* ---------- boot ---------- */
 renderCd();caBoot();show(location.hash.slice(1)||'notes');
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
 </body>
