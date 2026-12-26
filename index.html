@@ -71,6 +71,8 @@ header .hl,header .hr{display:flex;flex-direction:column;gap:3px}header .hl{alig
 .lgvid i{width:34px;height:34px;border-radius:50%;background:#F4B400;color:#1A1300;display:grid;place-items:center;font-style:normal;font-size:14px}.lgvid small{font-weight:500;opacity:.75}
 .howvid{display:flex;align-items:center;gap:10px;margin:10px 0 2px;border:1px solid var(--line);background:var(--tint);border-radius:12px;padding:10px 12px;color:var(--ink);font-weight:700;width:100%;text-align:left}
 .howvid i{width:30px;height:30px;border-radius:50%;background:#F4B400;color:#1A1300;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
+.upkept{margin:6px 0 0;padding:7px 10px;border-radius:10px;background:#E7F4EC;color:#14532D;font-size:13px;font-weight:600}
+.updraft{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#FFF6DA;border:1px solid #F4B400;color:#5A4300;font-size:14px}.updraft .lnk{border:0;background:none;color:#1F3864;text-decoration:underline;font-weight:700;padding:0 0 0 6px}
 .tg{position:fixed;inset:0;z-index:80;background:rgba(10,16,30,.72);display:grid;place-items:center;padding:16px}
 .tg .tgc{background:#fff;color:#141A26;border-radius:18px;max-width:460px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:20px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .tg h2{margin:0 0 4px;font-size:20px;color:#1F3864}.tg .sub{margin:0 0 12px;color:#5B6478;font-size:14px}
@@ -960,7 +962,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v13.0';
+const APP_VERSION='v13.1';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1331,16 +1333,16 @@ async function renderAdmin(){const a=$('adminArea');if(!a)return;if(!isAdmin()){
   a.innerHTML=`<div class="admhead"><h2>Admin</h2><span>Version ${esc(APP_VERSION)}</span></div>
     <div class="admgrid">${ADM.map(([k,l,i])=>`<button data-adm="${k}" aria-pressed="${admTab===k}"><span>${i}</span>${l}${k==='requests'?'<b id="reqBadge" class="badge hide"></b>':''}</button>`).join('')}</div>
     <div id="admBody">${{stats:statsCard,upload:adminCard,world:worldAdminCard,mentor:mentorAdminCard,coupons:cpAdminCard,requests:reqAdminCard,push:pushAdminCard,trace:traceCard}[admTab]()}</div>`;
-  if(admTab==='stats')renderStatsCard();if(admTab==='coupons')renderCpList();if(admTab==='requests')renderReqList();if(admTab==='push')renderPushAdmin();enhanceDates(a);updateReqBadge()}
+  if(admTab==='stats')renderStatsCard();if(admTab==='upload')restoreUpDraft();if(admTab==='coupons')renderCpList();if(admTab==='requests')renderReqList();if(admTab==='push')renderPushAdmin();enhanceDates(a);updateReqBadge()}
 async function updateReqBadge(){const b=$('reqBadge');if(!b)return;let n=0;if(LIVE){const {data}=await sb.rpc('admin_stats');n=data&&data.requests||0}else n=load('ca.reqs.v1',[]).filter(r=>r.status==='pending').length;
   b.textContent=n;b.classList.toggle('hide',!n)}
 const ROM={I:1,V:5,X:10,L:50,C:100};const rom2n=r=>{let t=0;for(let i=0;i<r.length;i++){const a=ROM[r[i]],b=ROM[r[i+1]]||0;t+=a<b?-a:a}return t};
 const catLabel=c=>{const m=String(c||'').match(/^([IVXLC]+)\.\s+(.*)$/);return m?`Ch-${rom2n(m[1])}: ${m[2]}`:c};
 const catOpts=(S,sel)=>{const SB=CFG.subjects[S],o=c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>${esc(catLabel(c))}</option>`;
   return SB.groups?SB.groups.map(g=>`<optgroup label="${esc(g.name)}">${g.cats.map(o).join('')}</optgroup>`).join(''):SB.cats.map(o).join('')};
-function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2>
-  <label for="uImg">Reading cards for the app (optional, up to 5, in order)</label><input id="uImg" type="file" accept="image/*" multiple><p class="muted" id="uPages" style="margin:4px 0 0;font-size:13px">Phone-shaped cards (1080 × 1920) read best. Ordered by file name.</p>
-  <label for="uPrint">Topic page: your infographic (one image)</label><input id="uPrint" type="file" accept="image/*"><p class="muted" style="margin:4px 0 0;font-size:13px">The whole topic on one page. Students read it here and download it to print. Add cards above only if you also made phone cards.</p>
+function adminCard(){return `<div class="card adm"><h2>Upload today's note</h2><p class="updraft hide" id="uDraftBar">📝 Your unfinished note was kept. <button class="lnk" id="uDraftClear" type="button">Start fresh</button></p>
+  <label for="uImg">Reading cards for the app (optional, up to 5, in order)</label><input id="uImg" type="file" accept="image/*" multiple><p class="muted" id="uPages" style="margin:4px 0 0;font-size:13px">Phone-shaped cards (1080 × 1920) read best. Ordered by file name.</p><p class="upkept hide" id="uImgKept"></p>
+  <label for="uPrint">Topic page: your infographic (one image)</label><input id="uPrint" type="file" accept="image/*"><p class="upkept hide" id="uPrintKept"></p><p class="muted" style="margin:4px 0 0;font-size:13px">The whole topic on one page. Students read it here and download it to print. Add cards above only if you also made phone cards.</p>
   <label for="uTitle">Title</label><input id="uTitle" maxlength="120">
   <div class="row"><div style="flex:1 1 100px"><label for="uSubj">Subject</label><select id="uSubj">${SUBJS.map(S=>`<option ${S===curSubj?'selected':''}>${S}</option>`).join('')}</select></div>
   <div style="flex:1 1 140px"><label for="uCat">Category</label><select id="uCat">${catOpts(curSubj)}</select></div></div>
@@ -1378,13 +1380,35 @@ let lastTap='';function confirmTap(k){if(lastTap===k){lastTap='';return true}las
 function shrink(file,w){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,w/img.width);c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('encode')),'image/jpeg',w>1500?.86:w>500?.82:.6);URL.revokeObjectURL(img.src)};img.onerror=no;img.src=URL.createObjectURL(file)})}
 const blobUrl=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
-async function publishNote(){const onlyA4=!$('uImg').files.length&&$('uPrint').files.length,files=onlyA4?[$('uPrint').files[0]]:[...$('uImg').files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,5),f=files[0],title=$('uTitle').value.trim();
-  if(!f||!title){toast('Add the note image and a title');return}if($('uImg').files.length>5)toast('Only the first 5 pages are used');
+/* Upload draft. On iPhone, switching to another app can reload this page and empty a file picker, so the chosen
+   images are kept in memory and on the phone (IndexedDB), and the typed fields in local storage, until published. */
+const UP={img:[],print:[]},UPD_K='ca.updraft.v1',UPF=['uTitle','uSubj','uCat','uDate','uPri','uAlt','uAltCat','uQ','uS','uTags','uFree','uNotify'];
+const upFiles=k=>{const inp=$(k==='img'?'uImg':'uPrint');return inp&&inp.files&&inp.files.length?[...inp.files]:UP[k]};
+function upIdb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('ca-drafts',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function upPut(k,v){try{const db=await upIdb();await new Promise(ok=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(v,k);t.oncomplete=ok;t.onerror=ok})}catch(e){}}
+async function upGet(k){try{const db=await upIdb();return await new Promise(ok=>{const r=db.transaction('files').objectStore('files').get(k);r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return []}}
+function upKeptNote(){[['img','uImgKept'],['print','uPrintKept']].forEach(([k,id])=>{const e=$(id);if(!e)return;const inp=$(k==='img'?'uImg':'uPrint');const live=inp&&inp.files&&inp.files.length;
+  const n=UP[k].length;e.classList.toggle('hide',!n||live);if(n&&!live)e.textContent=`✓ ${n} image${n>1?'s':''} kept: ${UP[k].map(f=>f.name).join(', ').slice(0,120)}`})}
+function saveUpDraft(){const d={};UPF.forEach(id=>{const e=$(id);if(e)d[id]=e.type==='checkbox'?e.checked:e.value});save(UPD_K,d)}
+async function restoreUpDraft(){if(!$('uTitle'))return;const d=load(UPD_K,null);
+  if(!UP.img.length)UP.img=await upGet('img');if(!UP.print.length)UP.print=await upGet('print');
+  if(d){if(d.uSubj&&$('uSubj').value!==d.uSubj){$('uSubj').value=d.uSubj;$('uSubj').dispatchEvent(new Event('change',{bubbles:true}))}
+    UPF.forEach(id=>{const e=$(id);if(!e||!(id in d)||id==='uSubj')return;if(e.type==='checkbox')e.checked=!!d[id];else e.value=d[id]});
+    $('uAltBox').classList.toggle('hide',!$('uAlt').checked)}
+  const has=UP.img.length||UP.print.length||(d&&(d.uTitle||d.uQ||d.uS||d.uTags));$('uDraftBar').classList.toggle('hide',!has);upKeptNote()}
+function clearUpDraft(){UP.img=[];UP.print=[];try{localStorage.removeItem(UPD_K)}catch(e){}upPut('img',[]);upPut('print',[])}
+$('adminArea').addEventListener('input',e=>{if(UPF.includes(e.target.id))saveUpDraft()});
+$('adminArea').addEventListener('change',e=>{const id=e.target.id;
+  if(id==='uImg'||id==='uPrint'){const k=id==='uImg'?'img':'print';UP[k]=[...(e.target.files||[])];upPut(k,UP[k]);upKeptNote();$('uDraftBar').classList.toggle('hide',!(UP.img.length||UP.print.length));return}
+  if(UPF.includes(id))saveUpDraft()});
+$('adminArea').addEventListener('click',e=>{if(e.target.closest('#uDraftClear')){clearUpDraft();renderAdmin();toast('Cleared. Start a new note.')}});
+async function publishNote(){const IMGS=upFiles('img'),PRN=upFiles('print');const onlyA4=!IMGS.length&&PRN.length,files=onlyA4?[PRN[0]]:[...IMGS].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,5),f=files[0],title=$('uTitle').value.trim();
+  if(!f||!title){toast('Add the note image and a title');return}if(IMGS.length>5)toast('Only the first 5 pages are used');
   const id='n-'+Date.now().toString(36),meta={id,subject:$('uSubj').value,date:$('uDate').value||dkey(today()),title,category:$('uCat').value,alt_cat:$('uAlt').checked?$('uAltCat').value:null,priority:$('uPri').value,free:$('uFree').checked,
     questions:$('uQ').value.split('\n').map(x=>x.trim()).filter(Boolean),structure:$('uS').value.trim(),tags:$('uTags').value.split(',').map(x=>x.trim()).filter(Boolean)};
   const btn=$('uGo'),step=t=>{btn.textContent=t};btn.disabled=true;
   try{const W=LIVE?(onlyA4?2480:2000):1100,fulls=[];for(let i=0;i<files.length;i++){step(`Preparing page ${i+1} of ${files.length}...`);fulls.push(await withTimeout(shrink(files[i],W),40,'preparing the image'))}
-    const full=fulls[0],th=await withTimeout(shrink(f,240),30,'preparing the thumbnail'),pf=onlyA4?null:$('uPrint').files[0];let pr=null;
+    const full=fulls[0],th=await withTimeout(shrink(f,240),30,'preparing the thumbnail'),pf=onlyA4?null:PRN[0];let pr=null;
     if(pf){step('Preparing A4 page...');pr=await withTimeout(shrink(pf,LIVE?2480:1100),40,'preparing the A4 page')}
     if(LIVE){const ip=`${id}.jpg`,tp=`${id}.jpg`,pages=[];
       step(files.length>1?'Uploading page 1...':'Uploading image...');let r=await withTimeout(sb.storage.from('notes').upload(ip,full,{contentType:'image/jpeg'}),90,'uploading the image');if(r.error)throw r.error;
@@ -1395,7 +1419,7 @@ async function publishNote(){const onlyA4=!$('uImg').files.length&&$('uPrint').f
       step('Saving details...');r=await withTimeout(sb.from('notes').insert({...meta,grp:meta.subject==='SMT'?(grpOf('SMT',meta.category)||null):meta.alt_cat?(grpOf('SMT',meta.alt_cat)||null):null,img_path:ip,thumb_path:tp}),30,'saving the note details');if(r.error)throw r.error}
     else{const loc=load(NK.local,[]),extra=[];for(const b of fulls.slice(1))extra.push(await blobUrl(b));const imgU=await blobUrl(full);loc.unshift({...meta,img:imgU,thumb:await blobUrl(th),pageImgs:extra,printImg:onlyA4?imgU:pr?await blobUrl(pr):null});localStorage.setItem(NK.local,JSON.stringify(loc))}
     if($('uNotify')&&$('uNotify').checked)sendPush({title:`New ${meta.subject} note${meta.priority==='P1'?' · P1':''}`,body:meta.title,url:'./#note='+encodeURIComponent(id),tag:'note-'+id},true);
-    curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');await loadNotes();renderAdmin()}
+    curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');clearUpDraft();await loadNotes();renderAdmin()}
   catch(e){console.error('publish',e);toast(LIVE?'Upload failed: '+(e.message||'try again'):'Could not save: phone storage may be full');btn.disabled=false;btn.textContent='Publish note'}}
 function withTimeout(p,sec,what){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(`no reply from the server while ${what} (after ${sec} s). Check the connection and try again.`)),sec*1000))])}
 
@@ -2197,7 +2221,9 @@ async function caBoot(){
   if(LIVE){try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
       const RECOV=/type=recovery/.test(location.hash)||/[?&]pwreset=1/.test(location.search);let recShown=false;const goReset=()=>{if(recShown)return;recShown=true;if(/[?&]pwreset=1/.test(location.search)||/access_token/.test(location.hash))history.replaceState(null,'',location.pathname+'#notes');setTimeout(openPwReset,0)};
       sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
-      sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){goReset();return}if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')return;if(RECOV&&ev==='SIGNED_IN'){goReset();return}setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();if(ev==='SIGNED_IN'&&!PENDING&&!recShown){location.hash='notes';show('notes')}renderAcct();loadNotes();loadPosts()},0)});
+      sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){goReset();return}if(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED')return;
+        /* returning to the app re-sends SIGNED_IN for the same person: not a new sign-in, so change nothing on screen */
+        if(ev==='SIGNED_IN'&&prof&&session&&session.user&&session.user.id===prof.id)return;if(RECOV&&ev==='SIGNED_IN'){goReset();return}setTimeout(async()=>{await fetchProfile();if(prof)closeLogin();if(ev==='SIGNED_IN'&&!PENDING&&!recShown){location.hash='notes';show('notes')}renderAcct();loadNotes();loadPosts()},0)});
       started=true;const pN=loadNotes(),pP=loadPosts();
       await fetchProfile();if(RECOV&&signedIn())goReset();queueSync();renderNotes()}catch(e){toast('Could not reach the server')}}
   renderAcct();if(!started){loadNotes();loadPosts()}
