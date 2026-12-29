@@ -20,6 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--bp);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bksum{background:#F4F6FA;border-radius:10px;padding:10px 12px;margin:12px 0 6px;font-size:14px;line-height:1.5}.bkbar{height:10px;background:#E3E7EF;border-radius:5px;overflow:hidden;margin:8px 0 4px}.bkbar i{display:block;height:100%;width:0;background:#1E8449;transition:width .3s}
 </style>
 </head>
 <body>
@@ -962,7 +963,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v13.1';
+const APP_VERSION='v13.2';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1328,12 +1329,12 @@ function renderAcct(){const a=$('acct');if(!a)return;let h='';if(!signedIn())acc
 function updateNav(){const b=document.querySelector('nav [data-v="admin"]');if(!b)return;const on=isAdmin();b.classList.toggle('hide',!on);$('nav').style.gridTemplateColumns=`repeat(${on?6:5},1fr)`;renderHeader();
   const v=$('appVer');if(v)v.textContent='Version '+APP_VERSION;if(!on&&!$('v-admin').classList.contains('hide')){location.hash='set';show('set')}}
 let admTab='stats';
-const ADM=[['stats','Subscribers','📊'],['upload','Upload note','⬆️'],['world','World','🌍'],['mentor',"Mentor's Desk",'🧭'],['coupons','Coupons','🎟️'],['requests','Requests','🙋'],['push','Notifications','🔔'],['trace','Trace a leak','🔎']];
+const ADM=[['stats','Subscribers','📊'],['upload','Upload note','⬆️'],['bulk','Bulk upload','📦'],['world','World','🌍'],['mentor',"Mentor's Desk",'🧭'],['coupons','Coupons','🎟️'],['requests','Requests','🙋'],['push','Notifications','🔔'],['trace','Trace a leak','🔎']];
 async function renderAdmin(){const a=$('adminArea');if(!a)return;if(!isAdmin()){a.innerHTML='';return}
   a.innerHTML=`<div class="admhead"><h2>Admin</h2><span>Version ${esc(APP_VERSION)}</span></div>
     <div class="admgrid">${ADM.map(([k,l,i])=>`<button data-adm="${k}" aria-pressed="${admTab===k}"><span>${i}</span>${l}${k==='requests'?'<b id="reqBadge" class="badge hide"></b>':''}</button>`).join('')}</div>
-    <div id="admBody">${{stats:statsCard,upload:adminCard,world:worldAdminCard,mentor:mentorAdminCard,coupons:cpAdminCard,requests:reqAdminCard,push:pushAdminCard,trace:traceCard}[admTab]()}</div>`;
-  if(admTab==='stats')renderStatsCard();if(admTab==='upload')restoreUpDraft();if(admTab==='coupons')renderCpList();if(admTab==='requests')renderReqList();if(admTab==='push')renderPushAdmin();enhanceDates(a);updateReqBadge()}
+    <div id="admBody">${{stats:statsCard,upload:adminCard,bulk:bulkCard,world:worldAdminCard,mentor:mentorAdminCard,coupons:cpAdminCard,requests:reqAdminCard,push:pushAdminCard,trace:traceCard}[admTab]()}</div>`;
+  if(admTab==='stats')renderStatsCard();if(admTab==='upload')restoreUpDraft();if(admTab==='bulk')bulkRefresh();if(admTab==='coupons')renderCpList();if(admTab==='requests')renderReqList();if(admTab==='push')renderPushAdmin();enhanceDates(a);updateReqBadge()}
 async function updateReqBadge(){const b=$('reqBadge');if(!b)return;let n=0;if(LIVE){const {data}=await sb.rpc('admin_stats');n=data&&data.requests||0}else n=load('ca.reqs.v1',[]).filter(r=>r.status==='pending').length;
   b.textContent=n;b.classList.toggle('hide',!n)}
 const ROM={I:1,V:5,X:10,L:50,C:100};const rom2n=r=>{let t=0;for(let i=0;i<r.length;i++){const a=ROM[r[i]],b=ROM[r[i+1]]||0;t+=a<b?-a:a}return t};
@@ -1422,6 +1423,65 @@ async function publishNote(){const IMGS=upFiles('img'),PRN=upFiles('print');cons
     curSubj=meta.subject;save(NK.subj,curSubj);toast('Note published');clearUpDraft();await loadNotes();renderAdmin()}
   catch(e){console.error('publish',e);toast(LIVE?'Upload failed: '+(e.message||'try again'):'Could not save: phone storage may be full');btn.disabled=false;btn.textContent='Publish note'}}
 function withTimeout(p,sec,what){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(`no reply from the server while ${what} (after ${sec} s). Check the connection and try again.`)),sec*1000))])}
+
+/* Bulk upload: publish many SMT notes from a prepared list (JSON) and the original images picked from a folder.
+   Images are matched to the list by file name, ignoring the extension. Finished notes are remembered on this
+   device and also skipped if a note with the same chapter and title is already published, so a stopped run can resume. */
+const BK={list:null,files:new Map(),run:false,stop:false},BK_DONE='ca.bulkdone.v1';
+const bkStem=n=>String(n).replace(/^.*[\\/]/,'').replace(/\.[^.]+$/,'').trim().toLowerCase();
+function bulkCard(){return `<div class="card adm"><h2>Bulk upload (SMT)</h2>
+  <p class="muted" style="margin-top:0">Publishes many notes at once from the sorting list. Use a laptop: pick the list, then the folder of original images.</p>
+  <label for="bkList">1. Sorting list (smt-bulk-list.json)</label><input id="bkList" type="file" accept=".json,application/json">
+  <label for="bkDir">2. Folder of original images</label><input id="bkDir" type="file" webkitdirectory multiple>
+  <p class="muted" style="margin:4px 0 0;font-size:13px">On a tablet without folder choice: <label class="lnk" for="bkPick" style="display:inline;cursor:pointer;text-decoration:underline">select the images instead</label><input id="bkPick" type="file" accept="image/*" multiple class="hide"></p>
+  <div class="row"><div style="flex:1 1 140px"><label for="bkDate">Date shown on notes</label><input id="bkDate" type="date" value="${dkey(today())}"></div>
+  <div style="flex:1 1 100px"><label for="bkPri">Priority</label><select id="bkPri"><option>P1</option><option selected>P2</option><option>P3</option></select></div></div>
+  <div id="bkSum" class="bksum muted">Choose the list and the images.</div>
+  <div class="bkbar hide" id="bkBarW"><i id="bkBar"></i></div><p id="bkStep" class="muted" style="font-size:13px;min-height:18px"></p>
+  <div class="row" style="gap:8px"><button class="btn pri" id="bkGo" disabled>Publish all</button><button class="btn hide" id="bkStop" type="button">Stop</button></div>
+  <p class="muted" style="font-size:12px">No notification is sent to subscribers for bulk uploads. Keep this page open until it finishes; if it stops, choose the same list and folder again and it carries on.</p></div>`}
+function bkDoneSet(){return new Set(load(BK_DONE,[]))}
+const bkKey=n=>n.category+'|'+n.title;
+const bkPublished=n=>bkDoneSet().has(bkKey(n))||NOTES.some(x=>x.subject==='SMT'&&x.category===n.category&&x.title===n.title);
+function bulkRefresh(){const sum=$('bkSum'),go=$('bkGo');if(!sum)return;const L=BK.list;
+  if(!L){sum.innerHTML=BK.files.size?`${BK.files.size} images chosen. Now choose the sorting list.`:'Choose the list and the images.';go.disabled=true;return}
+  const cats=CFG.subjects.SMT.cats,bad=L.filter(n=>!cats.includes(n.category)),todo=L.filter(n=>!bkPublished(n)),miss=[];
+  todo.forEach(n=>n.pages.forEach(f=>{if(!BK.files.has(bkStem(f)))miss.push(f)}));
+  const ready=todo.filter(n=>n.pages.every(f=>BK.files.has(bkStem(f)))&&cats.includes(n.category));
+  sum.innerHTML=`<b>${L.length}</b> notes in the list · <b>${L.length-todo.length}</b> already published · <b style="color:#1E8449">${ready.length} ready</b>`+
+    (BK.files.size?'':'<br>Now choose the folder of original images.')+
+    (BK.files.size&&miss.length?`<br><span style="color:#C00000">${miss.length} image${miss.length>1?'s':''} not found in the folder; ${todo.length-ready.length} note${todo.length-ready.length>1?'s':''} will be skipped:</span> <span style="font-size:12px">${esc(miss.slice(0,6).join(', '))}${miss.length>6?' …':''}</span>`:'')+
+    (bad.length?`<br><span style="color:#C00000">${bad.length} note(s) have a chapter the app does not know and will be skipped.</span>`:'');
+  go.disabled=BK.run||!ready.length||!BK.files.size;go.textContent=ready.length?`Publish ${ready.length} note${ready.length>1?'s':''}`:'Publish all'}
+async function bulkPublishOne(n,date,pri){const id='n-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),files=n.pages.map(f=>BK.files.get(bkStem(f))),single=files.length===1;
+  const meta={id,subject:'SMT',date,title:n.title,category:n.category,alt_cat:null,priority:n.priority||pri,free:!!n.free,questions:[],structure:'',tags:n.tags||[]};
+  const W=LIVE?(single?2480:2000):1100,fulls=[];for(const f of files)fulls.push(await withTimeout(shrink(f,W),60,'preparing an image'));
+  const th=await withTimeout(shrink(files[0],240),30,'preparing the thumbnail');
+  if(LIVE){const ip=`${id}.jpg`,pages=[];let r=await withTimeout(sb.storage.from('notes').upload(ip,fulls[0],{contentType:'image/jpeg'}),120,'uploading an image');if(r.error)throw r.error;
+    for(let i=1;i<fulls.length;i++){const pp=`${id}-p${i+1}.jpg`;r=await withTimeout(sb.storage.from('notes').upload(pp,fulls[i],{contentType:'image/jpeg'}),120,'uploading a page');if(r.error)throw r.error;pages.push(pp)}
+    meta.pages=pages;if(single)meta.print_path=ip;
+    r=await withTimeout(sb.storage.from('thumbs').upload(ip,th,{contentType:'image/jpeg'}),60,'uploading the thumbnail');if(r.error)throw r.error;
+    r=await withTimeout(sb.from('notes').insert({...meta,grp:grpOf('SMT',meta.category)||null,img_path:ip,thumb_path:ip}),40,'saving the note details');if(r.error)throw r.error}
+  else{const loc=load(NK.local,[]),imgU=await blobUrl(fulls[0]),extra=[];for(const b of fulls.slice(1))extra.push(await blobUrl(b));
+    loc.unshift({...meta,img:imgU,thumb:await blobUrl(th),pageImgs:extra,printImg:single?imgU:null});localStorage.setItem(NK.local,JSON.stringify(loc))}
+  const d=load(BK_DONE,[]);d.push(bkKey(n));save(BK_DONE,d)}
+async function bulkRun(){if(BK.run)return;const cats=CFG.subjects.SMT.cats,date=$('bkDate').value||dkey(today()),pri=$('bkPri').value;
+  const todo=BK.list.filter(n=>!bkPublished(n)&&cats.includes(n.category)&&n.pages.every(f=>BK.files.has(bkStem(f))));if(!todo.length)return;
+  BK.run=true;BK.stop=false;let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  $('bkGo').disabled=true;$('bkStop').classList.remove('hide');$('bkBarW').classList.remove('hide');
+  let ok=0,fail=[];
+  for(let i=0;i<todo.length&&!BK.stop;i++){const n=todo[i];$('bkStep').textContent=`${i+1} of ${todo.length}: ${n.title}`;$('bkBar').style.width=(i/todo.length*100)+'%';
+    let tries=0;for(;;){try{await bulkPublishOne(n,date,pri);ok++;break}catch(e){console.error('bulk',n.title,e);if(++tries>=2||!LIVE){fail.push(n.title);break}$('bkStep').textContent=`Retrying: ${n.title}`;await new Promise(r=>setTimeout(r,3000))}}}
+  $('bkBar').style.width='100%';try{lock&&lock.release()}catch(e){}
+  BK.run=false;$('bkStop').classList.add('hide');
+  $('bkStep').innerHTML=(BK.stop?'Stopped. ':'Finished. ')+`${ok} published`+(fail.length?` · <span style="color:#C00000">${fail.length} failed: ${esc(fail.slice(0,4).join('; '))}${fail.length>4?' …':''}. Choose Publish again to retry them.</span>`:'');
+  toast(`${ok} notes published`);await loadNotes();bulkRefresh()}
+$('adminArea').addEventListener('change',async e=>{const id=e.target.id;
+  if(id==='bkList'){const f=e.target.files&&e.target.files[0];if(!f)return;
+    try{const j=JSON.parse(await f.text()),L=(Array.isArray(j)?j:j.notes||[]).filter(n=>n&&n.title&&n.category&&Array.isArray(n.pages)&&n.pages.length);if(!L.length)throw new Error('empty');BK.list=L}
+    catch(err){BK.list=null;toast('That is not a sorting list file')}bulkRefresh()}
+  if(id==='bkDir'||id==='bkPick'){BK.files=new Map();[...(e.target.files||[])].forEach(f=>{if(/^image\//.test(f.type)||/\.(png|jpe?g|webp)$/i.test(f.name))BK.files.set(bkStem(f.name),f)});bulkRefresh()}});
+$('adminArea').addEventListener('click',e=>{if(e.target.closest('#bkGo'))bulkRun();if(e.target.closest('#bkStop')){BK.stop=true;$('bkStep').textContent='Stopping after this note...'}});
 
 
 /* admin: edit / delete a published note */
