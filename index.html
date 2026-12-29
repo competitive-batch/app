@@ -57,6 +57,7 @@ header .hl,header .hr{display:flex;flex-direction:column;gap:3px}header .hl{alig
 .wrow.soon{opacity:.55}.wrow .wf{font-size:24px}.wrow .wn{flex:1;display:flex;flex-direction:column}.wrow small{color:var(--mut);font-size:12.5px}.wrow i{font-style:normal;color:var(--mut);font-size:18px}
 .wsheet{max-height:90vh;overflow:auto}.wh{display:flex;gap:10px;align-items:center}.wfl{font-size:38px;line-height:1}.wh h3{margin:0}.wh small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .wrc{display:inline-block;background:var(--rc);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-top:3px}
+.wvid{margin-bottom:10px}.wvid b{display:block;font-size:14px;margin-bottom:6px}.wvid video{display:block;max-width:100%;max-height:62vh;margin:0 auto;border-radius:12px;background:#000}
 .wsec{margin-top:14px}.wsec h4{display:flex;gap:7px;align-items:center;margin:0 0 7px;color:var(--rc);font-size:15px;border-bottom:2px solid var(--rc);padding-bottom:4px}
 .wdl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14.5px}.wdl dt{color:var(--mut);font-weight:600}.wdl dd{margin:0;font-weight:700}
 .wchips{display:flex;flex-wrap:wrap;gap:6px}.wchips span{background:#E3EBF7;color:#1F3864;font-weight:700;font-size:13px;border-radius:8px;padding:4px 9px}
@@ -963,7 +964,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v13.2';
+const APP_VERSION='v13.3';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1807,8 +1808,9 @@ function renderWorld(){const m=$('wMap');if(!m)return;
   $('wRegs').innerHTML=`<button data-wreg="all" aria-pressed="${wReg==='all'}">All</button>`+Object.entries(WREG).map(([k,[n,c]])=>`<button data-wreg="${k}" aria-pressed="${wReg===k}" style="--rc:${c}">${esc(n)}</button>`).join('');
   wMapInit(m,false);paintMap(m);const f=$('wFullMap');if(f)paintMap(f);
   const q=wq.trim().toLowerCase(),list=WT.filter(t=>(wReg==='all'||t[4]===wReg)&&(!q||t[1].toLowerCase().includes(q)||t[0].toLowerCase()===q)).sort((a,b)=>(!!WORLD[b[0]]-!!WORLD[a[0]])||a[1].localeCompare(b[1]));
-  $('wList').innerHTML=list.length?list.map(([c,n,,,r])=>{const w=WORLD[c];return `<button class="wrow${w?'':' soon'}" data-wc="${c}"><span class="wf">${flagOf(c)}</span><span class="wn"><b>${esc(n)}</b><small>${w?esc(headOf(w)||WREG[r][0]):'Coming soon'}</small></span>${w?(wOpen(c)?'<i>›</i>':'<i>🔒</i>'):''}</button>`}).join(''):'<p class="muted">No country matches.</p>';
+  $('wList').innerHTML=list.length?list.map(([c,n,,,r])=>{const w=WORLD[c];return `<button class="wrow${w?'':' soon'}" data-wc="${c}"><span class="wf">${flagOf(c)}</span><span class="wn"><b>${esc(n)}</b><small>${w?`${wVids(w).length?'▶ Video · ':''}${esc(headOf(w)||WREG[r][0])}`:'Coming soon'}</small></span>${w?(wOpen(c)?'<i>›</i>':'<i>🔒</i>'):''}</button>`}).join(''):'<p class="muted">No country matches.</p>';
   const n=Object.keys(WORLD).length;$('wCount').textContent=`${n} of ${WT.length} countries ready${n<WT.length?'. More are added every week.':''}`}
+const wVids=w=>(w.videos||[]).map(x=>Array.isArray(x)?x:[x,'']).map(([t,s])=>{s=String(s||'').trim();if(!s&&/^(https:\/\/|videos\/)/.test(t)){s=t;t='Video brief'}return [t||'Video brief',s]}).filter(([,s])=>/^https:\/\/[^\s"'<>]+$/.test(s)||/^videos\/[\w.\-\/]+\.mp4$/i.test(s));
 const wList=(a,f)=>(a||[]).filter(x=>x&&(Array.isArray(x)?x[0]:x)).map(f).join('');
 function openCountry(c){const t=WN[c],w=WORLD[c];if(!t)return;
   if(!w){toast(`${t[1]}: coming soon`);return}
@@ -1816,6 +1818,7 @@ function openCountry(c){const t=WN[c],w=WORLD[c];if(!t)return;
   if(!wOpen(c)){paywall(null,'CA');return}
   const tr=w.trade||{},sec=(ico,title,col,body)=>body?`<div class="wsec"><h4 style="--rc:${col}"><span>${ico}</span>${title}</h4>${body}</div>`:'';
   openOv(`<div class="sheet wsheet"><div class="ovt" style="color:inherit;margin:0"><div class="wh"><span class="wfl">${flagOf(c)}</span><div><h3>${esc(w.name||t[1])}</h3><span class="wrc" style="--rc:${WREG[t[4]][1]}">${esc(WREG[t[4]][0])}</span>${w.updated?`<small>Updated ${esc(fmtD(w.updated))}</small>`:''}</div></div><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
+    ${wVids(w).length?sec('🎬','Video brief','#C00000',wVids(w).map(([t,s])=>`<div class="wvid"><b>${esc(t)}</b><video src="${esc(s)}" ${/\.mp4$/i.test(s)?`poster="${esc(s.replace(/\.mp4$/i,'.jpg'))}"`:''} controls playsinline preload="none"></video></div>`).join('')):''}
     ${sec('🏛️','At a glance','#1F3864',`<dl class="wdl">${w.capital?`<dt>Capital</dt><dd>${esc(w.capital)}</dd>`:''}${wList(w.leaders,([r,n])=>`<dt>${esc(r)}</dt><dd>${esc(n)}</dd>`)}</dl>`)}
     ${w.groups&&w.groups.length?sec('🤝','Groupings','#2E75B6',`<div class="wchips">${w.groups.map(g=>`<span>${esc(g)}</span>`).join('')}</div>`):''}
     ${tr.total?sec('💱',`Trade with India${tr.fy?` (FY ${esc(tr.fy)})`:''}`,'#1E8449',`<div class="wstat"><div><b>${esc(tr.total)}</b><span>Total trade</span></div>${tr.exp?`<div><b>${esc(tr.exp)}</b><span>India's exports</span></div>`:''}${tr.imp?`<div><b>${esc(tr.imp)}</b><span>India's imports</span></div>`:''}</div>${tr.note?`<p class="wp">${esc(tr.note)}</p>`:''}`):''}
@@ -1889,12 +1892,13 @@ function worldAdminCard(){const c=wEditCode||'US',w=WORLD[c]||{},tr=w.trade||{};
   <label for="wTies">Relations in brief</label><textarea id="wTies">${esc(w.ties||'')}</textarea>
   <label for="wRec">Recent developments (Date: what happened)</label><textarea id="wRec">${esc(wLines(w.recent,': '))}</textarea>
   <label for="wAng">Exam angle</label><textarea id="wAng" style="min-height:70px">${esc(w.angle||'')}</textarea>
+  <label for="wVid">Video briefs (Title: videos/XX.mp4 or https link)</label><textarea id="wVid" style="min-height:60px" placeholder="India–Bangladesh country brief: videos/BD.mp4">${esc(wLines(w.videos,': '))}</textarea>
   <label for="wSrc">Sources</label><input id="wSrc" value="${esc(w.sources||'')}" placeholder="MEA, Dept of Commerce, PIB">
   <label style="display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="wFree" ${w.free?'checked':''} style="width:22px;min-height:22px"> Free sample (open to everyone signed in)</label>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="wSave">Save country</button>${WORLD[c]?`<button class="btn" id="wDel">Remove profile</button>`:''}</div></div>`}
 async function wSave(){const c=$('wC').value,t=WN[c],trade={fy:$('wFy').value.trim(),total:$('wTot').value.trim(),exp:$('wExp').value.trim(),imp:$('wImp').value.trim(),note:$('wTn').value.trim()};
   const p={code:c,name:t[1],capital:$('wCap').value.trim(),leaders:wParse($('wLead').value,1),groups:$('wGrp').value.split(',').map(x=>x.trim()).filter(Boolean),trade,
-    exercises:wParse($('wEx').value,1),projects:wParse($('wPr').value,1),ties:$('wTies').value.trim(),recent:wParse($('wRec').value,1),angle:$('wAng').value.trim(),sources:$('wSrc').value.trim(),updated:dkey(today()),free:$('wFree').checked};
+    exercises:wParse($('wEx').value,1),projects:wParse($('wPr').value,1),ties:$('wTies').value.trim(),recent:wParse($('wRec').value,1),angle:$('wAng').value.trim(),videos:wParse($('wVid').value,1),sources:$('wSrc').value.trim(),updated:dkey(today()),free:$('wFree').checked};
   if(LIVE){const {error}=await sb.from('countries').upsert({code:c,name:t[1],profile:p,free:p.free,updated_at:new Date().toISOString()});if(error){toast('Could not save: '+error.message);return}}
   else{const o=load('ca.world.v1',{});o[c]=p;save('ca.world.v1',o)}
   toast(`${t[1]} saved`);wEditCode=c;await loadWorld();renderAdmin()}
