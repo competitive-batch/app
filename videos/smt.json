@@ -1,0 +1,11 @@
+{
+  "I. Basic Communication Technology": [
+    {
+      "title": "Basic Communication Technology",
+      "tracks": [
+        { "label": "English", "src": "videos/SMT-01-en.mp4" },
+        { "label": "Hinglish", "src": "videos/SMT-01-hi.mp4" }
+      ]
+    }
+  ]
+}
