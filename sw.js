@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Bump VERSION when index.html or config.js changes.
 // Paid note images in live mode come from signed URLs and are not cached here.
-const VERSION='competitive-v13-4';
+const VERSION='competitive-v13-5';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== IMG && k !== LIB).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -38,7 +38,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (/\.(mp4|webm)$/i.test(u.pathname)) return; // video: straight from the network, never cached
+  if (/\.(mp4|webm)$/i.test(u.pathname) || /\/videos\//.test(u.pathname)) return; // video files and the video list: straight from the network
   // Anything with a query (update checks, invite and note links, password reset) always goes to the network first.
   if (u.search) { e.respondWith(fetch(e.request).catch(() => caches.match('index.html'))); return; }
   e.respondWith(shell(e));
