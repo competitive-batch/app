@@ -750,11 +750,36 @@ function askTopic(){const S=running.s,recent=[...new Set(sessions.filter(x=>x.s=
 $('discBtn').addEventListener('click',()=>{if($('discBtn').dataset.c){delete $('discBtn').dataset.c;$('discBtn').textContent='Discard';stopRun(false);toast('Session discarded')}else{$('discBtn').dataset.c=1;$('discBtn').textContent='Tap again to discard'}});
 $('pauseBtn').addEventListener('click',pauseRun);
 $('runNote').addEventListener('input',()=>{if(running){running.note=$('runNote').value;save(K.run,running)}});
-function tick(){if(!running)return;const s=Math.floor(elapsed()/1e3);$('runClock').textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
+function tick(){capCheck();if(!running)return;const s=Math.floor(elapsed()/1e3);$('runClock').textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
   const tg=(dayT()[running.s]||0)*60,el=$('runTgt');if(!tg){el.textContent='';return}
   const done=doneToday(running.s)+s/60,left=tg-done;
   el.textContent=left>0?`Today's ${SM[running.s].n} target: ${hm(tg)} · ${hm(left)} left`:`Today's ${SM[running.s].n} target of ${hm(tg)} reached`;
   if(left<=0&&!running.alerted){running.alerted=1;save(K.run,running);toast(`${SM[running.s].n}: today's ${hm(tg)} done. Well done!`);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+/* long-running timer guard: check in every 3 hours, stop at midnight */
+const CAP_MS=3*36e5,GRACE_MS=10*6e4;
+const hhmm=t=>{const d=new Date(t),tm=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});return dkey(d)===dkey(new Date())?tm:tm+' on '+d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+function capCheck(){if(!running||running.paused)return;
+  const seg=running.seg||running.start,chk=Math.max(running.chk||0,seg),now=Date.now();
+  const md=new Date(seg);md.setHours(24,0,0,0);const midT=md.getTime(),capT=chk+CAP_MS;
+  if(now>=midT&&midT<=capT){const S=running.s,base=running.acc||0;running.acc=base+(midT-seg);running.paused=true;save(K.run,running);
+    const mins=Math.round(running.acc/6e4);stopRun(true);
+    showGuard(`<h3 style="margin-top:0">🌙 Timer stopped at midnight</h3><p>${esc(SM[S].n)}: ${hm(mins)} saved for the day. Start the timer again if you are still studying.</p><div class="row"><button class="btn pri" data-x>OK</button></div>`);return}
+  if(now<capT)return;
+  if(now<capT+GRACE_MS){if(running.asked===capT)return;running.asked=capT;save(K.run,running);vib([200,100,200]);
+    showGuard(`<h3 style="margin-top:0">⏱️ Still studying?</h3><p>Your ${esc(SM[running.s].n)} timer has run for 3 hours since you last checked in. Time for a short break.</p><p class="muted">No answer in 10 minutes and the timer pauses at ${hhmm(capT)}.</p>
+      <div class="row"><button class="btn pri" id="gStill">Yes, keep going</button><button class="btn" id="gStop">Stop and save</button></div>`,true);return}
+  running.acc=(running.acc||0)+(capT-seg);running.paused=true;running.asked=0;save(K.run,running);renderToday();
+  showGuard(`<h3 style="margin-top:0">⏸️ Timer paused</h3><p>Your ${esc(SM[running.s].n)} timer paused at <b>${hhmm(capT)}</b> after 3 hours without a check-in. Time counted so far: <b>${hm(Math.round(running.acc/6e4))}</b>.</p><p class="muted">If you studied longer, add it under Log, Add time manually.</p>
+    <div class="row"><button class="btn pri" id="gResume">Resume now</button><button class="btn" id="gStop">Stop and save</button><button class="btn" id="gDrop">Discard</button></div>`,true)}
+let guardPending=null;
+function showGuard(html,wire){const go=()=>{openOv(`<div class="sheet">${html}</div>`);
+    const st=$('gStill'),sp=$('gStop'),rs=$('gResume');
+    if(st)st.onclick=()=>{if(running){running.chk=Date.now();running.asked=0;save(K.run,running)}closeOv();toast('Great, keep going. Stand up and stretch for a minute.')};
+    if(sp)sp.onclick=()=>{closeOv();stopRun(true)};const dp=$('gDrop');if(dp)dp.onclick=()=>{closeOv();stopRun(false);toast('Timer discarded')};
+    if(rs)rs.onclick=()=>{closeOv();if(!running)return;if(dkey(new Date(running.start))!==dkey(new Date())){const S=running.s;stopRun(true);startSub(S);return}if(running.paused){running.chk=Date.now();pauseRun()}}};
+  if(document.hidden||!$('ov').classList.contains('hide')){guardPending=go;return}go()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&guardPending&&$('ov').classList.contains('hide')){const g=guardPending;guardPending=null;g()}});
+setInterval(()=>{if(guardPending&&!document.hidden&&$('ov').classList.contains('hide')){const g=guardPending;guardPending=null;g()}},2000);
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();renderCd()}});
 
@@ -964,7 +989,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v14.0';
+const APP_VERSION='v14.1';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
