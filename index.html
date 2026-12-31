@@ -89,7 +89,7 @@ header .hl,header .hr{display:flex;flex-direction:column;gap:3px}header .hl{alig
 .bell{position:relative;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 .bell svg{width:19px;height:19px}.bell .bdg{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#C00000;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #1F3864}
 .bell.ring svg{animation:ring 1.2s ease 2}@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}}
-.mentsh{max-height:88vh;overflow:auto}.mentsh .msub{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.avatar svg{width:20px;height:20px}
+.mentsh{max-height:calc(100dvh - 40px);overflow:auto}.sheet.mentsh{margin-top:0}.mentsh .msub{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.avatar svg{width:20px;height:20px}
 header .cd{border:0;color:#fff;font-weight:700}
 header h1{font-size:clamp(15px,4.3vw,17px);margin:0;font-weight:800;flex:1;white-space:nowrap}
 .hlogo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff}
@@ -199,7 +199,7 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 .substat b{display:block;color:var(--sc)}.substat span{font-size:13px;color:var(--mut)}
 .mp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .mp.pin{border:2px solid #F4B400}.mph{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
-.mk{color:#fff;font-weight:800;border-radius:6px;padding:2px 8px}.pinl{font-weight:700;color:#8A6A00}.newl{background:#C00000;color:#fff;font-weight:800;border-radius:6px;padding:2px 7px}
+.mkind{color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;font-size:13px}.pinl{font-weight:700;color:#8A6A00}.newl{background:#C00000;color:#fff;font-weight:800;border-radius:6px;padding:2px 7px}
 .mph time{margin-left:auto;color:var(--mut)}.mp h3{margin:8px 0 6px;font-size:16.5px;color:var(--navy)}
 .mb p{margin:0 0 8px}.mb ul{margin:0 0 8px;padding-left:20px}.mb li{margin-bottom:5px}
 .mlock{background:var(--tint);border-radius:10px;padding:12px}.mlock p{margin:0 0 10px;font-size:14px}.mfoot{text-align:center}
@@ -964,7 +964,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v13.6';
+const APP_VERSION='v13.8';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1156,7 +1156,7 @@ function postBody(t){const lines=String(t).split('\n');let h='',inList=false;
 function openMentor(){openOv(`<div class="sheet mentsh"><div class="ovt" style="color:inherit;margin:0"><h3>🔔 Mentor's Desk</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div><div id="mList"></div></div>`);renderMentor()}
 function renderMentor(){if(!$('mList'))return;const list=POSTS,seen=load(NK.mseen,'');
   $('mList').innerHTML=(list.length?list.map(p=>{const isNew=p.created_at>seen,lk=p.locked;
-    return `<article class="mp${p.pinned?' pin':''}"><div class="mph"><span class="mk" style="background:${KCOL[p.kind]||'#5B6478'}">${esc(p.kind)}</span>${p.subject==='ALL'?'<span class="tg2 c">All subjects</span>':`<span class="tg2 c">${esc(p.subject)}</span>`}${p.pinned?'<span class="pinl">📌 Pinned</span>':''}${isNew?'<span class="newl">NEW</span>':''}<time>${esc(fmtD(p.created_at))}</time></div>
+    return `<article class="mp${p.pinned?' pin':''}"><div class="mph"><span class="mkind" style="background:${KCOL[p.kind]||'#5B6478'}">${esc(p.kind)}</span>${p.subject==='ALL'?'<span class="tg2 c">All subjects</span>':`<span class="tg2 c">${esc(p.subject)}</span>`}${p.pinned?'<span class="pinl">📌 Pinned</span>':''}${isNew?'<span class="newl">NEW</span>':''}<time>${esc(fmtD(p.created_at))}</time></div>
       <h3>${esc(p.title)}</h3>${lk?`<div class="mlock"><p>🔒 For ${p.subject==='ALL'?'subscribers':esc(p.subject)+' subscribers'}. Subscribe to read the mentor's guidance.</p><button class="btn pri" data-goplan="${esc(p.subject==='ALL'?curSubj:p.subject)}">Go to Account</button></div>`:`<div class="mb">${postBody(p.body)}</div>`}
       ${isAdmin()?`<button class="lnk" data-delpost="${esc(p.id)}">Delete post</button>`:''}</article>`}).join(''):`<p class="muted">No messages from the mentor yet.</p>`)+
     `<p class="muted mfoot">The Mentor's Desk carries the P1 list, what to drop, and mid-course corrections. New posts show a red badge.</p>`;
@@ -1949,7 +1949,7 @@ async function renderMyReqs(){const el=$('myReqs');if(!el)return;let l=[];
   if(LIVE){const {data}=await sb.from('coupon_requests').select('*').order('created_at',{ascending:false}).limit(5);l=data||[]}else l=load('ca.reqs.v1',[]).slice(0,5);
   el.innerHTML=l.length?`<div class="myreq">${l.map(r=>`<div><b>${esc(scopeLabel(r.scope))}</b> · ${esc(fmtD(r.created_at))} · ${r.status==='pending'?'<span class="muted">waiting for a reply</span>':r.status==='declined'?'<span class="muted">not approved this time</span>':`approved: <b>${esc(r.code)}</b> <button class="btn" data-rqapply="${esc(r.code)}">Apply</button>`}</div>`).join('')}</div>`:''}
 function reqAdminCard(){return `<div class="card adm"><h2>Coupon requests</h2><p class="muted" style="margin-top:0">Approve to create a one-time coupon for that person; the code shows in their Account.</p>
-  <div class="row"><div style="flex:1 1 120px"><label for="rqKind">Approve as</label><select id="rqKind"><option value="free">Free access</option><option value="discount">Discount</option></select></div>
+  <div class="row"><div style="flex:1 1 140px"><label for="rqScope">Give access to</label><select id="rqScope"><option value="ca">CA only (safer)</option><option value="asked">What they asked for</option></select></div><div style="flex:1 1 120px"><label for="rqKind">Approve as</label><select id="rqKind"><option value="free">Free access</option><option value="discount">Discount</option></select></div>
   <div style="flex:1 1 90px"><label for="rqDays">Free days</label><input id="rqDays" type="number" min="1" value="30" inputmode="numeric"></div>
   <div style="flex:1 1 90px"><label for="rqPrice">Or price (₹/mo)</label><input id="rqPrice" type="number" min="1" placeholder="e.g. 499" inputmode="numeric"></div></div>
   ${LIVE?`<label for="rqPlan">Razorpay plan ID (only for a discount)</label><input id="rqPlan" placeholder="plan_...">`:''}
@@ -1962,9 +1962,9 @@ async function decideRequest(id,what){
   const list=LIVE?((await sb.rpc('admin_coupon_requests')).data||[]):load('ca.reqs.v1',[]);const r=list.find(x=>String(x.id)===String(id));if(!r)return;
   if(what==='decline'){if(LIVE){const {error}=await sb.from('coupon_requests').update({status:'declined',decided_at:new Date().toISOString()}).eq('id',id);if(error){toast('Could not update');return}}
     else{r.status='declined';save('ca.reqs.v1',list)}toast('Request declined');renderReqList();updateReqBadge();return}
-  const kind=$('rqKind').value,code='REQ-'+rcode(6),c={code,kind,scope:r.scope,max_uses:1,note:'Request from '+(r.name||r.phone||'user')};
-  if(kind==='discount'&&r.scope!=='ca'){toast('Discounts work only on the CA monthly plan. Approve as free access.');return}
-  if(kind==='free'){c.days=+$('rqDays').value||30}else{c.price=+$('rqPrice').value;if(!(c.price>0&&c.price<CFG.plans[r.scope].price)){toast(`Enter a price below ${inr(CFG.plans[r.scope].price)}`);return}
+  const sc=($('rqScope')&&$('rqScope').value==='asked')?r.scope:'ca',kind=$('rqKind').value,code='REQ-'+rcode(6),c={code,kind,scope:sc,max_uses:1,note:'Request from '+(r.name||r.phone||'user')+(sc!==r.scope?' (asked '+r.scope+', given CA)':'')};
+  if(kind==='discount'&&sc!=='ca'){toast('Discounts work only on the CA monthly plan. Approve as free access.');return}
+  if(kind==='free'){c.days=+$('rqDays').value||30}else{c.price=+$('rqPrice').value;if(!(c.price>0&&c.price<CFG.plans.ca.price)){toast(`Enter a price below ${inr(CFG.plans[r.scope].price)}`);return}
     if(LIVE){c.plan_id=($('rqPlan').value||'').trim();if(!/^plan_/.test(c.plan_id)){toast('Paste the Razorpay plan ID for that price');return}}}
   if(LIVE){let q=await sb.from('coupons').insert(c);if(q.error){toast('Could not create the coupon');return}
     q=await sb.from('coupon_requests').update({status:'approved',code,decided_at:new Date().toISOString()}).eq('id',id);if(q.error){toast('Coupon made but request not updated');return}}
