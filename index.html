@@ -168,7 +168,7 @@ nav button[aria-current=page]{color:var(--navy);font-weight:700}
 .chips .fsel{flex:1 1 0;min-width:118px;max-width:190px;width:auto;min-height:38px;margin:0;padding:0 30px 0 14px;border-radius:99px;border:1px solid var(--line);-webkit-appearance:none;appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238A94A6' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;font-size:14px;font-weight:600;color:var(--ink);text-overflow:ellipsis;white-space:nowrap}
 .ppl{max-height:88vh}.pp{border-bottom:1px solid var(--line);padding:10px 2px}.pp1{display:flex;justify-content:space-between;gap:8px;font-size:15.5px}.ppm{color:#1E8449;font-weight:800}
 .pp2{font-size:13.5px;color:var(--mut);margin-top:2px;word-break:break-all}.pp2 a{color:var(--navy);font-weight:600}
-.pp3{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.pp3 .tg{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--tint)}
+.pp3{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.pp3 .ptg{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--tint)}
 .pp3 .ca{color:#C55A11}.pp3 .smt{color:#1E8449}.pp3 .cp{color:#7B2CBF}.pp3 .no{color:var(--mut)}.pp3 .jn{font-size:12px;color:var(--mut);margin-left:auto}
 .pays .pay{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 2px}.pay span{display:block;font-size:12.5px;color:var(--mut)}.pay .amt{color:#1E8449;font-size:16px;white-space:nowrap}
 .lnk{border:0;background:none;padding:0;color:var(--navy);text-decoration:underline;font-size:inherit}
@@ -964,7 +964,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v13.5';
+const APP_VERSION='v13.6';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1539,7 +1539,7 @@ async function admPeople(){openOv(`<div class="sheet"><h3 style="margin-top:0">P
     $('pplN').textContent=L.length+' shown';
     $('pplL').innerHTML=L.slice(0,400).map(p=>`<div class="pp"><div class="pp1"><b>${esc(p.name||'(no name)')}</b>${+p.paid>0?`<span class="ppm">${inr(+p.paid)}</span>`:''}</div>
       <div class="pp2">${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a> · `:''}${esc(p.email||'')}</div>
-      <div class="pp3">${p.ca_until?`<span class="tg ca">CA till ${dmy(p.ca_until)}</span>`:''}${p.smt?`<span class="tg smt">SMT: ${esc(p.smt)}</span>`:''}${p.coupons?`<span class="tg cp">Coupon ${esc(p.coupons)}</span>`:''}${!p.ca_until&&!p.smt?'<span class="tg no">No access</span>':''}<span class="jn">Joined ${dmy(p.joined)}</span></div></div>`).join('')||'<p class="muted">Nobody matches.</p>'};
+      <div class="pp3">${p.ca_until?`<span class="ptg ca">CA till ${dmy(p.ca_until)}</span>`:''}${p.smt?`<span class="ptg smt">SMT: ${esc(p.smt==='SMT'?'all precis':p.smt)}</span>`:''}${p.coupons?`<span class="ptg cp">Coupon ${esc(p.coupons)}</span>`:''}${!p.ca_until&&!p.smt?'<span class="ptg no">No access</span>':''}<span class="jn">Joined ${dmy(p.joined)}</span></div></div>`).join('')||'<p class="muted">Nobody matches.</p>'};
   $('pplQ').oninput=draw;$('pplF').onchange=draw;draw();
   $('pplCsv').onclick=()=>csvDl(`people-${dkey(today())}.csv`,[['Name','Phone','Email','Joined','CA access till','SMT access','Plans','Coupons','Paid (Rs)','Last paid'],...PEOPLE.map(p=>[p.name,p.phone,p.email,dmy(p.joined),p.ca_until?dmy(p.ca_until):'',p.smt||'',p.plans||'',p.coupons||'',p.paid,p.last_paid?dmy(p.last_paid):''])])}
 const PLN={ca:'CA monthly',smt:'SMT monthly',combo:'Combo',pass:'Full course',smtall:'All SMT',smt1:'SMT Precis I',smt2:'SMT Precis II',smt3:'SMT Precis III'};
