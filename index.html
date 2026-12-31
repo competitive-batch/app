@@ -964,7 +964,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v13.8';
+const APP_VERSION='v13.9';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -986,7 +986,7 @@ const PCOL={P1:'#C00000',P2:'#2E75B6',P3:'#1E8449',NP:'#5B6478'};
 const PLBL=p=>p==='NP'?'No priority':p;
 const priOpts=(sel,subj)=>['P1','P2','P3'].concat(subj==='CA'?[]:['NP']).map(p=>`<option value="${p}" ${p===sel?'selected':''}>${PLBL(p)}</option>`).join('');
 const KINDS=['P1 list','Correction','Strategy','Update'];
-const KCOL={'P1 list':'#C00000','Correction':'#C55A11','Strategy':'#1F3864','Update':'#5B6478'};
+const KCOL={'For you':'#7B2CBF','P1 list':'#C00000','Correction':'#C55A11','Strategy':'#1F3864','Update':'#5B6478'};
 let user=load(NK.user,null),bms=new Set(load(NK.bm,[]));
 let subs=(()=>{const v=load(NK.sub,null);if(v&&typeof v==='object')return v;const old=load('ca.sub.v1',0);return old>Date.now()?{ca:old}:{}})();
 /* demo: paid periods (live: decided on the server) */
@@ -1064,7 +1064,12 @@ async function loadNotes(){
 async function loadPosts(){
   if(LIVE){const {data,error}=await sb.rpc('mentor_feed');if(!error){POSTS=data||[];save(POSTS_K,POSTS)}else if(!POSTS.length)POSTS=[]}
   else POSTS=[...load(NK.mlocal,[]),...DEMO_POSTS].map(p=>({...p,locked:!postOpen(p)}));
-  POSTS.sort((a,b)=>(b.pinned-a.pinned)||b.created_at.localeCompare(a.created_at));renderNotes();markNav()}
+  await loadDMs();POSTS=[...POSTS.filter(p=>!p.dm),...dmPosts()];
+  POSTS.sort((a,b)=>((b.dm?1:0)-(a.dm?1:0))||(b.pinned-a.pinned)||b.created_at.localeCompare(a.created_at));renderNotes();markNav()}
+let DMS=[];
+async function loadDMs(){DMS=[];try{if(LIVE){if(!prof)return;const {data,error}=await sb.from('mentor_dm').select('id,title,body,created_at').eq('user_id',prof.id).order('created_at',{ascending:false}).limit(20);if(!error)DMS=data||[]}
+  else{const em=String((user&&user.email)||'').toLowerCase();DMS=load('ca.dm.v1',[]).filter(d=>d.email===em)}}catch(e){DMS=[]}}
+const dmPosts=()=>DMS.map(d=>({id:'dm-'+d.id,dm:true,subject:'ALL',kind:'For you',title:d.title,body:d.body,pinned:true,free:true,created_at:d.created_at,locked:false}));
 const postOpen=p=>p.free||isAdmin()||(p.subject==='ALL'?anySub():hasSub(p.subject));
 const postsFor=S=>POSTS.filter(p=>p.subject==='ALL'||p.subject===S);
 const unread=S=>{const seen=load(NK.mseen,'');return postsFor(S).filter(p=>p.created_at>seen).length};
@@ -1156,9 +1161,9 @@ function postBody(t){const lines=String(t).split('\n');let h='',inList=false;
 function openMentor(){openOv(`<div class="sheet mentsh"><div class="ovt" style="color:inherit;margin:0"><h3>🔔 Mentor's Desk</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div><div id="mList"></div></div>`);renderMentor()}
 function renderMentor(){if(!$('mList'))return;const list=POSTS,seen=load(NK.mseen,'');
   $('mList').innerHTML=(list.length?list.map(p=>{const isNew=p.created_at>seen,lk=p.locked;
-    return `<article class="mp${p.pinned?' pin':''}"><div class="mph"><span class="mkind" style="background:${KCOL[p.kind]||'#5B6478'}">${esc(p.kind)}</span>${p.subject==='ALL'?'<span class="tg2 c">All subjects</span>':`<span class="tg2 c">${esc(p.subject)}</span>`}${p.pinned?'<span class="pinl">📌 Pinned</span>':''}${isNew?'<span class="newl">NEW</span>':''}<time>${esc(fmtD(p.created_at))}</time></div>
+    return `<article class="mp${p.pinned?' pin':''}"><div class="mph"><span class="mkind" style="background:${KCOL[p.kind]||'#5B6478'}">${esc(p.kind)}</span>${p.dm?'<span class="tg2 c">Only you can see this</span>':p.subject==='ALL'?'<span class="tg2 c">All subjects</span>':`<span class="tg2 c">${esc(p.subject)}</span>`}${p.pinned&&!p.dm?'<span class="pinl">📌 Pinned</span>':''}${isNew?'<span class="newl">NEW</span>':''}<time>${esc(fmtD(p.created_at))}</time></div>
       <h3>${esc(p.title)}</h3>${lk?`<div class="mlock"><p>🔒 For ${p.subject==='ALL'?'subscribers':esc(p.subject)+' subscribers'}. Subscribe to read the mentor's guidance.</p><button class="btn pri" data-goplan="${esc(p.subject==='ALL'?curSubj:p.subject)}">Go to Account</button></div>`:`<div class="mb">${postBody(p.body)}</div>`}
-      ${isAdmin()?`<button class="lnk" data-delpost="${esc(p.id)}">Delete post</button>`:''}</article>`}).join(''):`<p class="muted">No messages from the mentor yet.</p>`)+
+      ${isAdmin()&&!p.dm?`<button class="lnk" data-delpost="${esc(p.id)}">Delete post</button>`:''}</article>`}).join(''):`<p class="muted">No messages from the mentor yet.</p>`)+
     `<p class="muted mfoot">The Mentor's Desk carries the P1 list, what to drop, and mid-course corrections. New posts show a red badge.</p>`;
   const newest=POSTS.reduce((a,p)=>p.created_at>a?p.created_at:a,seen);if(newest>seen){save(NK.mseen,newest);markNav()}}
 $('nq').addEventListener('input',renderNotes);
@@ -1537,11 +1542,37 @@ async function admPeople(){openOv(`<div class="sheet"><h3 style="margin-top:0">P
   const draw=()=>{const q=$('pplQ').value.trim().toLowerCase(),f=$('pplF').value;
     const L=PEOPLE.filter(p=>(!q||[p.name,p.email,p.phone].some(v=>String(v||'').toLowerCase().includes(q)))&&(f==='all'||(f==='paid'&&+p.paid>0)||(f==='ca'&&p.ca_until)||(f==='smt'&&p.smt)||(f==='cp'&&p.coupons&&!(+p.paid>0))||(f==='none'&&!p.ca_until&&!p.smt)));
     $('pplN').textContent=L.length+' shown';
-    $('pplL').innerHTML=L.slice(0,400).map(p=>`<div class="pp"><div class="pp1"><b>${esc(p.name||'(no name)')}</b>${+p.paid>0?`<span class="ppm">${inr(+p.paid)}</span>`:''}</div>
+    $('pplL').innerHTML=L.slice(0,400).map(p=>`<div class="pp"><div class="pp1"><b>${esc(p.name||'(no name)')}</b><span style="display:flex;gap:10px;align-items:center">${+p.paid>0?`<span class="ppm">${inr(+p.paid)}</span>`:''}${p.email?`<button class="lnk" data-dm="${esc(p.email)}" data-dmn="${esc(p.name||'')}">✉️ Note</button>`:''}</span></div>
       <div class="pp2">${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a> · `:''}${esc(p.email||'')}</div>
       <div class="pp3">${p.ca_until?`<span class="ptg ca">CA till ${dmy(p.ca_until)}</span>`:''}${p.smt?`<span class="ptg smt">SMT: ${esc(p.smt==='SMT'?'all precis':p.smt)}</span>`:''}${p.coupons?`<span class="ptg cp">Coupon ${esc(p.coupons)}</span>`:''}${!p.ca_until&&!p.smt?'<span class="ptg no">No access</span>':''}<span class="jn">Joined ${dmy(p.joined)}</span></div></div>`).join('')||'<p class="muted">Nobody matches.</p>'};
   $('pplQ').oninput=draw;$('pplF').onchange=draw;draw();
   $('pplCsv').onclick=()=>csvDl(`people-${dkey(today())}.csv`,[['Name','Phone','Email','Joined','CA access till','SMT access','Plans','Coupons','Paid (Rs)','Last paid'],...PEOPLE.map(p=>[p.name,p.phone,p.email,dmy(p.joined),p.ca_until?dmy(p.ca_until):'',p.smt||'',p.plans||'',p.coupons||'',p.paid,p.last_paid?dmy(p.last_paid):''])])}
+/* admin: personal note to one student */
+$('ov').addEventListener('click',e=>{const d=e.target.closest('[data-dm]');if(d&&isAdmin())openDM(d.dataset.dm,d.dataset.dmn)});
+function openDM(email,name){openOv(`<div class="sheet"><div class="ovt" style="margin:0"><h3 style="margin:0">✉️ Personal note</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
+  <p class="muted" style="margin:6px 0 10px">To <b>${esc(name||email)}</b> · ${esc(email)}. Only this student sees it, at the top of their Mentor's Desk.</p>
+  <label for="dmT">Title</label><input id="dmT" maxlength="120" placeholder="e.g. Well done this week">
+  <label for="dmB">Message</label><textarea id="dmB" rows="6" maxlength="4000" placeholder="Write your note"></textarea>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400"><input type="checkbox" id="dmP" checked style="width:auto"> Also send a phone notification (if they turned notifications on)</label>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="dmSend">Send note</button><button class="btn" id="dmBack">Back to People</button></div>
+  <h3 style="margin:16px 0 6px;font-size:15px">Notes sent before</h3><div id="dmHist"><p class="muted">Loading...</p></div></div>`);
+  $('dmSend').onclick=()=>sendDM(email);$('dmBack').onclick=()=>admPeople();dmHistory(email)}
+async function dmHistory(email){const el=$('dmHist');if(!el)return;let l=[];
+  if(LIVE){const {data,error}=await sb.rpc('admin_dm_history',{p_email:email});if(error){el.innerHTML='<p class="muted">Could not load. Run the v13.9 database update first.</p>';return}l=data||[]}
+  else l=load('ca.dm.v1',[]).filter(d=>d.email===String(email).toLowerCase());
+  el.innerHTML=l.length?l.map(d=>`<div class="pp"><div class="pp1"><b>${esc(d.title)}</b><span class="muted" style="font-size:12px">${esc(fmtD(d.created_at))}</span></div><div class="pp2" style="white-space:pre-wrap">${esc(d.body)}</div></div>`).join(''):'<p class="muted">No notes yet.</p>'}
+async function sendDM(email){const t=$('dmT').value.trim(),bd=$('dmB').value.trim();if(!t||!bd){toast('Add a title and a message');return}
+  const btn=$('dmSend');btn.disabled=true;
+  try{let uid=null;
+    if(LIVE){const {data,error}=await sb.rpc('admin_send_dm',{p_email:email,p_title:t,p_body:bd});if(error){toast('Could not send: '+(error.message||'error'));return}uid=data}
+    else{const l=load('ca.dm.v1',[]);l.unshift({id:Date.now().toString(36),email:String(email).toLowerCase(),title:t,body:bd,created_at:new Date().toISOString()});save('ca.dm.v1',l)}
+    toast('Note sent');const wantPush=$('dmP').checked;$('dmT').value='';$('dmB').value='';dmHistory(email);
+    if(wantPush){if(LIVE&&uid)await pushOne(uid,t,bd);else if(!LIVE)setTimeout(()=>toast('Demo: in the live app the student also gets a notification'),1600)}}
+  finally{if($('dmSend'))$('dmSend').disabled=false}}
+async function pushOne(uid,t,bd){try{const {data,error}=await sb.functions.invoke('notify-one',{body:{user_id:uid,title:"Mentor's note: "+t,body:bd.slice(0,140),url:'./#mentor',tag:'dm'}});
+    if(error)throw error;if(data&&data.error)throw new Error(data.error);
+    setTimeout(()=>toast(data.sent?'Phone notification sent':'Note saved. This student has not turned notifications on'),1600)}
+  catch(e){setTimeout(()=>toast('Note saved, but the notification failed (is notify-one deployed?)'),1600)}}
 const PLN={ca:'CA monthly',smt:'SMT monthly',combo:'Combo',pass:'Full course',smtall:'All SMT',smt1:'SMT Precis I',smt2:'SMT Precis II',smt3:'SMT Precis III'};
 async function admMoney(){openOv(`<div class="sheet"><h3 style="margin-top:0">Money received</h3><p class="muted">Loading...</p></div>`);
   if(LIVE){const {data,error}=await sb.rpc('admin_money');if(error){openOv(`<div class="sheet"><h3 style="margin-top:0">Money received</h3><p class="muted">Could not load. Run the v12.3 database update first.</p><button class="btn" data-x>Close</button></div>`);return}MONEY=data}
