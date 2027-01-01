@@ -21,6 +21,9 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--bp);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .bksum{background:#F4F6FA;border-radius:10px;padding:10px 12px;margin:12px 0 6px;font-size:14px;line-height:1.5}.bkbar{height:10px;background:#E3E7EF;border-radius:5px;overflow:hidden;margin:8px 0 4px}.bkbar i{display:block;height:100%;width:0;background:#1E8449;transition:width .3s}
+#devGate{position:fixed;inset:0;z-index:200;background:rgba(10,14,24,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.dgw{background:var(--card,#fff);color:inherit;border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:calc(100dvh - 32px);overflow:auto}.dgw h3{margin:0 0 8px}
+.dgl>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e3e6ee)}.dgl>div:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -989,7 +992,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v14.2';
+const APP_VERSION='v14.3';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1024,10 +1027,12 @@ function grantDemo(plan,start,end,exact){const subj=plan==='ca'?['CA']:(plan==='
 const covToday=S=>{const t=dkey(today());return periods.some(p=>p.subj===S&&p.s<=t&&p.e>=t)};
 const caOn=()=>isAdmin()||hasSub('CA')||covToday('CA');
 const smtAll=()=>isAdmin()||hasSub('SMT')||covToday('SMT');
-const precisOwned=g=>smtAll()||covToday('SMT:'+g);
+const srvCA=()=>{if(!LIVE)return false;const n=NOTES.filter(x=>(x.subject||'CA')==='CA'&&!x.free).sort((a,b)=>b.date.localeCompare(a.date))[0];return !!(n&&n.can_open)};
+const srvGrp=g=>LIVE&&NOTES.some(x=>x.subject==='SMT'&&!x.free&&x.can_open&&noteGrp(x)===g);
+const precisOwned=g=>smtAll()||covToday('SMT:'+g)||srvGrp(g);
 const smtGroups=()=>(CFG.subjects.SMT&&CFG.subjects.SMT.groups||[]).map(g=>g.name);
-function lockState(S){if(S==='CA')return caOn()?'open':'locked';if(smtAll())return'open';const n=smtGroups().filter(precisOwned).length;return n?'part':'locked'}
-async function loadPeriods(){if(!LIVE||!prof)return;const {data,error}=await sb.from('access_periods').select('subject,starts,ends').eq('user_id',prof.id);if(!error)periods=(data||[]).map(p=>({subj:p.subject,s:p.starts,e:p.ends}))}
+function lockState(S){if(S==='CA')return (caOn()||srvCA())?'open':'locked';if(smtAll())return'open';const n=smtGroups().filter(precisOwned).length;return n?(n===smtGroups().length?'open':'part'):'locked'}
+async function loadPeriods(){if(!LIVE||!prof)return;const {data,error}=await sb.from('access_periods').select('subject,starts,ends').eq('user_id',prof.id);if(error){console.warn('periods',error);return}periods=(data||[]).map(p=>({subj:(x=>{const i=x.indexOf(':');return i<0?x.toUpperCase():x.slice(0,i).toUpperCase()+x.slice(i)})(String(p.subject||'')),s:String(p.starts||'').slice(0,10),e:String(p.ends||'').slice(0,10)}))}
 let curSubj=SUBJS.includes(load(NK.subj,'CA'))?load(NK.subj,"CA"):SUBJS[0];
 let NOTES=[],POSTS=[],nf={cat:'All',grp:'All',pri:'All',bm:false,rv:false},sb=null,prof=null,urlCache={},applied=null;
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
@@ -1080,6 +1085,7 @@ const warmed=new Set();
 function warmNote(id){if(warmed.has(id))return;const n=NOTES.find(x=>x.id===id);if(!n||!canOpen(n))return;warmed.add(id);
   pageUrls(n).then(srcs=>{srcs.slice(0,2).forEach(u=>{const im=new Image();im.decoding='async';im.src=u})}).catch(()=>{warmed.delete(id)})}
 async function loadNotes(){
+  if(LIVE&&DEVBLOCK){NOTES=[];return}
   if(LIVE){const {data,error}=await sb.rpc('notes_feed');
     if(error){if(!NOTES.length)toast('Could not load notes')}else{NOTES=(data||[]).map(n=>({...n,thumb:sb.storage.from('thumbs').getPublicUrl(n.thumb_path).data.publicUrl}));save(FEED_K,{t:Date.now(),rows:NOTES});setTimeout(preSign,800)}}
   else{let seed=[];try{seed=await (await fetch('notes/seed.json')).json()}catch(e){}
@@ -1334,10 +1340,31 @@ async function applyCoupon(raw){const code=(raw||'').trim().toUpperCase();if(!co
 function refreshAfterCoupon(){const inSheet=!ov.classList.contains('hide');renderNotes();renderAcct();if(inSheet)paywall(null,applied&&applied.scope!=='combo'?applied.scope.toUpperCase():curSubj)}
 
 /* ---------- account ---------- */
+/* device limit: at most DEV_MAX devices per account */
+const DEV_MAX=3;let DEVBLOCK=false;
+const devId=()=>{let d=load('ca.device.v1','');if(!d){d=(crypto.randomUUID?crypto.randomUUID():rcode(24));save('ca.device.v1',d)}return d};
+const devLabel=()=>{const u=navigator.userAgent||'';const os=/iPad/.test(u)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android phone':'Android tablet'):/Windows/.test(u)?'Windows PC':/Macintosh/.test(u)?(navigator.maxTouchPoints>1?'iPad':'Mac'):/Linux/.test(u)?'Linux PC':'Device';
+  const br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung Internet':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser';
+  const app=(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?' (app)':'';return `${os} · ${br}${app}`};
+async function devCheck(){if(!LIVE||!prof||isAdmin())return true;
+  try{const {data,error}=await sb.rpc('register_device',{p_device:devId(),p_label:devLabel()});if(error){console.warn('device',error);return true}
+    if(!data||data.ok!==false){DEVBLOCK=false;return true}devGate(data);return false}catch(e){return true}}
+function devGate(d){DEVBLOCK=true;clearFeedCache();NOTES=[];try{renderNotes()}catch(e){}
+  let g=$('devGate');if(!g){g=document.createElement('div');g.id='devGate';document.body.appendChild(g)}
+  const L=(d.devices||[]),mail=CFG.supportEmail||'batch.competitive@gmail.com';
+  g.innerHTML=`<div class="dgw" role="dialog" aria-modal="true" aria-labelledby="dgH"><h3 id="dgH">📱 Device limit reached</h3>
+  <p>Your account is already signed in on ${d.max||DEV_MAX} devices, which is the most one account can use.${d.can_swap?' To use it on this device, remove one of these:':''}</p>
+  <div class="dgl">${L.map(x=>`<div><span><b>${esc(x.label||'Device')}</b><br><small class="muted">last used ${esc(fmtD(x.last_seen))}</small></span>${d.can_swap?`<button class="btn" data-dgrm="${esc(x.device_id)}">Remove</button>`:''}</div>`).join('')}</div>
+  ${d.can_swap?'<p class="muted" style="font-size:13px">You can change a device once a week. The removed device will be signed out of the notes.</p>':`<p>You have already changed a device this week.${mail?` Write to us at <a href="mailto:${esc(mail)}">${esc(mail)}</a> and we will help.`:''}</p>`}
+  <div class="row" style="margin-top:12px"><button class="btn" id="dgOut">Sign out</button></div></div>`}
+document.addEventListener('click',async e=>{const rm=e.target.closest('[data-dgrm]');
+  if(rm){rm.disabled=true;const {error}=await sb.rpc('remove_my_device',{p_device:rm.dataset.dgrm});if(error){toast(error.message||'Could not remove');rm.disabled=false;return}
+    if(await devCheck()){const g=$('devGate');if(g)g.remove();toast('Done. This device is now added.');await loadNotes();afterAccess()}return}
+  if(e.target.closest('#dgOut')){try{await sb.auth.signOut()}catch(x){}clearFeedCache();location.reload()}});
 async function fetchProfile(){if(!LIVE)return;const {data:{session}}=await sb.auth.getSession();if(!session){prof=null;return}
   const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
   if(error){console.error('profile',error);if(!fetchProfile.warned){fetchProfile.warned=1;toast('Could not load your profile: '+(error.message||'server error'))}}
-  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''};await loadPeriods();applyRef();setTimeout(termsGate,0);if(!fetchProfile.lb){fetchProfile.lb=1;setTimeout(()=>lbCheck(true),5000)}}
+  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''};await loadPeriods();if(fetchProfile.dv!==prof.id){fetchProfile.dv=prof.id;devCheck()}applyRef();setTimeout(termsGate,0);if(!fetchProfile.lb){fetchProfile.lb=1;setTimeout(()=>lbCheck(true),5000)}}
 function profileCard(){return `<div class="card"><h2>Complete your profile</h2><p class="muted" style="margin-top:0">Needed before subscribing. Your name and mobile appear on notes you open.</p>
   <label for="pName">Name</label><input id="pName" autocomplete="name" value="${esc(prof.name||'')}">
   <label for="pPhone">Mobile number</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(prof.phone||'')}">
@@ -1578,11 +1605,22 @@ async function admPeople(){openOv(`<div class="sheet"><h3 style="margin-top:0">P
   const draw=()=>{const q=$('pplQ').value.trim().toLowerCase(),f=$('pplF').value;
     const L=PEOPLE.filter(p=>(!q||[p.name,p.email,p.phone].some(v=>String(v||'').toLowerCase().includes(q)))&&(f==='all'||(f==='paid'&&+p.paid>0)||(f==='ca'&&p.ca_until)||(f==='smt'&&p.smt)||(f==='cp'&&p.coupons&&!(+p.paid>0))||(f==='none'&&!p.ca_until&&!p.smt)));
     $('pplN').textContent=L.length+' shown';
-    $('pplL').innerHTML=L.slice(0,400).map(p=>`<div class="pp"><div class="pp1"><b>${esc(p.name||'(no name)')}</b><span style="display:flex;gap:10px;align-items:center">${+p.paid>0?`<span class="ppm">${inr(+p.paid)}</span>`:''}${p.email?`<button class="lnk" data-dm="${esc(p.email)}" data-dmn="${esc(p.name||'')}">✉️ Note</button>`:''}</span></div>
+    $('pplL').innerHTML=L.slice(0,400).map(p=>`<div class="pp"><div class="pp1"><b>${esc(p.name||'(no name)')}</b><span style="display:flex;gap:10px;align-items:center">${+p.paid>0?`<span class="ppm">${inr(+p.paid)}</span>`:''}${p.email?`<button class="lnk" data-devs="${esc(p.email)}" data-dmn="${esc(p.name||'')}">📱</button><button class="lnk" data-dm="${esc(p.email)}" data-dmn="${esc(p.name||'')}">✉️ Note</button>`:''}</span></div>
       <div class="pp2">${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a> · `:''}${esc(p.email||'')}</div>
       <div class="pp3">${p.ca_until?`<span class="ptg ca">CA till ${dmy(p.ca_until)}</span>`:''}${p.smt?`<span class="ptg smt">SMT: ${esc(p.smt==='SMT'?'all precis':p.smt)}</span>`:''}${p.coupons?`<span class="ptg cp">Coupon ${esc(p.coupons)}</span>`:''}${!p.ca_until&&!p.smt?'<span class="ptg no">No access</span>':''}<span class="jn">Joined ${dmy(p.joined)}</span></div></div>`).join('')||'<p class="muted">Nobody matches.</p>'};
   $('pplQ').oninput=draw;$('pplF').onchange=draw;draw();
   $('pplCsv').onclick=()=>csvDl(`people-${dkey(today())}.csv`,[['Name','Phone','Email','Joined','CA access till','SMT access','Plans','Coupons','Paid (Rs)','Last paid'],...PEOPLE.map(p=>[p.name,p.phone,p.email,dmy(p.joined),p.ca_until?dmy(p.ca_until):'',p.smt||'',p.plans||'',p.coupons||'',p.paid,p.last_paid?dmy(p.last_paid):''])])}
+/* admin: a student's devices */
+$('ov').addEventListener('click',async e=>{const d=e.target.closest('[data-devs]');if(d&&isAdmin()){openDevs(d.dataset.devs,d.dataset.dmn);return}
+  const r=e.target.closest('#devReset');if(r&&isAdmin()){if(!confirm('Sign this student out of all devices? They can then sign in again on up to '+DEV_MAX+' devices.'))return;
+    const {error}=await sb.rpc('admin_reset_devices',{p_email:r.dataset.em});if(error){toast(error.message||'Could not reset');return}toast('Devices reset');openDevs(r.dataset.em,r.dataset.n)}});
+async function openDevs(email,name){openOv(`<div class="sheet"><div class="ovt" style="margin:0"><h3 style="margin:0">📱 Devices</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
+  <p class="muted" style="margin:6px 0 10px"><b>${esc(name||email)}</b> · ${esc(email)} · limit ${DEV_MAX}</p><div id="devL" class="dgl"><p class="muted">Loading...</p></div>
+  <div class="row" style="margin-top:12px"><button class="btn red" id="devReset" data-em="${esc(email)}" data-n="${esc(name||'')}">Reset all devices</button></div></div>`);
+  if(!LIVE){$('devL').innerHTML='<p class="muted">Devices are counted only in the live app.</p>';return}
+  const {data,error}=await sb.rpc('admin_devices',{p_email:email});const el=$('devL');if(!el)return;
+  if(error){el.innerHTML='<p class="muted">Could not load. Run the v14.4 database update first.</p>';return}
+  el.innerHTML=(data||[]).length?data.map(x=>`<div><span><b>${esc(x.label||'Device')}</b><br><small class="muted">added ${esc(fmtD(x.first_seen))} · last used ${esc(fmtD(x.last_seen))}</small></span></div>`).join(''):'<p class="muted">No devices yet.</p>'}
 /* admin: personal note to one student */
 $('ov').addEventListener('click',e=>{const d=e.target.closest('[data-dm]');if(d&&isAdmin())openDM(d.dataset.dm,d.dataset.dmn)});
 function openDM(email,name){openOv(`<div class="sheet"><div class="ovt" style="margin:0"><h3 style="margin:0">✉️ Personal note</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div>
