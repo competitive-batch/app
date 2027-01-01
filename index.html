@@ -989,7 +989,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v14.1';
+const APP_VERSION='v14.2';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1018,8 +1018,8 @@ let subs=(()=>{const v=load(NK.sub,null);if(v&&typeof v==='object')return v;cons
 let periods=load('ca.periods.v1',null);
 if(!periods){periods=[];for(const k of ['ca','smt'])if((subs[k]||0)>Date.now())periods.push({subj:k.toUpperCase(),s:monthStart(dkey(today())),e:dkey(new Date(subs[k]))});save('ca.periods.v1',periods)}
 function monthStart(d){return d.slice(0,8)+'01'}
-function grantDemo(plan,start,end){const subj=plan==='ca'?['CA']:(plan==='smt'||plan==='smtall')?['SMT']:CFG.once[plan]&&CFG.once[plan].grp?['SMT:'+CFG.once[plan].grp]:['CA','SMT'],
-    st=['ca','smt','combo'].includes(plan)?monthStart(start):start;
+function grantDemo(plan,start,end,exact){const subj=plan==='ca'?['CA']:(plan==='smt'||plan==='smtall')?['SMT']:CFG.once[plan]&&CFG.once[plan].grp?['SMT:'+CFG.once[plan].grp]:['CA','SMT'],
+    st=!exact&&['ca','smt','combo'].includes(plan)?monthStart(start):start;
   subj.forEach(S=>{periods.push({subj:S,s:st,e:end});if(!S.includes(':'))subs[lc(S)]=Math.max(subs[lc(S)]||0,parseD(end).getTime()+864e5)});save('ca.periods.v1',periods);save(NK.sub,subs)}
 const covToday=S=>{const t=dkey(today());return periods.some(p=>p.subj===S&&p.s<=t&&p.e>=t)};
 const caOn=()=>isAdmin()||hasSub('CA')||covToday('CA');
@@ -1329,7 +1329,7 @@ async function applyCoupon(raw){const code=(raw||'').trim().toUpperCase();if(!co
   if(red.has(code)){toast('You have already used this coupon');return}
   if(c.max_uses&&c.uses>=c.max_uses){toast('This coupon has been fully used');return}
   if(c.kind==='free'){c.uses++;save(NK.cp,cps);red.add(code);save(NK.red,[...red]);
-    grantDemo(c.scope,dkey(today()),dkey(addD(today(),c.days)));afterAccess();toast(`Coupon applied: ${c.days} days free (${scopeLabel(c.scope)})`);return}
+    grantDemo(c.scope,c.notes_from||dkey(addD(today(),-30)),dkey(addD(today(),c.days)),true);afterAccess();toast(`Coupon applied: ${c.days} days free (${scopeLabel(c.scope)})`);return}
   applied={code,price:c.price,scope:c.scope};refreshAfterCoupon();toast(`Coupon applied: ${scopeLabel(c.scope)} at ${inr(c.price)} / month`)}
 function refreshAfterCoupon(){const inSheet=!ov.classList.contains('hide');renderNotes();renderAcct();if(inSheet)paywall(null,applied&&applied.scope!=='combo'?applied.scope.toUpperCase():curSubj)}
 
@@ -2018,6 +2018,7 @@ async function renderMyReqs(){const el=$('myReqs');if(!el)return;let l=[];
 function reqAdminCard(){return `<div class="card adm"><h2>Coupon requests</h2><p class="muted" style="margin-top:0">Approve to create a one-time coupon for that person; the code shows in their Account.</p>
   <div class="row"><div style="flex:1 1 140px"><label for="rqScope">Give access to</label><select id="rqScope"><option value="ca">CA only (safer)</option><option value="asked">What they asked for</option></select></div><div style="flex:1 1 120px"><label for="rqKind">Approve as</label><select id="rqKind"><option value="free">Free access</option><option value="discount">Discount</option></select></div>
   <div style="flex:1 1 90px"><label for="rqDays">Free days</label><input id="rqDays" type="number" min="1" value="30" inputmode="numeric"></div>
+  <div style="flex:1 1 120px"><label for="rqFrom">Notes from (blank = 30 days)</label><input id="rqFrom" type="date"></div>
   <div style="flex:1 1 90px"><label for="rqPrice">Or price (₹/mo)</label><input id="rqPrice" type="number" min="1" placeholder="e.g. 499" inputmode="numeric"></div></div>
   ${LIVE?`<label for="rqPlan">Razorpay plan ID (only for a discount)</label><input id="rqPlan" placeholder="plan_...">`:''}
   <div id="rqList" style="margin-top:12px"><p class="muted">Loading...</p></div></div>`}
@@ -2031,7 +2032,7 @@ async function decideRequest(id,what){
     else{r.status='declined';save('ca.reqs.v1',list)}toast('Request declined');renderReqList();updateReqBadge();return}
   const sc=($('rqScope')&&$('rqScope').value==='asked')?r.scope:'ca',kind=$('rqKind').value,code='REQ-'+rcode(6),c={code,kind,scope:sc,max_uses:1,note:'Request from '+(r.name||r.phone||'user')+(sc!==r.scope?' (asked '+r.scope+', given CA)':'')};
   if(kind==='discount'&&sc!=='ca'){toast('Discounts work only on the CA monthly plan. Approve as free access.');return}
-  if(kind==='free'){c.days=+$('rqDays').value||30}else{c.price=+$('rqPrice').value;if(!(c.price>0&&c.price<CFG.plans.ca.price)){toast(`Enter a price below ${inr(CFG.plans[r.scope].price)}`);return}
+  if(kind==='free'){c.days=+$('rqDays').value||30;const f=$('rqFrom')&&$('rqFrom').value;if(f){if(f>dkey(today())){toast('Notes-from date cannot be in the future');return}c.notes_from=f}}else{c.price=+$('rqPrice').value;if(!(c.price>0&&c.price<CFG.plans.ca.price)){toast(`Enter a price below ${inr(CFG.plans[r.scope].price)}`);return}
     if(LIVE){c.plan_id=($('rqPlan').value||'').trim();if(!/^plan_/.test(c.plan_id)){toast('Paste the Razorpay plan ID for that price');return}}}
   if(LIVE){let q=await sb.from('coupons').insert(c);if(q.error){toast('Could not create the coupon');return}
     q=await sb.from('coupon_requests').update({status:'approved',code,decided_at:new Date().toISOString()}).eq('id',id);if(q.error){toast('Coupon made but request not updated');return}}
@@ -2050,20 +2051,22 @@ function cpAdminCard(){return `<div class="card adm"><h2>Coupons</h2>
   ${LIVE?`<div class="hide" id="cPlanW"><label for="cPlan">Razorpay plan ID at that price</label><input id="cPlan" placeholder="plan_..."></div>`:''}
   <div class="row"><div style="flex:1 1 150px"><label for="cExp">Valid till (optional)</label><input id="cExp" type="date"></div>
   <div style="flex:2 1 180px"><label for="cNote">Given to / note</label><input id="cNote" placeholder="e.g. Ravi, friend"></div></div>
+  <div class="row" id="cFromW"><div style="flex:1 1 150px"><label for="cFrom">Notes open from (free only)</label><input id="cFrom" type="date"></div><p class="muted" style="flex:2 1 180px;margin:auto 0 6px">Leave blank to open the last 30 days of notes before they apply.</p></div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="cAdd">Create coupon</button></div>
   <div id="cList" style="margin-top:12px"><p class="muted">Loading...</p></div></div>`}
 async function renderCpList(){const el=$('cList');if(!el)return;const cps=await listCps();
-  el.innerHTML=cps.length?`<table class="cpt"><thead><tr><th>Code</th><th>Gives</th><th>Used</th><th>For</th><th></th></tr></thead><tbody>${cps.map(c=>`<tr class="${c.active===false?'off':''}"><td><b>${esc(c.code)}</b>${c.active===false?'<br><span class="muted">switched off</span>':''}</td><td>${esc(scopeLabel(c.scope))}: ${c.kind==='free'?`${c.days} days free`:`${inr(c.price)}/mo`}${c.expires_at?`<br><span class="muted">till ${esc(fmtD(c.expires_at))}</span>`:''}</td><td>${c.uses}${c.max_uses?' / '+c.max_uses:''}</td><td>${esc(c.note||'')}</td><td><button class="lnk" data-cptog="${esc(c.code)}" data-on="${c.active===false?1:0}">${c.active===false?'Switch on':'Switch off'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">No coupons yet.</p>'}
+  el.innerHTML=cps.length?`<table class="cpt"><thead><tr><th>Code</th><th>Gives</th><th>Used</th><th>For</th><th></th></tr></thead><tbody>${cps.map(c=>`<tr class="${c.active===false?'off':''}"><td><b>${esc(c.code)}</b>${c.active===false?'<br><span class="muted">switched off</span>':''}</td><td>${esc(scopeLabel(c.scope))}: ${c.kind==='free'?`${c.days} days free<br><span class="muted">notes from ${c.notes_from?esc(fmtD(c.notes_from)):'last 30 days'}</span>`:`${inr(c.price)}/mo`}${c.expires_at?`<br><span class="muted">till ${esc(fmtD(c.expires_at))}</span>`:''}</td><td>${c.uses}${c.max_uses?' / '+c.max_uses:''}</td><td>${esc(c.note||'')}</td><td><button class="lnk" data-cptog="${esc(c.code)}" data-on="${c.active===false?1:0}">${c.active===false?'Switch on':'Switch off'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">No coupons yet.</p>'}
 async function addCoupon(){const code=$('cCode').value.trim().toUpperCase().replace(/\s+/g,'-'),kind=$('cKind').value,scope=$('cScope').value;
   if(!/^[A-Z0-9-]{4,20}$/.test(code)){toast('Code: 4 to 20 letters, digits or dashes');return}
   const c={code,kind,scope,days:kind==='free'?+$('cDays').value||30:null,price:kind==='discount'?+$('cPrice').value:null,
     max_uses:$('cMax').value?+$('cMax').value:null,expires_at:$('cExp').value||null,note:$('cNote').value.trim()};
+  if(kind==='free'&&$('cFrom').value){if($('cFrom').value>dkey(today())){toast('Notes-from date cannot be in the future');return}c.notes_from=$('cFrom').value}
   if(kind==='discount'&&scope!=='ca'){toast('Discounts work only on the CA monthly plan. Use free access for SMT.');return}
   if(kind==='discount'&&!(c.price>0&&c.price<CFG.plans[scope].price)){toast(`Discount price must be below ${inr(CFG.plans[scope].price)}`);return}
   if(LIVE){c.plan_id=kind==='discount'?$('cPlan').value.trim():null;if(kind==='discount'&&!/^plan_/.test(c.plan_id)){toast('Paste the Razorpay plan ID for this price');return}
     const {error}=await sb.from('coupons').insert(c);if(error){toast(/duplicate/.test(error.message)?'That code already exists':'Could not create');return}}
   else{const cps=demoCps();if(cps.some(x=>x.code===code)){toast('That code already exists');return}cps.unshift({...c,uses:0});save(NK.cp,cps)}
-  $('cCode').value='';$('cNote').value='';toast('Coupon '+code+' created');renderCpList()}
+  $('cCode').value='';$('cNote').value='';$('cFrom').value='';toast('Coupon '+code+' created');renderCpList()}
 
 /* admin: trace a leaked note */
 function traceCard(){return `<div class="card adm"><h2>Trace a shared note</h2><p class="muted" style="margin-top:0">Every opened or downloaded note carries the subscriber's ID (e.g. <b>ID 7KQ2MX</b>). Enter it to see who it belongs to.</p>
@@ -2116,7 +2119,7 @@ const acctChange=e=>{if(e.target.id==='aAdm'){user.admin=e.target.checked;save(N
   if(e.target.id==='uAlt')$('uAltBox').classList.toggle('hide',!e.target.checked);
   if(e.target.id==='eAlt')$('eAltBox').classList.toggle('hide',!e.target.checked);
   if(e.target.id==='eSubj'&&$('eAltCat')){$('eAltCat').innerHTML=catOpts(otherSubj(e.target.value));$('eAltS').textContent=otherSubj(e.target.value)}
-  if(e.target.id==='cKind'){const d=e.target.value==='discount';$('cDaysW').classList.toggle('hide',d);$('cPriceW').classList.toggle('hide',!d);if($('cPlanW'))$('cPlanW').classList.toggle('hide',!d)}};
+  if(e.target.id==='cKind'){const d=e.target.value==='discount';$('cDaysW').classList.toggle('hide',d);if($('cFromW'))$('cFromW').classList.toggle('hide',d);$('cPriceW').classList.toggle('hide',!d);if($('cPlanW'))$('cPlanW').classList.toggle('hide',!d)}};
 $('acct').addEventListener('change',acctChange);$('adminArea').addEventListener('change',acctChange);
 
 /* traceable download: watermark burnt into the image + logged */
