@@ -206,6 +206,20 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 .mph time{margin-left:auto;color:var(--mut)}.mp h3{margin:8px 0 6px;font-size:16.5px;color:var(--navy)}
 .mb p{margin:0 0 8px}.mb ul{margin:0 0 8px;padding-left:20px}.mb li{margin-bottom:5px}
 .mlock{background:var(--tint);border-radius:10px;padding:12px}.mlock p{margin:0 0 10px;font-size:14px}.mfoot{text-align:center}
+.mcount{margin:2px 0 8px;font-size:13px;color:var(--mut)}.mcount b{color:var(--navy)}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;color:inherit;font:inherit;cursor:pointer;border-radius:0;min-height:0}
+.mrow:last-child{border-bottom:0}.mrow:active{background:var(--tint)}
+.mav{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px}
+.mtx{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.mt1{display:flex;gap:8px;align-items:baseline}.mt1 b{flex:1;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.mt1 time{flex:none;font-size:12.5px;color:var(--mut)}
+.mt2{display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--mut)}.mkd{flex:none;font-weight:700}
+.mpv{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow.un .mt1 b{font-weight:800}.mrow.un .mt1 time{color:var(--bp);font-weight:700}.mrow.un .mpv{color:var(--ink)}
+.mdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--bp)}
+.mback{background:none;border:0;color:var(--bp);font-weight:700;font-size:16px;padding:2px 0 8px;min-height:0;cursor:pointer}
+.mrd .mph{margin-top:4px}.mrd h3{margin:10px 0 8px;font-size:19px;color:var(--navy);line-height:1.3}.mrd .mb{font-size:15.5px;line-height:1.55}
 .lg{position:fixed;inset:0;z-index:30;overflow:auto;color:#fff;background:
  radial-gradient(circle at 85% 8%,rgba(244,180,0,.22),transparent 40%),
  repeating-radial-gradient(circle at 20% 110%,rgba(255,255,255,.05) 0 2px,transparent 2px 38px),
@@ -542,7 +556,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 .hb{display:grid;grid-template-columns:78px 1fr 64px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
 .hb .tr{position:relative;height:22px;background:var(--tint);border-radius:6px;overflow:visible}
 .hb .fl{height:100%;border-radius:6px}
-.hb .tg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.hb .tmk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
 .hb span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:8px}
@@ -810,7 +824,7 @@ function renderToday(){
   const w=$('lawWarn');if(sessions.length&&(L.gap===null||L.gap>=2)){w.classList.remove('hide');w.innerHTML=L.gap===null?'<b>No Law logged yet.</b> Law needs daily practice: 30 to 60 minutes, 5 to 10 questions.':`<b>${L.gap} days since your last Law session.</b> Miss 10 days and the 11th costs you double. Do 5 questions today.`}else w.classList.add('hide');
   const b=$('bkWarn');const old=sessions.length>=5&&Date.now()-settings.lastExport>30*864e5;b.classList.toggle('hide',!old);if(old)b.innerHTML='<b>Back up your log.</b> It lives only on this phone. Settings &gt; Export CSV.';
   const show=SUBJ.filter(x=>m[x.id]||DT[x.id]);const mx=Math.max(1,...show.map(x=>Math.max(m[x.id],(DT[x.id]||0)*60)));
-  $('todayBars').innerHTML=show.length?show.map(x=>{const tg=(DT[x.id]||0)*60;return `<div class="hb"><span>${x.n}</span><div class="tr"><div class="fl" style="width:${m[x.id]/mx*100}%;background:${x.c}"></div>${tg?`<div class="tg" style="left:${Math.min(99.5,tg/mx*100)}%"></div>`:''}</div><span>${tg?`${(m[x.id]/60).toFixed(1)} / ${+(tg/60).toFixed(1)}h`:hm(m[x.id])}</span></div>`}).join('')+(dsum?'<p class="muted" style="margin:6px 0 0">The dark line marks the hours set for today.</p>':''):'<p class="muted" style="margin:0">Nothing logged yet today. Set today\'s hours, or tap a subject to start.</p>'}
+  $('todayBars').innerHTML=show.length?show.map(x=>{const tg=(DT[x.id]||0)*60;return `<div class="hb"><span>${x.n}</span><div class="tr"><div class="fl" style="width:${m[x.id]/mx*100}%;background:${x.c}"></div>${tg?`<div class="tmk" style="left:${Math.min(99.5,tg/mx*100)}%"></div>`:''}</div><span>${tg?`${(m[x.id]/60).toFixed(1)} / ${+(tg/60).toFixed(1)}h`:hm(m[x.id])}</span></div>`}).join('')+(dsum?'<p class="muted" style="margin:6px 0 0">The dark line marks the hours set for today.</p>':''):'<p class="muted" style="margin:0">Nothing logged yet today. Set today\'s hours, or tap a subject to start.</p>'}
 $('subs').addEventListener('click',e=>{const b=e.target.closest('.sub');if(b)startSub(b.dataset.s)});
 
 /* ---------- log ---------- */
@@ -836,7 +850,7 @@ function renderStats(){const[f,t,days]=range(),{r,n}=minsBy(dkey(f),dkey(t));con
   $('sTot').textContent=(tot/60).toFixed(1);$('sAvg').textContent=(tot/60/days).toFixed(1);$('sSes').textContent=n;
   const tg=Object.fromEntries(SUBJ.map(s=>[s.id,(settings.targets[s.id]||0)*60*days/7]));
   const mx=Math.max(1,...SUBJ.map(s=>Math.max(r[s.id],tg[s.id])));
-  $('sBars').innerHTML=SUBJ.map(s=>`<div class="hb"><span>${s.n}</span><div class="tr"><div class="fl" style="width:${r[s.id]/mx*100}%;background:${s.c}"></div><div class="tg" style="left:${Math.min(99.5,tg[s.id]/mx*100)}%"></div></div><span>${(r[s.id]/60).toFixed(1)} / ${(tg[s.id]/60).toFixed(0)}h</span></div>`).join('');
+  $('sBars').innerHTML=SUBJ.map(s=>`<div class="hb"><span>${s.n}</span><div class="tr"><div class="fl" style="width:${r[s.id]/mx*100}%;background:${s.c}"></div><div class="tmk" style="left:${Math.min(99.5,tg[s.id]/mx*100)}%"></div></div><span>${(r[s.id]/60).toFixed(1)} / ${(tg[s.id]/60).toFixed(0)}h</span></div>`).join('');
   $('sLeg').innerHTML=SUBJ.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('');drawDaily()}
 function drawDaily(){const s=$('sDaily');if(!s||$('v-stats').classList.contains('hide'))return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const t=today(),ds=[...Array(14)].map((_,i)=>dkey(addD(t,i-13)));const per=ds.map(d=>minsBy(d,d).r);
@@ -992,7 +1006,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v14.5';
+const APP_VERSION='v14.7';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1200,14 +1214,33 @@ function postBody(t){const lines=String(t).split('\n');let h='',inList=false;
     if(m){if(!inList){h+='<ul>';inList=true}h+=`<li>${esc(m[1])}</li>`;continue}
     if(inList){h+='</ul>';inList=false}if(l)h+=`<p>${esc(l)}</p>`}
   return h+(inList?'</ul>':'')}
-function openMentor(){openOv(`<div class="sheet mentsh"><div class="ovt" style="color:inherit;margin:0"><h3>🔔 Mentor's Desk</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div><div id="mList"></div></div>`);renderMentor()}
-function renderMentor(){if(!$('mList'))return;const list=POSTS,seen=load(NK.mseen,'');
-  $('mList').innerHTML=(list.length?list.map(p=>{const isNew=p.created_at>seen,lk=p.locked;
-    return `<article class="mp${p.pinned?' pin':''}"><div class="mph"><span class="mkind" style="background:${KCOL[p.kind]||'#5B6478'}">${esc(p.kind)}</span>${p.dm?'<span class="tg2 c">Only you can see this</span>':p.subject==='ALL'?'<span class="tg2 c">All subjects</span>':`<span class="tg2 c">${esc(p.subject)}</span>`}${p.pinned&&!p.dm?'<span class="pinl">📌 Pinned</span>':''}${isNew?'<span class="newl">NEW</span>':''}<time>${esc(fmtD(p.created_at))}</time></div>
-      <h3>${esc(p.title)}</h3>${lk?`<div class="mlock"><p>🔒 For ${p.subject==='ALL'?'subscribers':esc(p.subject)+' subscribers'}. Subscribe to read the mentor's guidance.</p><button class="btn pri" data-goplan="${esc(p.subject==='ALL'?curSubj:p.subject)}">Go to Account</button></div>`:`<div class="mb">${postBody(p.body)}</div>`}
-      ${isAdmin()&&!p.dm?`<button class="lnk" data-delpost="${esc(p.id)}">Delete post</button>`:''}</article>`}).join(''):`<p class="muted">No messages from the mentor yet.</p>`)+
-    `<p class="muted mfoot">The Mentor's Desk carries the P1 list, what to drop, and mid-course corrections. New posts show a red badge.</p>`;
-  const newest=POSTS.reduce((a,p)=>p.created_at>a?p.created_at:a,seen);if(newest>seen){save(NK.mseen,newest);markNav()}}
+function openMentor(){mSel=null;openOv(`<div class="sheet mentsh"><div id="mHead"></div><div class="ovt" style="color:inherit;margin:0"><h3>🔔 Mentor's Desk</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div><div id="mList"></div></div>`);renderMentor()}
+let mSel=null;
+const mPlain=t=>String(t||'').replace(/^[-•*]\s+/gm,'').replace(/\s+/g,' ').trim();
+const mWhen=d=>{const x=new Date(d);if(isNaN(x))return '';const t=new Date();if(x.toDateString()===t.toDateString())return x.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  const y=new Date(t);y.setDate(t.getDate()-1);if(x.toDateString()===y.toDateString())return 'Yesterday';return x.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+const KICO={'P1 list':'🎯','Correction':'🔧','Strategy':'🧭','Update':'📢','For you':'💌'};
+function renderMentor(){const el=$('mList');if(!el)return;const list=POSTS,seen=load(NK.mseen,''),rd=new Set(load('ca.mread.v1',[]));
+  const unread=p=>!rd.has(String(p.id))&&(p.created_at>load('ca.mbase.v1',seen||''));
+  const hd=$('mHead');
+  if(mSel){const p=list.find(x=>String(x.id)===mSel);if(!p){mSel=null;return renderMentor()}
+    if(!rd.has(String(p.id))){rd.add(String(p.id));save('ca.mread.v1',[...rd].slice(-500))}
+    if(hd)hd.innerHTML=`<button class="mback" id="mBack" aria-label="Back to inbox">‹ Inbox</button>`;
+    el.innerHTML=`<article class="mrd"><div class="mph"><span class="mkind" style="background:${KCOL[p.kind]||'#5B6478'}">${esc(p.kind)}</span>${p.dm?'<span class="tg2 c">Only you can see this</span>':p.subject==='ALL'?'<span class="tg2 c">All subjects</span>':`<span class="tg2 c">${esc(p.subject)}</span>`}${p.pinned&&!p.dm?'<span class="pinl">📌 Pinned</span>':''}<time>${esc(fmtD(p.created_at))}</time></div>
+      <h3>${esc(p.title)}</h3>${p.locked?`<div class="mlock"><p>🔒 For ${p.subject==='ALL'?'subscribers':esc(p.subject)+' subscribers'}. Subscribe to read the mentor's guidance.</p><button class="btn pri" data-goplan="${esc(p.subject==='ALL'?curSubj:p.subject)}">Go to Account</button></div>`:`<div class="mb">${postBody(p.body)}</div>`}
+      ${isAdmin()&&!p.dm?`<button class="lnk" data-delpost="${esc(p.id)}">Delete post</button>`:''}</article>`;
+    el.scrollTop=0;const sh=el.closest('.sheet');if(sh)sh.scrollTop=0;return}
+  if(hd)hd.innerHTML='';
+  const n=list.filter(unread).length;
+  el.innerHTML=(list.length?`<p class="mcount">${n?`<b>${n} unread</b> · `:''}${list.length} message${list.length>1?'s':''}</p><div class="mbox">`+list.map(p=>{const u=unread(p),c=KCOL[p.kind]||'#5B6478';
+    const pv=p.locked?'🔒 For subscribers. Tap to see how to unlock.':mPlain(p.body);
+    return `<button class="mrow${u?' un':''}" data-mopen="${esc(String(p.id))}"><span class="mav" style="background:${c}">${KICO[p.kind]||'✉️'}</span>
+      <span class="mtx"><span class="mt1"><b>${esc(p.title)}</b><time>${esc(mWhen(p.created_at))}</time></span>
+      <span class="mt2"><span class="mkd" style="color:${c==='#1F3864'?'var(--navy)':c}">${esc(p.kind)}${p.pinned&&!p.dm?' · 📌':''}</span><span class="mpv">${esc(pv)}</span>${u?'<i class="mdot" aria-label="unread"></i>':''}</span></span></button>`}).join('')+'</div>':`<p class="muted">No messages from the mentor yet.</p>`)+
+    `<p class="muted mfoot">The Mentor's Desk carries the P1 list, what to drop, and mid-course corrections.</p>`;
+  const newest=POSTS.reduce((a,p)=>p.created_at>a?p.created_at:a,seen);if(newest>seen){if(!load('ca.mbase.v1',''))save('ca.mbase.v1',seen||'');save(NK.mseen,newest);markNav()}}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-mopen]');if(o){mSel=o.dataset.mopen;renderMentor();return}
+  if(e.target.closest('#mBack')){mSel=null;renderMentor()}});
 $('nq').addEventListener('input',renderNotes);
 $('hSearch').addEventListener('click',()=>{if(curView()!=='notes'){location.hash='';show('notes')}const w=$('nqW');w.classList.remove('hide');setTimeout(()=>{w.scrollIntoView({block:'center',behavior:'smooth'});$('nq').focus()},60)});
 $('nqX').addEventListener('click',()=>{$('nq').value='';$('nqW').classList.add('hide');renderNotes()});
@@ -1403,11 +1436,11 @@ function renderAcct(){const a=$('acct');if(!a)return;let h='';if(!signedIn())acc
 function updateNav(){const b=document.querySelector('nav [data-v="admin"]');if(!b)return;const on=isAdmin();b.classList.toggle('hide',!on);$('nav').style.gridTemplateColumns=`repeat(${on?6:5},1fr)`;renderHeader();
   const v=$('appVer');if(v)v.textContent='Version '+APP_VERSION;if(!on&&!$('v-admin').classList.contains('hide')){location.hash='set';show('set')}}
 let admTab='stats';
-const ADM=[['stats','Subscribers','📊'],['upload','Upload note','⬆️'],['bulk','Bulk upload','📦'],['world','World','🌍'],['mentor',"Mentor's Desk",'🧭'],['coupons','Coupons','🎟️'],['requests','Requests','🙋'],['push','Notifications','🔔'],['trace','Trace a leak','🔎']];
+const ADM=[['stats','Subscribers','📊'],['upload','Upload note','⬆️'],['bulk','Bulk upload','📦'],['world','World','🌍'],['mentor',"Mentor's Desk",'🧭'],['coupons','Coupons','🎟️'],['requests','Requests','🙋'],['push','Notifications','🔔'],['trace','Trace a leak','🔎'],['monthpdf','Month PDF','📚']];
 async function renderAdmin(){const a=$('adminArea');if(!a)return;if(!isAdmin()){a.innerHTML='';return}
   a.innerHTML=`<div class="admhead"><h2>Admin</h2><span>Version ${esc(APP_VERSION)}</span></div>
     <div class="admgrid">${ADM.map(([k,l,i])=>`<button data-adm="${k}" aria-pressed="${admTab===k}"><span>${i}</span>${l}${k==='requests'?'<b id="reqBadge" class="badge hide"></b>':''}</button>`).join('')}</div>
-    <div id="admBody">${{stats:statsCard,upload:adminCard,bulk:bulkCard,world:worldAdminCard,mentor:mentorAdminCard,coupons:cpAdminCard,requests:reqAdminCard,push:pushAdminCard,trace:traceCard}[admTab]()}</div>`;
+    <div id="admBody">${{stats:statsCard,upload:adminCard,bulk:bulkCard,world:worldAdminCard,mentor:mentorAdminCard,coupons:cpAdminCard,requests:reqAdminCard,push:pushAdminCard,trace:traceCard,monthpdf:monthPdfCard}[admTab]()}</div>`;
   if(admTab==='stats')renderStatsCard();if(admTab==='upload')restoreUpDraft();if(admTab==='bulk')bulkRefresh();if(admTab==='coupons')renderCpList();if(admTab==='requests')renderReqList();if(admTab==='push')renderPushAdmin();enhanceDates(a);updateReqBadge()}
 async function updateReqBadge(){const b=$('reqBadge');if(!b)return;let n=0;if(LIVE){const {data}=await sb.rpc('admin_stats');n=data&&data.requests||0}else n=load('ca.reqs.v1',[]).filter(r=>r.status==='pending').length;
   b.textContent=n;b.classList.toggle('hide',!n)}
@@ -2107,6 +2140,64 @@ async function addCoupon(){const code=$('cCode').value.trim().toUpperCase().repl
   $('cCode').value='';$('cNote').value='';$('cFrom').value='';toast('Coupon '+code+' created');renderCpList()}
 
 /* admin: trace a leaked note */
+/* admin: monthly compilation PDF */
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function monthPdfCard(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const def=d.toISOString().slice(0,7);
+  return `<div class="card adm"><h2>📚 Monthly compilation PDF</h2><p class="muted">Builds one PDF from the notes already in the app: cover, contents, every topic page, and a question bank at the end.</p>
+  <div class="row"><div><label for="mpMonth">Month</label><input id="mpMonth" type="month" value="${def}"></div>
+  <div><label for="mpSubj">Subjects</label><select id="mpSubj"><option value="CA">CA only</option><option value="all">CA and SMT</option></select></div></div>
+  <label class="chk"><input type="checkbox" id="mpCards"> Also add reading cards (bigger file)</label>
+  <label class="chk"><input type="checkbox" id="mpQB" checked> Add question bank at the end</label>
+  <div class="row" style="margin-top:10px"><button class="btn" id="mpGo">Build PDF</button></div><p class="muted" id="mpStat" style="margin-top:8px"></p></div>`}
+const mpList=()=>{const m=$('mpMonth').value,sj=$('mpSubj').value;return NOTES.filter(n=>String(n.date).slice(0,7)===m&&(sj==='all'||(n.subject||'CA')==='CA')).sort((a,b)=>a.date.localeCompare(b.date)||String(a.priority).localeCompare(String(b.priority)))};
+async function mpImg(url,maxW){const r=await fetch(url);if(!r.ok)throw new Error('image');const bl=await r.blob();const bm=await createImageBitmap(bl);
+  const sc=Math.min(1,maxW/bm.width),c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return {d:c.toDataURL('image/jpeg',0.8),w:c.width,h:c.height}}
+async function mpSign(paths){if(!LIVE)return paths;const {data,error}=await sb.storage.from('notes').createSignedUrls(paths,3600);if(error)throw error;return data.map(x=>x.signedUrl)}
+async function buildMonthPdf(){const st=$('mpStat'),go=$('mpGo'),list=mpList();if(!list.length){st.textContent='No notes found for that month.';return}
+  go.disabled=true;st.textContent='Loading PDF tools...';
+  try{await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4',compress:true}),W=210,H=297,[y,mo]=$('mpMonth').value.split('-'),mname=MONTHS[+mo-1]+' '+y;
+    const NAVY=[31,56,100],GOLD=[244,180,0],PC={P1:[192,0,0],P2:[46,117,182],P3:[30,132,73]};
+    const foot=(t)=>{doc.setFontSize(8);doc.setTextColor(110);doc.text('competitivebatch.in · Personal copy, do not share',12,H-6);doc.text(t,W-12,H-6,{align:'right'})};
+    /* cover */
+    doc.setFillColor(...NAVY);doc.rect(0,0,W,H,'F');doc.setFillColor(...GOLD);doc.rect(0,112,W,3,'F');
+    doc.setTextColor(170,195,255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('COMPETITIVE · 2027 BATCH',20,40);
+    doc.setTextColor(255);doc.setFontSize(38);doc.text($('mpSubj').value==='all'?'CA and SMT Notes':'Current Affairs',20,78);doc.setTextColor(...GOLD);doc.text(mname,20,96);
+    doc.setTextColor(255);doc.setFont('helvetica','normal');doc.setFontSize(14);doc.text(`${list.length} topics · infographics${$('mpCards').checked?', reading cards':''}${$('mpQB').checked?' and question bank':''}`,20,132);
+    const cnt={P1:0,P2:0,P3:0};list.forEach(n=>cnt[n.priority]=(cnt[n.priority]||0)+1);
+    let cy=150;['P1','P2','P3'].forEach(p=>{if(!cnt[p])return;doc.setFillColor(...PC[p]);doc.roundedRect(20,cy-6,16,9,2,2,'F');doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(p,28,cy,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(13);doc.text(`${cnt[p]} topics`,42,cy);cy+=14});
+    doc.setFontSize(11);doc.setTextColor(170,195,255);doc.text('competitivebatch.in',20,H-20);
+    /* contents */
+    const tocPages=Math.ceil(list.length/32);for(let i=0;i<tocPages;i++)doc.addPage();
+    const startPage={},qb=[];let pg=doc.getNumberOfPages();
+    for(let i=0;i<list.length;i++){const n=list[i];st.textContent=`Adding ${i+1} of ${list.length}: ${n.title}`;
+      const main=LIVE?(n.print_path||n.img_path):(n.printImg||n.img);const extra=$('mpCards').checked?(LIVE?[...(n.print_path&&n.print_path!==n.img_path?[n.img_path]:[]),...(n.pages||[])]:(n.pageImgs||[])):[];
+      let urls=[];try{urls=await mpSign([main,...extra].filter(Boolean))}catch(e){}
+      doc.addPage();pg++;startPage[n.id]=pg;
+      doc.setFillColor(...NAVY);doc.rect(0,0,W,14,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);
+      doc.text(`${i+1}. ${String(n.title).slice(0,80)}`,10,9);doc.setFont('helvetica','normal');doc.text(`${fmtD(n.date)} · ${n.category||''} · ${n.priority||''}`,W-10,9,{align:'right'});
+      try{const im=await mpImg(urls[0],1400);const mw=W-16,mh=H-14-14;let w=mw,h=w*im.h/im.w;if(h>mh){h=mh;w=h*im.w/im.h}doc.addImage(im.d,'JPEG',(W-w)/2,16,w,h)}
+      catch(e){doc.setTextColor(150);doc.setFontSize(12);doc.text('Image could not be loaded.',W/2,H/2,{align:'center'})}
+      foot(mname);
+      for(let j=1;j<urls.length;j+=2){doc.addPage();pg++;for(let k=0;k<2&&urls[j+k];k++){try{const im=await mpImg(urls[j+k],900);const cw=(W-24)/2,ch=H-24;let w=cw,h=w*im.h/im.w;if(h>ch){h=ch;w=h*im.w/im.h}doc.addImage(im.d,'JPEG',8+k*(cw+8)+(cw-w)/2,10,w,h)}catch(e){}}foot(mname)}
+      qb.push(n)}
+    /* question bank */
+    if($('mpQB').checked){doc.addPage();pg++;let yy=22;const head=()=>{doc.setTextColor(...NAVY);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Question bank · '+mname,12,14);doc.setDrawColor(...NAVY);doc.line(12,17,W-12,17)};head();
+      qb.forEach((n,i)=>{const qs=(n.questions||[]).filter(Boolean),stx=n.structure?String(n.structure):'',tg=(n.tags||[]).join(', ');
+        const lines=[];qs.forEach(q=>lines.push(...doc.splitTextToSize('Q. '+q,W-30)));if(stx)lines.push(...doc.splitTextToSize('Outline: '+stx,W-30));if(tg)lines.push(...doc.splitTextToSize('Keywords: '+tg,W-30));
+        const need=8+lines.length*4.6;if(yy+need>H-14){foot(mname);doc.addPage();pg++;head();yy=22}
+        doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(`${i+1}. ${String(n.title).slice(0,90)}`,12,yy+4);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(`${fmtD(n.date)} · ${n.priority||''}`,W-12,yy+4,{align:'right'});
+        doc.setTextColor(40);doc.setFontSize(9.5);doc.text(lines,18,yy+9.5);yy+=need+3});foot(mname)}
+    /* fill contents */
+    for(let t=0;t<tocPages;t++){doc.setPage(2+t);doc.setTextColor(...NAVY);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Contents · '+mname,12,18);doc.setDrawColor(...NAVY);doc.line(12,21,W-12,21);
+      list.slice(t*32,t*32+32).forEach((n,k)=>{const yy=30+k*8,i=t*32+k;const c=PC[n.priority]||[90,90,90];doc.setFillColor(...c);doc.roundedRect(12,yy-4,9,5.5,1,1,'F');doc.setTextColor(255);doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.text(n.priority||'',16.5,yy,{align:'center'});
+        doc.setTextColor(25);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(`${i+1}. ${String(n.title).slice(0,78)}`,24,yy);doc.setTextColor(110);doc.setFontSize(9);doc.text(`${fmtD(n.date)}   p. ${startPage[n.id]}`,W-12,yy,{align:'right'});
+        doc.link(12,yy-5,W-24,7,{pageNumber:startPage[n.id]})});foot(mname)}
+    doc.save(`Competitive-CA-${MONTHS[+mo-1]}-${y}.pdf`);st.textContent=`Done: ${list.length} topics, ${doc.getNumberOfPages()} pages.`}
+  catch(e){console.warn(e);st.textContent='Could not build the PDF: '+(e.message||e)}finally{go.disabled=false}}
+document.addEventListener('click',e=>{if(e.target.closest('#mpGo'))buildMonthPdf()});
+document.addEventListener('change',e=>{if(e.target.closest('#mpMonth,#mpSubj')){const st=$('mpStat');if(st&&isAdmin())st.textContent=mpList().length+' topics in this month.'}});
 function traceCard(){return `<div class="card adm"><h2>Trace a shared note</h2><p class="muted" style="margin-top:0">Every opened or downloaded note carries the subscriber's ID (e.g. <b>ID 7KQ2MX</b>). Enter it to see who it belongs to.</p>
   <div class="cpn"><input id="tCode" placeholder="Trace code" autocapitalize="characters" aria-label="Trace code"><button class="btn pri" id="tGo">Look up</button></div><div id="tOut"></div></div>`}
 async function doTrace(){const code=$('tCode').value.trim().toUpperCase().replace(/^ID\s*/,'');if(!code)return;let r=null;
