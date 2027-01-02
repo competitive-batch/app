@@ -1006,7 +1006,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 $('wipe').addEventListener('click',()=>{const b=$('wipe');if(b.dataset.c){sessions=[];running=null;save(K.run,null);persist();delete b.dataset.c;b.textContent='Delete all data';toast('All data deleted')}else{b.dataset.c=1;b.textContent='Tap again: this cannot be undone';setTimeout(()=>{delete b.dataset.c;b.textContent='Delete all data'},4000)}});
 
 /* ---------- notes, mentor's desk, plans, account ---------- */
-const APP_VERSION='v14.7';
+const APP_VERSION='v14.8';
 const CFG=Object.assign({mode:'demo',prelaunch:false,launchLabel:'',appName:'Competitive: 2027 Batch',supabaseUrl:'',supabaseAnonKey:'',razorpayKeyId:'',supportEmail:''},window.CA_CONFIG||{});
 CFG.plans=Object.assign({ca:{label:'CA',mrp:999,price:499}},CFG.plans||{});delete CFG.plans.smt;delete CFG.plans.combo;
 CFG.once=Object.assign({smtall:{label:'All SMT: Precis I, II and III',mrp:2997,price:2499},smt1:{label:'SMT Precis I',grp:'Precis I',price:999},smt2:{label:'SMT Precis II',grp:'Precis II',price:999},smt3:{label:'SMT Precis III',grp:'Precis III',price:999}},CFG.once||{});
@@ -1109,10 +1109,15 @@ async function loadNotes(){
 async function loadPosts(){
   if(LIVE){const {data,error}=await sb.rpc('mentor_feed');if(!error){POSTS=data||[];save(POSTS_K,POSTS)}else if(!POSTS.length)POSTS=[]}
   else POSTS=[...load(NK.mlocal,[]),...DEMO_POSTS].map(p=>({...p,locked:!postOpen(p)}));
-  await loadDMs();POSTS=[...POSTS.filter(p=>!p.dm),...dmPosts()];
-  POSTS.sort((a,b)=>((b.dm?1:0)-(a.dm?1:0))||(b.pinned-a.pinned)||b.created_at.localeCompare(a.created_at));renderNotes();markNav()}
+  await loadDMs();mergeDMs()}
+function mergeDMs(){POSTS=[...POSTS.filter(p=>!p.dm),...dmPosts()];
+  POSTS.sort((a,b)=>((b.dm?1:0)-(a.dm?1:0))||(b.pinned-a.pinned)||b.created_at.localeCompare(a.created_at));renderNotes();markNav();renderMentor()}
+async function refreshDMs(){if(!LIVE||!prof)return;await loadDMs();mergeDMs()}
+let lastPostsLoad=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LIVE&&Date.now()-lastPostsLoad>120000){lastPostsLoad=Date.now();loadPosts()}});
 let DMS=[];
-async function loadDMs(){DMS=[];try{if(LIVE){if(!prof)return;const {data,error}=await sb.from('mentor_dm').select('id,title,body,created_at').eq('user_id',prof.id).order('created_at',{ascending:false}).limit(20);if(!error)DMS=data||[]}
+async function loadDMs(){const old=DMS;DMS=[];try{if(LIVE){if(!prof){DMS=old;return}
+    let r=await sb.rpc('my_dms');if(r.error){console.warn('my_dms',r.error);r=await sb.from('mentor_dm').select('id,title,body,created_at').eq('user_id',prof.id).order('created_at',{ascending:false}).limit(30)}
+    if(r.error){console.warn('dm',r.error);DMS=old}else DMS=(r.data||[]).map(d=>({id:d.id||d.dm_id,title:d.title,body:d.body,created_at:d.created_at}))}
   else{const em=String((user&&user.email)||'').toLowerCase();DMS=load('ca.dm.v1',[]).filter(d=>d.email===em)}}catch(e){DMS=[]}}
 const dmPosts=()=>DMS.map(d=>({id:'dm-'+d.id,dm:true,subject:'ALL',kind:'For you',title:d.title,body:d.body,pinned:true,free:true,created_at:d.created_at,locked:false}));
 const postOpen=p=>p.free||isAdmin()||(p.subject==='ALL'?anySub():hasSub(p.subject));
@@ -1214,7 +1219,7 @@ function postBody(t){const lines=String(t).split('\n');let h='',inList=false;
     if(m){if(!inList){h+='<ul>';inList=true}h+=`<li>${esc(m[1])}</li>`;continue}
     if(inList){h+='</ul>';inList=false}if(l)h+=`<p>${esc(l)}</p>`}
   return h+(inList?'</ul>':'')}
-function openMentor(){mSel=null;openOv(`<div class="sheet mentsh"><div id="mHead"></div><div class="ovt" style="color:inherit;margin:0"><h3>🔔 Mentor's Desk</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div><div id="mList"></div></div>`);renderMentor()}
+function openMentor(){mSel=null;if(LIVE){lastPostsLoad=Date.now();loadPosts()}openOv(`<div class="sheet mentsh"><div id="mHead"></div><div class="ovt" style="color:inherit;margin:0"><h3>🔔 Mentor's Desk</h3><button data-x aria-label="Close" style="background:var(--tint);color:inherit">✕</button></div><div id="mList"></div></div>`);renderMentor()}
 let mSel=null;
 const mPlain=t=>String(t||'').replace(/^[-•*]\s+/gm,'').replace(/\s+/g,' ').trim();
 const mWhen=d=>{const x=new Date(d);if(isNaN(x))return '';const t=new Date();if(x.toDateString()===t.toDateString())return x.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
@@ -1397,7 +1402,7 @@ document.addEventListener('click',async e=>{const rm=e.target.closest('[data-dgr
 async function fetchProfile(){if(!LIVE)return;const {data:{session}}=await sb.auth.getSession();if(!session){prof=null;return}
   const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
   if(error){console.error('profile',error);if(!fetchProfile.warned){fetchProfile.warned=1;toast('Could not load your profile: '+(error.message||'server error'))}}
-  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''};await loadPeriods();if(fetchProfile.dv!==prof.id){fetchProfile.dv=prof.id;devCheck()}applyRef();setTimeout(termsGate,0);if(!fetchProfile.lb){fetchProfile.lb=1;setTimeout(()=>lbCheck(true),5000)}}
+  prof=data||{id:session.user.id,email:session.user.email};user={email:session.user.email,name:prof.name||''};await loadPeriods();if(fetchProfile.dv!==prof.id){fetchProfile.dv=prof.id;devCheck();refreshDMs()}applyRef();setTimeout(termsGate,0);if(!fetchProfile.lb){fetchProfile.lb=1;setTimeout(()=>lbCheck(true),5000)}}
 function profileCard(){return `<div class="card"><h2>Complete your profile</h2><p class="muted" style="margin-top:0">Needed before subscribing. Your name and mobile appear on notes you open.</p>
   <label for="pName">Name</label><input id="pName" autocomplete="name" value="${esc(prof.name||'')}">
   <label for="pPhone">Mobile number</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(prof.phone||'')}">
